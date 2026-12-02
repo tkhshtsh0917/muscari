@@ -12,6 +12,8 @@ What the tests and the runs establish, and what they do not.
 - Apple MPS and CUDA: losses, gradients and activations agree with the CPU, and the runs above completed. On CUDA, bfloat16 autocast gave the same result as float32 to three decimals.
 - Prompt exclusion with the ruri-v3 tokenizer: by hand, on three texts.
 - Text-level statistics, latent statistics and ranking metrics: against hand-built cases.
+- The shared latents of two texts: their weights add up to the dot product of the pooled vectors, and each names the token with the largest activation.
+- Loading an SAE from a Hugging Face Hub repository: `load_sae` and `build_sparse_encoder` read the published SAE by its repository name, with weights equal to the local file. The tests use local directories.
 - The retrieval head: its vectors equal the probe's on the same texts; gradients equal a dense computation, for the token states and, when trainable, for the SAE's encoder; padded and unpadded batches agree; a saved model loads with the same head; three training steps on a tiny model update the transformer and leave the SAE unchanged.
 - The reranking probe and the loss recovered: an SAE that reconstructs exactly recovers 1; pooled vectors and replaced embeddings agree with a manual computation; the clean masked-language-model loss equals the model's own loss on the same masked batch.
 
@@ -28,7 +30,6 @@ Except for the runs above, all of this uses a randomly initialised two-layer BER
 - The reranking probe beyond 16,384 latents, with titles in the documents, or on all queries of the benchmark.
 - The masked-language-model loss recovered beyond 16,384 latents and 10 million tokens.
 - Separate encoders for queries and documents on real encoders: `combine_encoders`, the stitched SAE head and its ridge map have run on randomly initialised models only.
-- Loading an SAE from a Hugging Face Hub repository against the Hub itself; the tests use local directories.
 - The cap on the share of texts an entry appears in beyond the runs reported above, and against penalties on document frequency.
 - The probability threshold of the vocabulary head beyond the runs reported above: on another benchmark, with longer training or distillation, on the 310M encoder with a temperature other than 1 or at an equal FLOPS, or against published sparsification methods other than the shift.
 

@@ -74,3 +74,40 @@ After training, `metrics.json` also holds:
 Held-out texts are chosen by a hash of the text itself, so a document that appears in many rows is never split between training and evaluation. By default 32 tokens per latent are evaluated, and at least 200,000; with fewer, rare latents have no chance to fire and `never_fired_frac` is inflated. `eval-sae` evaluates only the held-out texts when it is given the data the SAE was trained on, and everything otherwise.
 
 The probe measures ranking with nothing trained. No metric here measures the quality of a trained retriever.
+
+## Why two texts match
+
+`inspect-sae` describes the latents over a corpus. `shared_latents` answers a question about one pair of texts: which latents are active in both, how much each adds to their score, and on which token of either text it is strongest.
+
+```python
+from muscari import EncoderActivationSource, load_sae, shared_latents
+
+sae = load_sae("tkhshtsh0917/modernbert-ja-310m-sae-65k")
+source = EncoderActivationSource.from_pretrained(sae.config["base_model"])
+
+pair = ("日本で一番高い山はどこ？", "富士山は日本一高い山です。")
+for entry in shared_latents(source, sae, *pair, top=8):
+    tokens = f"{entry.query_token} ↔ {entry.document_token}"
+    print(f"{entry.latent:>6} {entry.weight:5.2f}  {tokens}")
+```
+
+```text
+ 43688  8.58  ？ ↔ 。
+ 12710  5.52  山 ↔ 山
+   475  3.97  山 ↔ 山
+ 24623  3.81  一番高い ↔ 高い
+ 20339  3.80  一番高い ↔ 高い
+ 40825  3.25  日本で ↔ 日本一
+ 55309  3.15  山 ↔ 山
+ 14128  2.99  はどこ ↔ 高い
+```
+
+Each text is pooled as an SAE head pools it before any training, the maximum over its tokens of `log1p(activation)`, and the score of the pair is the dot product of the two vectors. The weights of all shared latents add up to it: 59.96 here, over 24 latents. `token_latents` returns the tokens of one text with their activations, and `examples/use_sae.py` prints both for a query and several documents.
+
+The output above is from the SAE this project publishes, run on Apple MPS. With three queries and nine pairs in all, which is a look and not a measurement, it showed three things a list of latent numbers does not:
+
+- **Different tokens joined by a latent.** Latents 24623 and 20339 link 一番高い to 高い, and 40825 links 日本で to 日本一. In other pairs latent 35476 linked エンジニア to 開発 and latent 6688 linked できる to 可能な. An index of exact terms has none of these matches.
+- **Latents that tell nothing apart.** Latent 43688 is the largest entry of all nine pairs, with a weight of 7.2 to 8.6, and in every text it is strongest on the last token, whether that is ？, 。 or the last word of a query without punctuation. It adds about the same to every score, and its posting list would hold every document. Latents 37025 and 59878 are among the eight largest entries of eight and of seven of the nine pairs. [`masked_latents`](sae-head.md) removes such latents from a head.
+- **Why a ranking is wrong.** For the query 在宅でできるエンジニアの仕事 the untrained vectors score 東京本社に毎日出社できる営業職を募集しています。 (32.92) above フルリモート勤務可能な開発職を募集しています。 (27.95). Four latents that link できる to できる add 11.8 to the first. The links to the second that carry the meaning are weaker: エンジニア to 開発 adds 3.28 on latent 35476, and できる to 可能な 1.24.
+
+A relevant document that shares no latent with its query fails in the representation, before any weighting; one that shares latents and still ranks low fails in the weights. These vectors are those of a head before retrieval training, and nothing here says how a trained one ranks.

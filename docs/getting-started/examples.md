@@ -20,7 +20,7 @@ python examples/use_sae.py --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
   --documents "味噌カツは名古屋の名物です。" "富士山は日本一高い山です。"
 ```
 
-For every content token the script prints its strongest latents, then ranks the documents by the dot product of the pooled vectors. No retrieval training is involved: this is what an SAE-based retriever starts from.
+For every content token the script prints its strongest latents, then ranks the documents by the dot product of the pooled vectors and lists, under each document, the latents it shares with the query and the token of either text behind each one. No retrieval training is involved: this is what an SAE-based retriever starts from. [Why two texts match](../guides/evaluate-sae.md#why-two-texts-match) reads such an output.
 
 ## Load a model and search
 

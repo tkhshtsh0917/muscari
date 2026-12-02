@@ -25,18 +25,34 @@ documents = model.encode_document(
 print(model.similarity(queries, documents))
 ```
 
-Each vector has one dimension per latent of the SAE, 65,536 here, and a few hundred of them are non-zero. To look inside the SAE itself, token by token:
+Each vector has one dimension per latent of the SAE, 65,536 here, and a few hundred of them are non-zero. To look inside the SAE itself, token by token, and to see why two texts match:
 
 ```python
-from muscari import EncoderActivationSource, load_sae
+from muscari import EncoderActivationSource, load_sae, shared_latents
 
 sae = load_sae("tkhshtsh0917/modernbert-ja-310m-sae-65k")
 source = EncoderActivationSource.from_pretrained(sae.config["base_model"])
 
-states = source.encode_batch(["名古屋の名物料理は？"])  # (content tokens, d_in)
-# (content tokens, latents), k non-zero per token
-features = sae.encode(states.to(sae.encoder_weight.device))
+states = source.encode_batch(["日本で一番高い山はどこ？"])  # (content tokens, d_in)
+features = sae.encode(states.to(sae.encoder_weight.device))  # k non-zero per token
+
+# Why do two texts match? The latents they share, and the token of each text behind them.
+pair = ("日本で一番高い山はどこ？", "富士山は日本一高い山です。")
+for entry in shared_latents(source, sae, *pair, top=6):
+    tokens = f"{entry.query_token} ↔ {entry.document_token}"
+    print(f"{entry.latent:>6} {entry.weight:5.2f}  {tokens}")
 ```
+
+```text
+ 43688  8.58  ？ ↔ 。
+ 12710  5.52  山 ↔ 山
+   475  3.97  山 ↔ 山
+ 24623  3.81  一番高い ↔ 高い
+ 20339  3.80  一番高い ↔ 高い
+ 40825  3.25  日本で ↔ 日本一
+```
+
+A latent has no name, so this is how a score over latents is read. 一番高い and 高い, and 日本で and 日本一, are different tokens joined by a latent, which an index of exact terms cannot do. Latent 43688 is strongest on the last token of every text tried, so it adds about the same to every score: a candidate for `masked_latents`.
 
 More: [Build a retriever on an SAE](../guides/sae-head.md), [Evaluate and inspect an SAE](../guides/evaluate-sae.md).
 
