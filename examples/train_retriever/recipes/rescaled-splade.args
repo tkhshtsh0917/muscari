@@ -1,0 +1,26 @@
+# SPLADE with a rescaled language-model head, for encoders whose head has long projection rows.
+#
+# Source: Jang et al., "Rescaling MLM-Head for Neural Sparse Retrieval", arXiv 2606.18811v1,
+# Sections 3.2 and 4.1. No code was released. Each line names the setting it copies; "ours"
+# marks a choice the source does not make.
+#
+# Give on the command line: --model, --out, the data and the evaluation. Measure the head first:
+# `--diagnose 256 --diagnose-only` reports the mean row norm the paper's Table 1 lists.
+
+--head mlm                              # plain SPLADE-max pooling
+--head-divisor 8                        # k. Best in the paper: 2 or 4 for RoBERTa (mean row norm 3.6), 8 or 16
+                                        # for ModernBERT (2.6), 16 for Ettin (2.6); BERT (1.4) is trained with 1.
+                                        # The paper gives no rule for choosing it
+--loss-scale 1.0                        # in-batch contrastive loss, temperature 1.0
+--query-regularizer-weight 5e-2         # lambda_q
+--document-regularizer-weight 3e-3      # lambda_d
+--regularizer-warmup 0.3333             # quadratic over the first third of training
+--learning-rate 1e-4                    # peak learning rate
+--warmup-ratio 0.1                      # warmup ratio
+--lr-scheduler linear                   # linear schedule
+--batch-size 64                         # per GPU; the source trains on 8 GPUs
+--max-seq-length 256                    # maximum sequence length
+--negatives 1                           # one hard negative per query, plus in-batch negatives
+--bf16                                  # bfloat16 mixed precision
+--max-steps 7800                        # ours: the source trains one epoch of the MS MARCO triplets, whose
+                                        # count it does not give; this is 500,000 triplets at batch 64

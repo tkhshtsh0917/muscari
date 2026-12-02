@@ -1,0 +1,28 @@
+# The first training stage of a Japanese vocabulary model, with noise tokens masked.
+#
+# Source: the model card of mahiyama/splade-ja-310m (read 2026-11-29). The training code is not
+# public. The card describes six stages, each starting from the best checkpoint of the one
+# before, with falling learning rates and regulariser weights; this file is stage 1. Each line
+# names the setting it copies; "ours" marks a choice the card does not make.
+#
+# Give on the command line: --model (the card: sbintuitions/modernbert-ja-310m), --out, the data
+# and the evaluation.
+
+--head vocab
+--shift 0                               # no shift: the card trains plain SPLADE pooling
+--pool-special-tokens                   # as plain SPLADE pooling does; the mask below removes them again
+--noise-tokens mask                     # -1e4 on the logits of punctuation, symbols, byte fallbacks, the lone
+--noise-single-ascii                    # word marker, single ASCII characters and special tokens. The card also
+                                        # adds words of its corpus by hand: --noise-extra
+--loss-scale 1.0                        # SparseMultipleNegativesRankingLoss at its default
+--query-regularizer-weight 2e-5         # query_reg, stage 1
+--document-regularizer-weight 1.5e-4    # document_reg, stage 1
+--regularizer-warmup 0.4                # quadratic, warmup_ratio 0.4
+--learning-rate 1.5e-5                  # stage 1
+--warmup-ratio 0.1                      # stage 1
+--batch-size 64                         # batch size
+--mini-batch-size 32                    # CachedSpladeLoss, mini_batch_size 32
+--max-seq-length 512                    # training length
+--negatives 1                           # triplets
+--max-steps 3125                        # 200,000 examples, one epoch
+--bf16                                  # bf16

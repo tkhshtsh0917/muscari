@@ -1,0 +1,99 @@
+"""The short examples run end to end on the tiny random encoders, offline."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows, perfect_sae, write_jsonl
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+QUERY = "名古屋 求人"
+DOCUMENTS = ["名古屋 求人 営業 正社員", "東京 経理 派遣 在宅"]
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(f"muscari_example_{name}", EXAMPLES / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_an_sae_on_its_own_shows_tokens_and_ranks_texts(tiny_model_dir, tmp_path, capsys):
+    perfect_sae(tmp_path / "sae")
+    load("use_sae").main(
+        [
+            *("--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir)),
+            *("--query", QUERY, "--documents", *DOCUMENTS),
+            *("--query-prompt", QUERY_PROMPT, "--document-prompt", DOCUMENT_PROMPT),
+            *("--device", "cpu"),
+        ]
+    )
+    printed = capsys.readouterr().out
+
+    assert "reconstruction FVU 0.000" in printed  # the SAE reconstructs exactly
+    assert "名古屋" in printed and "shared latents" in printed
+
+
+@pytest.fixture
+def pairs(tmp_path):
+    return write_jsonl(tmp_path / "pairs.jsonl", make_rows(32))
+
+
+def test_an_sae_head_trains_and_the_saved_model_searches(tiny_model_dir, pairs, tmp_path, capsys):
+    pytest.importorskip("sentence_transformers")
+    pytest.importorskip("accelerate")
+    perfect_sae(tmp_path / "sae")
+
+    load("train_sae_head").main(
+        [
+            *("--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir)),
+            *("--data-files", str(pairs), "--query-column", "anc", "--positive-column", "pos"),
+            *("--query-prompt", QUERY_PROMPT, "--document-prompt", DOCUMENT_PROMPT),
+            *("--max-steps", "2", "--batch-size", "4", "--max-seq-length", "32", "--device", "cpu"),
+            *("--out", str(tmp_path / "run")),
+        ]
+    )
+    load("use_retriever").main(
+        ["--model", str(tmp_path / "run" / "model"), "--queries", QUERY, "--documents", *DOCUMENTS, "--device", "cpu"]
+    )
+    printed = capsys.readouterr().out
+
+    assert "query terms: #" in printed  # SAE latents are shown by their ids
+    assert all(document in printed for document in DOCUMENTS)
+
+
+def test_a_vocabulary_head_trains_with_an_estimated_shift(tiny_mlm_dir, pairs, tmp_path, capsys):
+    pytest.importorskip("sentence_transformers")
+    pytest.importorskip("accelerate")
+
+    load("train_vocabulary_head").main(
+        [
+            *("--model", str(tiny_mlm_dir), "--fan-out", "4"),
+            *("--data-files", str(pairs), "--query-column", "anc", "--positive-column", "pos"),
+            *("--max-steps", "2", "--batch-size", "4", "--max-seq-length", "32", "--device", "cpu"),
+            *("--out", str(tmp_path / "run")),
+        ]
+    )
+    load("use_retriever").main(
+        ["--model", str(tmp_path / "run" / "model"), "--queries", QUERY, "--documents", *DOCUMENTS, "--device", "cpu"]
+    )
+    printed = capsys.readouterr().out
+
+    assert "shift" in printed and "fan-out 4" in printed
+    assert "query terms:" in printed and "#" not in printed.split("query terms:")[1].split("\n")[0]
+
+
+def test_an_untrained_sae_head_searches_without_training(tiny_model_dir, tmp_path, capsys):
+    pytest.importorskip("sentence_transformers")
+    perfect_sae(tmp_path / "sae")
+
+    load("use_retriever").main(
+        [
+            *("--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir)),
+            *("--queries", QUERY, "--documents", *DOCUMENTS, "--device", "cpu"),
+        ]
+    )
+
+    assert "1." in capsys.readouterr().out

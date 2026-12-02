@@ -1,0 +1,35 @@
+# The first Japanese SPLADE model trained with YAST: reranker scores as soft labels, L1 on both
+# sides, and a penalty on noise tokens.
+#
+# Source: the configuration examples/japanese-splade/japanese-splade-base-v1.yaml and the trainer
+# of https://github.com/hotchpotch/yast at commit 5401c6c, read, not run. Each line names the
+# setting it copies; "ours" marks a choice the source does not make.
+#
+# Give on the command line: --model (the source: tohoku-nlp/bert-base-japanese-v3), --out, the
+# data with a teacher's scores between 0 and 1, and the evaluation.
+
+--head mlm                              # SPLADE-max pooling over every attended token
+--noise-tokens penalty                  # the weights of noise tokens are added to the loss
+--noise-penalty-weight 1.0              # noise_tokens_weight, default 1.0. The source lists its 319 tokens by
+                                        # hand, small kana among them; here they are found by form, and
+                                        # --noise-extra adds others
+--contrastive-weight 0                  # a query is scored against its own group only
+--soft-label-weight 1.0                 # training_losses: cross_entropy, with the scores as soft labels
+--teacher-probabilities                 # the labels are reranker scores between 0 and 1
+--query-regularizer l1                  # regularizer_query: L1
+--query-regularizer-weight 0.0025       # sparsity_weight_query
+--document-regularizer l1               # regularizer_doc: L1
+--document-regularizer-weight 0.001     # sparsity_weight_doc
+--regularizer-warmup 0.1                # sparsity_warmup_steps 0.1, quadratic; also raises the noise penalty
+--learning-rate 2e-5                    # learning_rate
+--lr-scheduler cosine                   # lr_scheduler_type
+--warmup-ratio 0.05                     # warmup_ratio
+--weight-decay 0                        # weight_decay
+--max-grad-norm 1.0                     # max_grad_norm
+--batch-size 4                          # per_device_train_batch_size
+--gradient-accumulation 8               # gradient_accumulation_steps
+--negatives 7                           # train_group_size 8: one positive and seven negatives
+--max-seq-length 512                    # max_length
+--bf16                                  # bf16
+--seed 42                               # seed
+--max-steps 20000                       # ours: the source trains two epochs of its data

@@ -1,0 +1,39 @@
+# SlideOn-type fine-tuning: an SAE head on unit-length token states, trained with the encoder.
+#
+# Source: LightOn's published code, https://github.com/lightonai/slideon-mslideon at commit
+# cf7c2bd (scripts/finetune/train_slideon.py, scripts/training-configs/SlideOn/config.json,
+# src/slideon/modeling_slideon.py). The code was read, not run. Each line names the setting it
+# copies; "ours" marks a choice the source does not make.
+#
+# Give on the command line: --sae (trained with `muscari train-sae --normalize-inputs`), --out,
+# the data, the score columns of a teacher, the prompts and the evaluation.
+
+--head sae
+--trainable-sae                         # the head's encoder weights and bias are trained
+--sae-k 32                              # token_k
+--sae-saturation none                   # raw activations, no log
+--sae-latent-gate                       # gate_relu_phi, starts at one
+--pool-special-tokens                   # every attended token is pooled. Not copied: the source also pools the
+                                        # prompt's tokens and leaves punctuation out of documents
+
+--loss-scale 50                         # temperature 0.02 on the scores
+--distill-weight 1.0                    # kd_weight; the KL uses the same scaled scores
+--teacher-temperature 1.0               # teacher_temperature
+--load-balance-weight 0.01              # balance_weight
+--query-regularizer-weight 0.01         # query_flops
+--document-regularizer-weight 0.01      # document_flops
+--regularizer-warmup 0.1222             # flops_ramp_steps 3000 of 24544 steps, quadratic
+--train-caps 32/512 32/1024 64/512 64/1024 128/512 128/1024   # query_budgets x document_budgets, mean
+
+--learning-rate 4e-5                    # learning_rate
+--warmup-ratio 0.05                     # warmup_ratio
+--lr-scheduler cosine                   # lr_scheduler_type
+--weight-decay 0.01                     # weight_decay
+--max-grad-norm 1.0                     # max_grad_norm
+--batch-size 4                          # batch_size: in-batch negatives come from 4 queries
+--gradient-accumulation 32              # global_batch_size 128; the source spreads it over devices as well
+--max-steps 24544                       # max_steps, one epoch of its data
+--max-seq-length 8192                   # query_length and document_length
+--negatives 7                           # ours: the source takes as many as each row of its dataset holds
+--bf16                                  # bf16
+--seed 42                               # seed

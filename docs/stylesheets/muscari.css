@@ -1,0 +1,100 @@
+/* The colours of a grape hyacinth: blue-violet bells on a green stem. */
+:root {
+  --muscari-deep: #2f2a7a;
+  --muscari: #4a45b8;
+  --muscari-light: #8f8af0;
+  --muscari-stem: #5fa56a;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--muscari);
+  --md-primary-fg-color--light: var(--muscari-light);
+  --md-primary-fg-color--dark: var(--muscari-deep);
+  --md-accent-fg-color: #6a3fd6;
+  --md-typeset-a-color: var(--muscari);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 245;
+  --md-primary-fg-color: var(--muscari-deep);
+  --md-primary-fg-color--light: var(--muscari);
+  --md-primary-fg-color--dark: #201c5c;
+  --md-accent-fg-color: #b3aeff;
+  --md-typeset-a-color: #aaa5ff;
+}
+
+/* The header keeps the muscari gradient in both schemes, so its text is always light. */
+.md-header {
+  --md-default-fg-color: #ffffff;
+  --md-default-fg-color--light: rgba(255, 255, 255, 0.72);
+  --md-default-fg-color--lighter: rgba(255, 255, 255, 0.32);
+  --md-default-fg-color--lightest: rgba(255, 255, 255, 0.14);
+  --md-default-bg-color--light: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(90deg, var(--muscari-deep) 0%, var(--muscari) 60%, #6d58d4 100%);
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Landing page */
+.md-typeset .hero {
+  margin: 0 0 1.6rem;
+  padding: 2.4rem 2rem;
+  border-radius: 0.8rem;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(143, 138, 240, 0.55), transparent 45%),
+    linear-gradient(135deg, var(--muscari-deep) 0%, var(--muscari) 70%, #7a5fe0 100%);
+}
+
+.md-typeset .hero h1 {
+  margin: 0 0 0.4rem;
+  color: #ffffff;
+  font-size: 2.6rem;
+}
+
+.md-typeset .hero p {
+  max-width: 44rem;
+  margin: 0.4rem 0;
+  font-size: 1.05rem;
+  opacity: 0.95;
+}
+
+.md-typeset .hero a:not(.md-button) {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset .hero .md-button {
+  margin: 1rem 0.5rem 0 0;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.md-typeset .hero .md-button--primary {
+  color: var(--muscari-deep);
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.6rem;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.md-typeset .grid.cards a {
+  text-decoration: none;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--muscari-light);
+  box-shadow: 0 0.4rem 1.2rem rgba(74, 69, 184, 0.18);
+  transform: translateY(-2px);
+}
+
+.md-typeset table:not([class]) th {
+  background-color: rgba(74, 69, 184, 0.08);
+}

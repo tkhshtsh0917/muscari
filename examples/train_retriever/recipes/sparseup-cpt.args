@@ -1,0 +1,24 @@
+# Contrastive pre-training of the sparse model itself, the stage before sparseup-v2.args.
+#
+# Source: SPARSEUP, arXiv 2611.09680v2, Section 4.1. The training code is not public, and the
+# paper states little about this stage: the batch, GradCache, the starting model, the kind of
+# data and the cost. Each line names what it copies; "ours" marks the rest, which is most of it.
+#
+# Give on the command line: --model (a masked-language model; the paper starts from ModernBERT),
+# --out, pairs of texts without hard negatives (--query-column and --positive-column only), and
+# the evaluation. Fine-tune afterwards with: @examples/train_retriever/recipes/sparseup-v2.args --model OUT/model
+
+--head vocab
+--shift auto --shift-quantile 0.999     # ours: the paper does not say whether the shift, the fan-out and the
+--fan-out 12                            # folding are active in this stage; they are, so that both stages train
+--fold-vocabulary                       # the same head
+--pool-special-tokens
+--loss-scale 0.1667                     # ours: the temperature of this stage is not stated; 6 is fine-tuning's
+--regularizer-weight 1e-3               # ours: not stated; the value of fine-tuning
+--batch-size 16384                      # 16k pairs with in-batch negatives
+--mini-batch-size 64                    # GradCache makes that batch fit; the size of the pieces is ours
+--negatives 0                           # weakly supervised pairs, no hard negatives
+--max-seq-length 512                    # documents 512 in these experiments; queries are cut at 64 there
+--max-steps 10000                       # ours: the paper trains on growing shares of a corpus of several
+                                        # hundred million pairs and reports about 3.5 days on four H100 GPUs
+                                        # for all of it, about 50 times the fine-tuning

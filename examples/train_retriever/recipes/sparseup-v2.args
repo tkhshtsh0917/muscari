@@ -1,0 +1,20 @@
+# SPARSEUP v2-type fine-tuning: SPARSEUP v1 plus distillation and training under caps.
+#
+# Source: arXiv 2611.09680v2, Sections 4.2 and 4.3. The training code is not public. The third
+# addition of v2, contrastive pre-training of the sparse model itself, is a stage before this
+# one and is not part of this file.
+#
+# Give on the command line what sparseup-v1.args needs, and the score columns of a teacher.
+
+--head vocab
+--shift auto --shift-quantile 0.999     # as in sparseup-v1.args
+--fan-out 12
+--fold-vocabulary
+--pool-special-tokens
+--loss-scale 0.1667                     # InfoNCE with temperature 6
+--regularizer-weight 1e-3               # applied once, to the uncapped vectors
+--negatives 7
+--distill-weight 1.0                    # ours: the paper adds a KL term to a cross-encoder with a weight it
+                                        # does not give; its teacher is mxbai-rerank-large-v2
+--train-caps 16/64 32/128 64/256 full   # the four levels (query, document) of Section 4.3
+--train-cap-weights 0.05 0.08 0.1 0.8   # alpha, in the order the paper lists levels and weights

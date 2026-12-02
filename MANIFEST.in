@@ -1,0 +1,10 @@
+include LICENSE README.md NOTICE.md CONTRIBUTING.md CHANGELOG.md AGENTS.md
+include mise.toml .python-version zensical.toml
+include uv.lock
+recursive-include docs *.md *.css *.svg
+recursive-include examples *.py *.md *.args
+recursive-include benchmarks *.py
+recursive-include tests *.py
+recursive-include scripts *.py
+prune .private
+prune .venv

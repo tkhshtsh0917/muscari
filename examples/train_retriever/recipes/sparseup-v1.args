@@ -1,0 +1,22 @@
+# SPARSEUP-type fine-tuning of a vocabulary head: logit shift, per-position fan-out, folding.
+#
+# Source: Formal, Erbacher and Rulli, SPARSEUP, arXiv 2611.09680v2, Sections 2 and 3.1, and the
+# released model Linkup-Platform/linkup-sparseup-embed-v1, whose code was read, not run. The
+# training code is not public. Each line names the setting it copies; "ours" marks a choice the
+# source does not make.
+#
+# Give on the command line: --model, --out, the data and the evaluation. The source starts from
+# a contrastively pre-trained encoder with ModernBERT's head grafted on: `muscari graft-head
+# --backbone ENCODER --head-from MLM_MODEL --out DIR`, then --model DIR.
+
+--head vocab
+--shift auto                            # theta near the 99.9th percentile of the head's logits, from a small
+--shift-quantile 0.999                  # sample of the collection; the paper's encoders give 15
+--fan-out 12                            # f, the logits kept per position
+--fold-vocabulary                       # entries that differ in case or word-boundary marker are merged
+--pool-special-tokens                   # the released model pools every attended token but the prompt's
+--loss-scale 0.1667                     # InfoNCE with temperature 6
+--regularizer-weight 1e-3               # lambda_q = lambda_d
+--negatives 7                           # seven sampled hard negatives per query, plus in-batch negatives
+# Batch size, learning rate, steps, precision and the schedule of the regulariser are not stated:
+# the defaults of the script apply (ours).

@@ -1,0 +1,31 @@
+# SPLARE-type training: a frozen published SAE on an inner layer of a decoder language model,
+# bidirectional attention, low-rank adapters, distillation from a cross-encoder.
+#
+# Source: Formal and Louis, "Learning Retrieval Models with Sparse Autoencoders" (SPLARE),
+# arXiv 2603.13277v1, Sections 3 to 5, Table 4 and the appendices. No code was released. Each
+# line names the setting it copies; "ours" marks a choice the source does not make.
+#
+# Give on the command line: --sae (a published SAE of an inner layer, brought in with `muscari
+# import-sae`), --out, the data with the logits of a cross-encoder for the positive and the
+# negatives, and the evaluation.
+
+--head sae                              # SAE latents in place of the vocabulary; the SAE stays frozen
+--bidirectional                         # bidirectional attention. The source first adapts the model to it with
+                                        # masked next-token prediction (20% of the tokens, 10,000 steps):
+                                        # examples/adapt_bidirectional.py, then --model with its output
+--lora-rank 64                          # LoRA, rank 64; alpha, dropout and target modules are not stated
+--sae-saturation log1p                  # max over positions of log(1 + ReLU), Eq. 2
+--pool-special-tokens                   # pooling at every input position
+--contrastive-weight 0                  # the loss is the KL divergence alone, Eq. 3
+--distill-weight 1.0
+--student-temperature 80                # tau divides the model's scores only: 80 with Llama Scope, 50 with Gemma
+                                        # Scope, 10 for a vocabulary head; chosen by a grid search on NanoBEIR
+--teacher-temperature 1.0               # the teacher's distribution is taken as it is
+--regularizer-weight 1e-4               # lambda_q = lambda_d
+--negatives 8                           # 8 negatives per query
+--batch-size 16                         # ours: the source reports 128 "with gradient accumulation" and not
+--gradient-accumulation 8               # how it is split
+--learning-rate 5e-5                    # learning rate
+--warmup-ratio 0.01                     # warmup ratio
+--max-seq-length 128                    # English; 512 for the multilingual models
+--max-steps 4000                        # ours: the source trains one epoch of its data

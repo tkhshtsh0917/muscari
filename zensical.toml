@@ -1,0 +1,149 @@
+# The documentation site, built by Zensical: `mise run docs`, or `mise run docs-serve` to preview.
+
+[project]
+site_name = "muscari"
+site_description = "Parts for learned sparse retrieval with Sentence Transformers, and SAE training for text encoders"
+site_url = "https://tkhshtsh0917.github.io/muscari/"
+repo_url = "https://github.com/tkhshtsh0917/muscari"
+repo_name = "tkhshtsh0917/muscari"
+edit_uri = "edit/main/docs/"
+copyright = "Apache-2.0"
+extra_css = ["stylesheets/muscari.css"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    { "Install" = "getting-started/install.md" },
+    { "Quickstart" = "getting-started/quickstart.md" },
+    { "Examples" = "getting-started/examples.md" },
+  ] },
+  { "Guides" = [
+    { "SAEs" = [
+      { "Train an SAE" = "guides/train-sae.md" },
+      { "Evaluate and inspect an SAE" = "guides/evaluate-sae.md" },
+      { "Use an SAE trained elsewhere" = "guides/import-sae.md" },
+    ] },
+    { "Retrievers" = [
+      { "Build a retriever on an SAE" = "guides/sae-head.md" },
+      { "Build a retriever on the vocabulary" = "guides/vocabulary-head.md" },
+      { "Train a retriever" = "guides/train-retriever.md" },
+      { "A smaller encoder for queries" = "guides/query-encoder.md" },
+      { "Recipes" = "guides/recipes.md" },
+      { "Evaluate a retriever" = "guides/evaluate-retriever.md" },
+      { "Decoder language models" = "guides/decoder-models.md" },
+    ] },
+  ] },
+  { "Reference" = [
+    { "Command line" = "reference/cli.md" },
+    { "Files a run writes" = "reference/files.md" },
+    { "Python API" = [
+      "reference/api/index.md",
+      { "muscari.data" = "reference/api/data.md" },
+      { "muscari.encoding" = "reference/api/encoding.md" },
+      { "muscari.sae" = "reference/api/sae.md" },
+      { "muscari.analysis" = "reference/api/analysis.md" },
+      { "muscari.heads" = "reference/api/heads.md" },
+      { "muscari.training" = "reference/api/training.md" },
+      { "muscari.evaluation" = "reference/api/evaluation.md" },
+    ] },
+  ] },
+  { "Design" = [
+    { "How it works" = "design/pipeline.md" },
+    { "Differences from the sources" = "design/differences.md" },
+    { "What is verified" = "design/verification.md" },
+  ] },
+  { "Measurements" = [
+    "measurements/index.md",
+    { "SAE training on real encoders" = "measurements/sae.md" },
+    { "The published SAE" = "measurements/published-sae.md" },
+    { "Retrieval training" = "measurements/retrieval.md" },
+    { "Probability threshold" = "measurements/probability-head.md" },
+    { "Capacity" = "measurements/capacity.md" },
+    { "Recipes" = "measurements/recipes.md" },
+  ] },
+  { "About" = [
+    { "Changelog" = "about/changelog.md" },
+    { "Contributing" = "about/contributing.md" },
+    { "Acknowledgements" = "about/acknowledgements.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+features = [
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.sections",
+  "navigation.indexes",
+  "navigation.top",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.tracking",
+  "toc.follow",
+  "search.highlight",
+  "content.code.copy",
+  "content.code.annotate",
+  "content.tabs.link",
+  "content.action.edit",
+]
+
+[project.theme.font]
+text = "Inter"
+code = "JetBrains Mono"
+
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+# The API reference is rendered from the docstrings under src/.
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+docstring_section_style = "list"
+show_root_heading = true
+show_root_full_path = false
+show_source = true
+show_signature_annotations = true
+separate_signature = true
+signature_crossrefs = true
+merge_init_into_class = true
+members_order = "source"
+heading_level = 2
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+filters = ["!^_"]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.superfences = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.tabbed.alternate_style = true
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"

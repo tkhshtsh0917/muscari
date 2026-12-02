@@ -1,0 +1,36 @@
+# SAE-SPLADE-type fine-tuning: an SAE head with log saturation, trained with the encoder on a
+# teacher's scores alone.
+#
+# Sources: Zong et al., "From Tokens to Concepts: Leveraging SAE for SPLADE", arXiv 2604.21511v2,
+# Section 4.1, and the authors' code, https://github.com/yzong12138/sae_splade at commit 2056602
+# (src/experiments/sae_splade/base/normal_topk.yaml and experiment.py, src/sae/model.py). The
+# code was read, not run. Each line names the setting it copies; "ours" marks a choice the
+# sources do not make.
+#
+# Give on the command line: --sae, --out, the data, the score columns of a teacher and the
+# evaluation.
+
+--head sae
+--trainable-sae                         # the optimizer covers every parameter; none is frozen
+--sae-k 8                               # k_SPLADE = k_SAE = 8 in the main model
+--sae-saturation log1p                  # log1p of the maximum over tokens
+--pool-special-tokens                   # every attended token is pooled; mask_punctuation is off
+
+--contrastive-weight 0                  # need_ibn=False: no in-batch negatives
+--distill-weight 1.0                    # KL, weight 1
+--student-temperature 1.0               # no temperature
+--teacher-temperature 1.0               # no temperature
+--margin-mse-weight 0.05                # MSE on score differences, weight 0.05
+--document-regularizer-weight 0.04      # d_flops
+--query-regularizer-weight 0.06         # q_flops
+--regularizer-warmup 0.025              # flops_lambda_warmup 6000 of 240000 steps
+
+--learning-rate 2e-5                    # lr
+--warmup-ratio 0.0417                   # num_warmup_steps 10000 of 240000
+--weight-decay 0.01                     # weight_decay
+--max-grad-norm 1.0                     # SAEGradientClippingHook(max_norm=1), where enabled
+--batch-size 32                         # batch_size
+--max-steps 240000                      # 600 epochs of 400 steps
+--max-seq-length 256                    # documents 256; the paper gives 32 for queries
+--negatives 8                           # the paper: 8 hard negatives per query (config: nway 8)
+--bf16                                  # ours: the source uses fp16
