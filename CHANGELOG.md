@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
+## 0.1.1 (2026-12-03)
+
+- `muscari.analysis.shared_latents` lists the latents two texts share, each with its share of their score and the token of either text on which it is strongest; `token_latents` returns one text's tokens with their activations. `examples/use_sae.py` prints the shared latents under each document, and the guide on evaluating an SAE reads such an output from the published SAE.
+- `muscari probe-sae --masked-latents` leaves latents out of the sparse vectors of queries and documents, as `masked_latents` does in an SAE head. Every probe result now holds `sparse.flops` and `sparse.masked_latents`. `probe_collection`, `pool_collection`, `without`, `text_frequencies` and `flops` in `muscari.analysis.probe` compare several maskings after pooling once.
+- Measurements: on the published SAE, one latent is active in every text of a JQaRA sample and does not rank, and the 72 latents active in more than half of the documents carry half of the FLOPS.
+- Documentation: loading an SAE from the Hugging Face Hub is now verified against the Hub.
+
 ## 0.1.0 (2026-12-03)
 
 The first version. It is not on PyPI; install it from the repository.

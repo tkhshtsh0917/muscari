@@ -93,7 +93,7 @@ def test_display_math_does_not_hide_personal_paths(audit):
     assert any("machine-specific" in error for error in errors)
 
 
-@pytest.mark.parametrize("prefix", ["", "muscari-0.1.0.dist-info/licenses/"])
+@pytest.mark.parametrize("prefix", ["", "muscari-0.1.1.dist-info/licenses/"])
 def test_artifact_license_metadata_and_payloads_match_source(audit, prefix):
     metadata = (
         b"Metadata-Version: 2.4\nLicense-Expression: Apache-2.0\nLicense-File: LICENSE\nLicense-File: NOTICE.md\n\n"

@@ -129,7 +129,7 @@ muscari eval-retriever --model runs/retriever/model --benchmark jqara \
 
 ## Status
 
-Version `0.1.0`; the interfaces still move while the major version is 0. A recipe copies what its source states and does not promise the source's results. One SAE has been trained at full size; the retrieval training measured so far is small, and some parts have run on randomly initialised models only: see [Measurements](https://tkhshtsh0917.github.io/muscari/measurements/) and [What is verified](https://tkhshtsh0917.github.io/muscari/design/verification/).
+Version `0.1.1`; the interfaces still move while the major version is 0. A recipe copies what its source states and does not promise the source's results. One SAE has been trained at full size; the retrieval training measured so far is small, and some parts have run on randomly initialised models only: see [Measurements](https://tkhshtsh0917.github.io/muscari/measurements/) and [What is verified](https://tkhshtsh0917.github.io/muscari/design/verification/).
 
 ## Acknowledgements
 

@@ -20,6 +20,6 @@ pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.gi
 
 It needs Python 3.11 or later, PyTorch 2.6 or later and Transformers 4.48 or later. Sentence Transformers 6.3 in turn needs Transformers 5.
 
-To pin a version, add its tag: `git+https://github.com/tkhshtsh0917/muscari.git@v0.1.0`.
+To pin a version, add its tag: `git+https://github.com/tkhshtsh0917/muscari.git@v0.1.1`.
 
 For a development checkout, see [Contributing](../about/contributing.md).
