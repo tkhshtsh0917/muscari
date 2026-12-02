@@ -5,7 +5,15 @@ only. The retrieval heads (``muscari.heads``), losses (``muscari.training.losses
 evaluation (``muscari.evaluation``) need the ``retrieval`` extra.
 """
 
-from .analysis import RerankingExample, evaluate_texts, latent_statistics, mlm_loss_recovered, probe_reranking
+from .analysis import (
+    RerankingExample,
+    evaluate_texts,
+    latent_statistics,
+    mlm_loss_recovered,
+    probe_reranking,
+    shared_latents,
+    token_latents,
+)
 from .data import TextColumn, is_holdout, iter_texts, repeat_texts
 from .devices import resolve_device
 from .encoding import EncodedBatch, EncodedText, EncoderActivationSource, shuffled_batches
@@ -49,6 +57,8 @@ __all__ = [
     "resolve_device",
     "save_saelens_sae",
     "save_topk_sae",
+    "shared_latents",
     "shuffled_batches",
+    "token_latents",
     "train_with_saelens",
 ]

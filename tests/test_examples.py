@@ -34,6 +34,7 @@ def test_an_sae_on_its_own_shows_tokens_and_ranks_texts(tiny_model_dir, tmp_path
 
     assert "reconstruction FVU 0.000" in printed  # the SAE reconstructs exactly
     assert "名古屋" in printed and "shared latents" in printed
+    assert "名古屋 ↔ 名古屋" in printed  # the shared latents are listed with the tokens behind them
 
 
 @pytest.fixture

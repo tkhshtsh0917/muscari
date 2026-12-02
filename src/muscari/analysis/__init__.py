@@ -2,6 +2,7 @@
 
 from .latent_terms import LatentTermBM25
 from .latents import latent_statistics
+from .matches import SharedLatent, TokenLatents, shared_latents, token_latents
 from .mlm import load_masked_lm, mlm_loss_recovered
 from .probe import BM25Settings, RerankingExample, group_reranking_rows, pool_texts, probe_reranking
 from .term_weights import IDF_FORMS, TRANSFORMS, lucene_idf, okapi_idf
@@ -13,6 +14,8 @@ __all__ = [
     "BM25Settings",
     "LatentTermBM25",
     "RerankingExample",
+    "SharedLatent",
+    "TokenLatents",
     "evaluate_texts",
     "group_reranking_rows",
     "latent_statistics",
@@ -22,4 +25,6 @@ __all__ = [
     "okapi_idf",
     "pool_texts",
     "probe_reranking",
+    "shared_latents",
+    "token_latents",
 ]

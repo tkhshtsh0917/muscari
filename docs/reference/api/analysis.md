@@ -12,6 +12,24 @@ Measure an SAE as a retriever would use it: pooled per text, per latent, and in 
     options:
       heading_level: 3
 
+## Why two texts match
+
+::: muscari.analysis.matches.shared_latents
+    options:
+      heading_level: 3
+
+::: muscari.analysis.matches.SharedLatent
+    options:
+      heading_level: 3
+
+::: muscari.analysis.matches.token_latents
+    options:
+      heading_level: 3
+
+::: muscari.analysis.matches.TokenLatents
+    options:
+      heading_level: 3
+
 ## Through the language-model head
 
 ::: muscari.analysis.mlm.load_masked_lm
