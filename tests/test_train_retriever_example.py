@@ -610,3 +610,22 @@ def test_queries_can_have_a_smaller_encoder_of_their_own(example, tiny_model_dir
     assert math.isfinite(result["train_log"][-1]["loss"])
     if head == "sae":
         assert head_of(saved, "query").trainable and not head_of(saved, "document").trainable
+
+
+def test_masked_latents_stay_out_of_the_trained_head(example, tiny_model_dir, data, tmp_path):
+    """``--sae-masked-latents`` gives a head whose vectors never hold those latents, also after saving."""
+    from muscari.heads import head_of
+
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"max_seq_length": 32})
+    extra = ["--sae", str(sae_dir), "--sae-masked-latents", "3", "5", "--max-steps", "2"]
+
+    example.run(arguments(example, "sae", tiny_model_dir, data, tmp_path / "out", *extra))
+    saved = apis.retrieval_evaluation().load_model(
+        apis.retrieval_evaluation()
+        .build_parser()
+        .parse_args(["--model", str(tmp_path / "out" / "model"), "--out", "x"])
+    )
+    vectors = saved.encode_document(["東京 求人 検索", "名古屋 営業"], convert_to_tensor=True).to_dense()
+
+    assert head_of(saved).masked_latents == [3, 5]
+    assert float(vectors[:, [3, 5]].abs().sum()) == 0 and float(vectors.sum()) > 0

@@ -46,6 +46,14 @@ def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
         "--lora-targets", nargs="+", metavar="MODULE", help="modules that get an adapter; default: peft's choice"
     )
     parser.add_argument(
+        "--sae-masked-latents",
+        type=int,
+        nargs="+",
+        default=[],
+        metavar="LATENT",
+        help="--head sae: latents that are always zero in the output, for example ones active in most texts",
+    )
+    parser.add_argument(
         "--sae-latent-gate",
         action="store_true",
         help="--head sae: train a non-negative factor per latent on the pooled weights, as in SlideOn",

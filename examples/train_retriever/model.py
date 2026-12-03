@@ -34,6 +34,7 @@ def _sae_model(args: argparse.Namespace, queries: Sequence[str]) -> SparseEncode
         "trainable": args.trainable_sae,
         "saturation": args.sae_saturation,
         "latent_gate": args.sae_latent_gate,
+        "masked_latents": args.sae_masked_latents,
         **({"special_token_ids": []} if args.pool_special_tokens else {}),
         **({"k": args.sae_k} if args.sae_k else {}),
     }
