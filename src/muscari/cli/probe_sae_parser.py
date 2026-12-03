@@ -61,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--sae", required=True, help="directory or Hub repository with sae.safetensors and sae_config.json"
     )
     parser.add_argument("--out", help="also write the result to this JSON file")
+    parser.add_argument(
+        "--masked-latents",
+        type=int,
+        nargs="*",
+        default=[],
+        help="latents to leave out of the sparse vectors, as masked_latents does in an SAE head",
+    )
     add_encoder_arguments(parser, for_training=False)
     _add_data(parser)
     _add_bm25(parser)

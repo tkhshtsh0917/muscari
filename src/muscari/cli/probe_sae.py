@@ -101,6 +101,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             document_kind=args.document_prompt or "",
             seed=args.seed,
             bm25=BM25Settings(args.bm25_k1, args.bm25_b, args.bm25_transform, args.bm25_idf),
+            masked_latents=args.masked_latents,
         )
     )
 

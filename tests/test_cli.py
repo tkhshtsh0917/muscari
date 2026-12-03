@@ -348,12 +348,18 @@ def test_probe_reranks_with_and_without_the_sae(tiny_model_dir, data_file, tmp_p
     assert (result["queries"], result["candidates_per_query"], result["relevant_per_query"]) == (5, 3.0, 1.0)
     assert result["dataset"] == ["rerank.jsonl"] and result["query_prompt"] == QUERY_PROMPT
     assert set(result["dense"]) == {"original", "spliced", "empty", "recovered", "cosine"}
-    assert set(result["sparse"]) == {"plain", "idf", "bm25", "sum_dot", "l0"}
+    assert set(result["sparse"]) == {"plain", "idf", "bm25", "sum_dot", "l0", "flops", "masked_latents"}
+    assert result["sparse"]["masked_latents"] == []
     assert 4 <= result["sparse"]["l0"]["query"] <= result["sparse"]["l0"]["document"]
     assert 0.5 < result["dense"]["cosine"]["document"]["mean"] <= 1.0
 
     main([*arguments[:-4], *("--max-queries", "0"), *("--device", "cpu")])
     assert json.loads(capsys.readouterr().out)["queries"] == 12
+
+    main([*arguments, *("--masked-latents", "0", "1")])
+    masked = json.loads(capsys.readouterr().out)
+    assert [entry["latent"] for entry in masked["sparse"]["masked_latents"]] == [0, 1]
+    assert masked["sparse"]["flops"] <= result["sparse"]["flops"] and masked["dense"] == result["dense"]
 
 
 def test_probe_needs_the_prompts_of_an_sae_trained_with_prompts(tiny_model_dir, data_file, tmp_path):

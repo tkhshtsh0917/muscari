@@ -23,6 +23,7 @@ from ...sae import ExportedSAE
 from ..latent_terms import LatentTermBM25
 from .collection import PooledCollection, pool_collection, summed
 from .examples import RerankingExample
+from .masking import masked_record, without
 from .pooling import VARIANTS
 from .scoring import fuse_scores, reciprocal_rank_fusion, sparse_scores
 from .settings import HYBRID_DENSE_WEIGHTS, BM25Settings
@@ -72,6 +73,7 @@ def probe_reranking(
     k: int = 10,
     seed: int = 42,
     bm25: BM25Settings | None = None,
+    masked_latents: Sequence[int] = (),
 ) -> dict[str, Any]:
     """Rerank the candidates of every query densely and sparsely, with nothing trained.
 
@@ -85,6 +87,8 @@ def probe_reranking(
         seed: candidates are shuffled with this seed before ranking, so that ties are not
             broken by the order of the dataset.
         bm25: the BM25 over summed activations to report; default ``BM25Settings()``.
+        masked_latents: latents to leave out of every sparse vector, as ``masked_latents``
+            does in an SAE head. The dense rankings do not change.
 
     Returns:
         Every nDCG@k and MRR@k below is a mean over the queries and comes with its standard
@@ -114,16 +118,38 @@ def probe_reranking(
         holds ``over_plain``, ``over_idf`` and ``over_dense``, its paired gains over those
         rankings, and ``majority_latents``, the number of latents active in more than half of
         the documents, for which the paper's IDF is negative. ``sum_dot`` ranks by the inner
-        product of the same weights.
+        product of the same weights. ``flops`` is the sum over latents of the share of
+        queries times the share of documents in which the latent is active. ``masked_latents``
+        lists the latents that were left out, each with those two shares and its part of
+        ``flops`` before it was removed.
 
     Raises:
-        ValueError: if ``examples`` is empty.
+        ValueError: if ``examples`` is empty or a masked latent is outside the SAE.
     """
     if not examples:
         raise ValueError("examples is empty.")
 
-    settings = bm25 or BM25Settings()
     collection = pool_collection(source, sae, examples, query_kind, document_kind)
+    report = probe_collection(without(collection, masked_latents), examples, k=k, seed=seed, bm25=bm25)
+    report["sparse"]["masked_latents"] = masked_record(collection, masked_latents)
+
+    return report
+
+
+def probe_collection(
+    collection: PooledCollection,
+    examples: Sequence[RerankingExample],
+    *,
+    k: int = 10,
+    seed: int = 42,
+    bm25: BM25Settings | None = None,
+) -> dict[str, Any]:
+    """The rankings of ``probe_reranking`` for texts that are already pooled.
+
+    Pooling is the expensive part, so several maskings of one collection can be compared by
+    pooling once with ``pool_collection`` and passing ``without(collection, latents)`` here.
+    """
+    settings = bm25 or BM25Settings()
     latent_terms = collection.bm25(
         k1=settings.k1, b=settings.b, transform=settings.transform, idf_form=settings.idf_form
     )

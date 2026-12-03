@@ -10,6 +10,7 @@ import torch
 from ..latent_terms import LatentTermBM25
 from .collection import PooledCollection
 from .examples import RerankingExample
+from .masking import flops
 from .pooling import VARIANTS, PooledText
 from .settings import HYBRID_DENSE_WEIGHTS, BM25Settings
 from .tally import Tally
@@ -39,6 +40,7 @@ def _sparse_result(tally: Tally, collection: PooledCollection, bm25: LatentTermB
         },
         "sum_dot": tally.totals("sum_dot"),
         "l0": collection.mean_l0(),
+        "flops": flops(collection),
     }
 
 
