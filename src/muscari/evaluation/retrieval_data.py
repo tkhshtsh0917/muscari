@@ -53,6 +53,11 @@ def _table(source: str, name: str, split: str) -> Any:
     return load_dataset(source, name, split=split)
 
 
+def _identifier(row: Any) -> str:
+    """The id of a corpus or query row: ``id``, or ``_id`` as BEIR and older MTEB uploads name it."""
+    return str(row["id"] if "id" in row else row["_id"])
+
+
 def _sample(queries: dict[str, str], qrels: Qrels, max_queries: int, seed: int) -> dict[str, str]:
     """A seeded sample of the queries that have a relevant document."""
     answerable = [query_id for query_id in queries if any(score > 0 for score in qrels.get(query_id, {}).values())]
@@ -75,19 +80,20 @@ def retrieval_data(
     A Hub dataset has the configurations ``corpus`` (``id``, ``text``, optional ``title``),
     ``queries`` (``id``, ``text``) and ``qrels`` (``query-id``, ``corpus-id``, ``score``); a local
     directory has ``corpus.jsonl``, ``queries.jsonl`` and ``qrels.jsonl`` with those columns.
+    Where a set names its id column ``_id``, that column is read instead.
     A document with a title is ``"{title} {text}"``. With ``max_queries`` a sample of the queries
     that have a relevant document is drawn with ``seed``; the corpus is always used whole.
     """
     corpus: dict[str, str] = {}
     for row in _table(source, "corpus", split):
         title = "" if without_title else str(row.get("title") or "").strip()
-        corpus[str(row["id"])] = f"{title} {row['text']}" if title else str(row["text"])
+        corpus[_identifier(row)] = f"{title} {row['text']}" if title else str(row["text"])
 
     qrels: Qrels = {}
     for row in _table(source, "qrels", split):
         qrels.setdefault(str(row["query-id"]), {})[str(row["corpus-id"])] = int(row["score"])
 
-    queries = {str(row["id"]): str(row["text"]) for row in _table(source, "queries", split)}
+    queries = {_identifier(row): str(row["text"]) for row in _table(source, "queries", split)}
     if max_queries:
         queries = _sample(queries, qrels, max_queries, seed)
 

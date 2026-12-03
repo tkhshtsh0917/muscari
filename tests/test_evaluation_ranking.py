@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 
 import pytest
 import torch
-from tiny import DOCUMENT_PROMPT, QUERY_PROMPT
+from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, write_jsonl
 
 from muscari.analysis.probe import ranking_metrics
 
@@ -128,3 +129,16 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
             assert result["per_query"][label][query_id]["ndcg@10"] == pytest.approx(expected["ndcg@10"], abs=1e-6)
     sample, _, _ = sparse_eval.retrieval_data(str(retrieval_dir), max_queries=4)
     assert len(sample) == 4 and all(max(qrels[query_id].values()) > 0 for query_id in sample)
+
+
+def test_retrieval_data_reads_ids_named_with_an_underscore(sparse_eval, retrieval_dir, tmp_path):
+    """BEIR and older MTEB uploads name the id column ``_id``; the set must load the same."""
+    renamed = tmp_path / "underscore-set"
+    renamed.mkdir()
+    for name in ("corpus", "queries"):
+        lines = (retrieval_dir / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()
+        rows = [{("_id" if key == "id" else key): value for key, value in json.loads(line).items()} for line in lines]
+        write_jsonl(renamed / f"{name}.jsonl", rows)
+    (renamed / "qrels.jsonl").write_text((retrieval_dir / "qrels.jsonl").read_text(encoding="utf-8"), encoding="utf-8")
+
+    assert sparse_eval.retrieval_data(str(renamed)) == sparse_eval.retrieval_data(str(retrieval_dir))
