@@ -14,12 +14,14 @@ nav = [
   { "Home" = "index.md" },
   { "Concepts" = [
     { "What is learned sparse retrieval?" = "concepts/sparse-retrieval.md" },
+    { "Coming from dense models" = "concepts/from-dense.md" },
     { "Methods at a glance" = "concepts/methods.md" },
     { "Glossary" = "concepts/glossary.md" },
   ] },
   { "Getting started" = [
     { "Install" = "getting-started/install.md" },
     { "Quickstart" = "getting-started/quickstart.md" },
+    { "What do you want to do?" = "getting-started/find-your-way.md" },
     { "Examples" = "getting-started/examples.md" },
   ] },
   { "Guides" = [

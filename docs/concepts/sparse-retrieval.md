@@ -101,6 +101,8 @@ entry    documents that hold it, with their weights
 
 (Schematic; only the weights of doc 1 are the model's.) A query reads the lists of its own entries and nothing else, and an engine can return the exact top of the ranking this way, where a nearest-neighbour index for dense vectors returns an approximation. Elasticsearch, OpenSearch and Qdrant store such vectors, and Sentence Transformers has [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) for them.
 
+The score is the dot product and nothing else. BM25 needs the statistics of the collection at search time, an IDF for every word and the length of every document; a learned sparse model needs neither, because what they do has been learned into the weights: a common word gets a small weight or none, as はどこ did above. The one exception among the methods here is [Latent Terms](methods.md#latent-terms), which scores the latents of an untrained SAE with BM25.
+
 ## Next to BM25 and dense retrieval
 
 | | BM25 | Dense | Learned sparse |
@@ -127,7 +129,20 @@ What it costs:
 - **The dictionary is fixed.** With a vocabulary head it is the tokenizer's, so a model is bound to the languages and the word pieces of its tokenizer.
 - **Cost depends on the data.** A few entries that are active in most documents make every search slow, whatever the average vector size is.
 
-This page claims no ranking between the three. Which one retrieves best depends on the data, the model and the budget, and the [measurements](../measurements/index.md) of this project are small.
+## How accurate, next to dense retrieval?
+
+The closest thing to a controlled comparison is a family of English models on one backbone, ModernBERT-base, and one training set: a dense model (DenseOn), a late-interaction model (LateOn), and sparse models that two groups trained on the same base. Their authors report nDCG@10 on BEIR:
+
+| Sparse model | Head | Reported | Next to |
+| --- | --- | --- | --- |
+| SPARSEUP ([paper](https://arxiv.org/abs/2611.09680)) | vocabulary | 56.4 on 13 datasets | DenseOn 57.9, LateOn 58.9 |
+| the same, with a contrastive pre-training stage of its own, as the other two have | vocabulary | 58.1 | between the two |
+| SPARSEUP, second version, with more training stages | vocabulary | 59.2 | SlideOn 58.7 |
+| SlideOn ([model card](https://huggingface.co/lightonai/slideon)) | SAE latents | 56.68 on 15 datasets | DenseOn 56.20 |
+
+Read with care: these are the authors' own figures, the cards do not all give the same number for the same model (DenseOn's own card reports 56.75 on the 15 datasets), the benchmarks are English, and nothing of it was reproduced here. What they support is modest. At the same size and with the same data, a sparse model is reported within a point or two of the dense one, on either side, and a late-interaction model above both. On these reports, choosing an inverted index no longer means giving up accuracy.
+
+This project has not compared a trained sparse model with a dense one. Its [measurements](../measurements/index.md) compare sparse heads with each other, on a small scale.
 
 ## Two kinds of dictionary
 
@@ -148,6 +163,7 @@ A latent can join words that an exact match keeps apart. In the [quickstart](../
 
 Sentence Transformers trains SPLADE models as they are. muscari adds the parts for what came after: the changes that make a vocabulary head train on modern encoders, heads built on SAE latents and the tools to train and inspect the SAEs, losses that combine a contrastive term with distillation, and diagnostics that measure a setting before you train with it. All of it plugs into `SparseEncoder` and its trainer.
 
+- [Coming from dense models](from-dense.md): what stays and what changes when you train a sparse model.
 - [Methods at a glance](methods.md): what each supported method does, its strengths and its costs.
 - [Quickstart](../getting-started/quickstart.md): search with a published SAE, then train your own.
 - [Sentence Transformers' sparse encoder documentation](https://sbert.net/docs/sparse_encoder/usage/usage.html), for the library everything here builds on.

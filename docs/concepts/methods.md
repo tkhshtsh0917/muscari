@@ -6,7 +6,7 @@ Three kinds of statement appear on this page and are kept apart. "The source rep
 
 ## What the methods share, and where they differ
 
-Every method builds the vector the same way and changes one or two of the steps:
+Every method that trains a retriever builds the vector the same way and changes one or two of the steps ([Latent Terms](#latent-terms), which trains none, sums where the others take a maximum):
 
 ```text
 tokens → encoder → a score per dictionary entry, per token
@@ -19,7 +19,7 @@ tokens → encoder → a score per dictionary entry, per token
 | --- | --- |
 | What is the dictionary? | the tokenizer's vocabulary; the latents of an SAE of the encoder's last layer; the latents of an SAE of an inner layer of a language model |
 | What makes the vector sparse before training? | nothing; a division of the head's weights; a shift and a limit per token; the SAE's Top-K |
-| What does retrieval training update? | the encoder and its head; the encoder alone, with the SAE frozen; the encoder and the SAE's encoder; low-rank adapters |
+| What does retrieval training update? | the encoder and its head; the encoder alone, with the SAE frozen; the encoder and the SAE's encoder; low-rank adapters; nothing at all |
 | What does it learn from? | in-batch contrast; a cross-encoder's scores; both |
 | What bounds the cost? | a regulariser (FLOPS, L1); a cap at inference; training under caps |
 
@@ -34,6 +34,7 @@ tokens → encoder → a score per dictionary entry, per token
 | [SAE-SPLADE](#sae-splade) | SAE latents | Top-K, 8 per token | encoder and SAE encoder | `sae-splade` | one run, on a poor SAE |
 | [SlideOn](#slideon) | SAE latents on unit-length states | Top-K, 32 per token | encoder, SAE encoder, a factor per latent | `slideon` | trained; one run |
 | [SPLARE](#splare) | SAE latents of an inner layer of a language model | the SAE's own rule | low-rank adapters | `splare` | random models only |
+| [Latent Terms](#latent-terms) | SAE latents of a frozen retriever | Top-K | nothing: there is no retrieval training | none; `muscari probe-sae` | reranking with five SAEs |
 
 The last column points into the [measurements](../measurements/index.md). Read their conditions before reading anything into it.
 
@@ -174,6 +175,28 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 - No code was released, and this project found no released weights. Published SAEs carry their own terms of use.
 
 **In muscari.** `muscari import-sae`, `DecoderTransformer`, `--bidirectional`, `--lora-rank`, `examples/adapt_bidirectional.py`, the recipe `splare` ([guide](../guides/decoder-models.md)). These parts have run on randomly initialised models only.
+
+## Without retrieval training
+
+### Latent Terms
+
+**How it works.** A Top-K SAE is trained on the token states of a frozen retriever, and its latents are used as the terms of an ordinary BM25 index (Clavié, Lee, Shakir and Kato, [arXiv 2605.29384](https://arxiv.org/abs/2605.29384)). The activations of a text's tokens are summed per latent and passed through a square root; a document's weights take the place of term frequencies, and BM25 supplies the rest: IDF, saturation and length normalisation. No retrieval model is trained.
+
+**What speaks for it.**
+
+- The only training is the SAE's. The encoder stays as it is, so one forward pass of a dense retriever you already serve gives its embedding and its terms.
+- The index is a BM25 index, with the statistics a search engine keeps anyway.
+- The source reports rankings near those of the retriever the terms come from: above it for one retriever, level for another, below a late-interaction model.
+- Here, on SAEs of the ruri-v3 retrievers, BM25 over the summed activations ranked 0.04 to 0.06 nDCG@10 above the maximum-pooled vectors with IDF, [without anything trained](../measurements/sae.md#bm25-over-summed-activations). The gain came from the length normalisation.
+
+**What it costs.**
+
+- It needs an encoder that was trained for retrieval. The source reports far lower results for an untuned BERT, and here the SAEs of the two modernbert-ja encoders, which are not retrievers, ranked clearly lower than those of the ruri-v3 encoders (0.42 and 0.45 against 0.56 to 0.62).
+- Here it stayed below the dense ranking of the same retriever on all three ruri-v3 encoders, for example 0.577 against 0.584 on ruri-v3-30m and 0.617 against 0.680 on ruri-v3-310m.
+- The paper's IDF is negative for a latent that is active in more than half of the documents, which a word rarely is and a latent can be. On one SAE here that put BM25 0.11 below the ranking it should improve; muscari defaults to an IDF that is never negative.
+- The score is not a dot product: it needs the statistics of the collection, and the paper does not define the length of a document. Here it is the sum of the document's weights.
+
+**In muscari.** A scoring, not a head. `muscari probe-sae` reports it as `sparse.bm25` next to the maximum-pooled rankings, with the options `--bm25-k1`, `--bm25-b`, `--bm25-transform` and `--bm25-idf` ([guide](../guides/evaluate-sae.md#through-the-encoders-own-head)); `LatentTermBM25` in `muscari.analysis` is the class behind it. It reranks the candidates of a benchmark. muscari builds no BM25 index of latents and has no `SparseEncoder` module for it; the trained heads above start from the maximum, not from BM25.
 
 ## Options that apply to every head
 

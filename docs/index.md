@@ -20,7 +20,7 @@ and for training the sparse autoencoders (SAEs) that some of them use as their v
 
 A learned sparse retriever turns a text into a vector with a few hundred non-zero weights, so that an inverted index can search it. SPLADE reads those weights off the language-model head, one dimension per vocabulary entry. Newer models take the latents of an SAE instead (SAE-SPLADE, SPLARE, SlideOn), or change how the head's logits become weights (SPARSEUP). muscari adds what these models need as modules, losses and callbacks that plug into Sentence Transformers' `SparseEncoder` and `SparseEncoderTrainer`. It is a toolkit: every choice the sources disagree on is an option.
 
-If you know dense embedding models and have not used a sparse one, start with [What is learned sparse retrieval?](concepts/sparse-retrieval.md). [Methods at a glance](concepts/methods.md) puts the supported methods side by side, with what speaks for each and what it costs.
+If you know dense embedding models and have not used a sparse one, start with [What is learned sparse retrieval?](concepts/sparse-retrieval.md). [Coming from dense models](concepts/from-dense.md) maps what you know onto sparse training, and [Methods at a glance](concepts/methods.md) puts the supported methods side by side, with what speaks for each and what it costs. With a task or a problem in mind, start from [What do you want to do?](getting-started/find-your-way.md)
 
 <div class="grid cards" markdown>
 
