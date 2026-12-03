@@ -55,6 +55,8 @@ Reconstruction error does not say whether what the SAE loses matters. Two measur
 | `sparse.bm25` | ranking by BM25 over summed activations, as Latent Terms does: the activations of a text's tokens are summed and passed through `--bm25-transform` (the square root by default), a document's weights take the place of term frequencies, and `--bm25-k1` (8) and `--bm25-b` (0.7) are the paper's defaults |
 | `sparse.sum_dot` | ranking by the dot product of the same summed weights, without the statistics of BM25 |
 | `sparse.l0` | active latents per query and per document |
+| `sparse.flops` | the sum over latents of the share of queries times the share of documents in which the latent is active |
+| `sparse.masked_latents` | the latents left out with `--masked-latents`, each with those two shares and its part of `flops` before it was removed |
 | `hybrid.rrf` | ranking that fuses `dense.original` and `sparse.plain`, which come from the same pass through the encoder, by reciprocal rank fusion (constant 60, nothing to tune) |
 | `hybrid.weighted` | the same two rankings fused as a weighted sum of their scores, each standardised over the query's candidates, for dense weights from 0.1 to 0.9; choose the weight on one split and report it on another |
 
@@ -107,7 +109,33 @@ Each text is pooled as an SAE head pools it before any training, the maximum ove
 The output above is from the SAE this project publishes, run on Apple MPS. With three queries and nine pairs in all, which is a look and not a measurement, it showed three things a list of latent numbers does not:
 
 - **Different tokens joined by a latent.** Latents 24623 and 20339 link 一番高い to 高い, and 40825 links 日本で to 日本一. In other pairs latent 35476 linked エンジニア to 開発 and latent 6688 linked できる to 可能な. An index of exact terms has none of these matches.
-- **Latents that tell nothing apart.** Latent 43688 is the largest entry of all nine pairs, with a weight of 7.2 to 8.6, and in every text it is strongest on the last token, whether that is ？, 。 or the last word of a query without punctuation. It adds about the same to every score, and its posting list would hold every document. Latents 37025 and 59878 are among the eight largest entries of eight and of seven of the nine pairs. [`masked_latents`](sae-head.md) removes such latents from a head.
+- **Latents that tell nothing apart.** Latent 43688 is the largest entry of all nine pairs, with a weight of 7.2 to 8.6, and in every text it is strongest on the last token, whether that is ？, 。 or the last word of a query without punctuation. It adds about the same to every score, and its posting list would hold every document. Latents 37025 and 59878 are among the eight largest entries of eight and of seven of the nine pairs. [`masked_latents`](sae-head.md) removes such latents from a head, and [the next section](#latents-that-are-active-everywhere) measures what that changes.
 - **Why a ranking is wrong.** For the query 在宅でできるエンジニアの仕事 the untrained vectors score 東京本社に毎日出社できる営業職を募集しています。 (32.92) above フルリモート勤務可能な開発職を募集しています。 (27.95). Four latents that link できる to できる add 11.8 to the first. The links to the second that carry the meaning are weaker: エンジニア to 開発 adds 3.28 on latent 35476, and できる to 可能な 1.24.
 
 A relevant document that shares no latent with its query fails in the representation, before any weighting; one that shares latents and still ranks low fails in the weights. These vectors are those of a head before retrieval training, and nothing here says how a trained one ranks.
+
+## Latents that are active everywhere
+
+A latent that is active in nearly every text adds about the same to every score, so it ranks nothing, and an inverted index keeps a posting for it in nearly every document. `inspect-sae` lists the latents of an SAE by `text_frequency` on the texts you give it. `probe-sae` leaves latents out of the sparse vectors of queries and documents with `--masked-latents`, which is what `head_kwargs={"masked_latents": [...]}` does in an [SAE head](sae-head.md):
+
+```bash
+muscari probe-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k --benchmark jqara \
+  --max-queries 100 --masked-latents 43688
+```
+
+`sparse.flops` is the FLOPS of the pooled queries and documents, and `sparse.masked_latents` holds, for each latent left out, the share of queries and of documents it was active in and its part of the FLOPS. The dense rankings do not change. To choose the latents by how often they are active, and to compare several choices after pooling once:
+
+```python
+from muscari.analysis.probe import pool_collection, probe_collection, text_frequencies, without
+
+collection = pool_collection(source, sae, examples, "", "")  # the two prompts; none here
+_, document_frequency = text_frequencies(collection)
+frequent = (document_frequency > 0.5).nonzero().flatten().tolist()
+
+before = probe_collection(collection, examples)["sparse"]
+after = probe_collection(without(collection, frequent), examples)["sparse"]
+```
+
+`examples` are `RerankingExample`s, as `group_reranking_rows` builds them from the rows of a reranking dataset.
+
+On the SAE this project publishes, one latent is active in every text of the sample and leaving it out changes nothing in the ranking; the 72 latents that are active in more than half of the documents carry half of the FLOPS, and the ranking is not worse without them. The table is under [The published SAE](../measurements/published-sae.md#latents-that-are-active-in-most-texts).

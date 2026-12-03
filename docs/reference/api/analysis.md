@@ -58,6 +58,30 @@ Measure an SAE as a retriever would use it: pooled per text, per latent, and in 
     options:
       heading_level: 3
 
+::: muscari.analysis.probe.report.probe_collection
+    options:
+      heading_level: 3
+
+::: muscari.analysis.probe.collection.pool_collection
+    options:
+      heading_level: 3
+
+::: muscari.analysis.probe.collection.PooledCollection
+    options:
+      heading_level: 3
+
+::: muscari.analysis.probe.masking.without
+    options:
+      heading_level: 3
+
+::: muscari.analysis.probe.masking.text_frequencies
+    options:
+      heading_level: 3
+
+::: muscari.analysis.probe.masking.flops
+    options:
+      heading_level: 3
+
 ::: muscari.analysis.probe.pooling.PooledText
     options:
       heading_level: 3

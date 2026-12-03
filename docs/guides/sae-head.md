@@ -17,7 +17,7 @@ scores = model.similarity(queries, documents)
 
 The sources disagree on most choices around this head, and each is a setting: the SAE frozen (SPLARE, Shizuku) or trained with the encoder (`trainable=True`: SAE-SPLADE, SlideOn); `log1p` or raw activations (`saturation="none"`: SlideOn); the SAE's own `k` per token or another (`k=8`: SAE-SPLADE); unit-length token states (an SAE trained with `--normalize-inputs`: SlideOn); a trained factor per latent (`latent_gate=True`). An SAE of an inner layer of a decoder language model, for example one brought in with `muscari import-sae`, goes on that model cut after the layer, optionally with bidirectional attention (`bidirectional=True`: SPLARE).
 
-Latents that are active in nearly every text cannot tell texts apart. `inspect-sae` lists them by `text_frequency`, and `head_kwargs={"masked_latents": [...]}` removes them from the output.
+Latents that are active in nearly every text cannot tell texts apart. `inspect-sae` lists them by `text_frequency`, and `head_kwargs={"masked_latents": [...]}` removes them from the output. `probe-sae --masked-latents` shows what leaving them out changes before anything is trained: [Latents that are active everywhere](evaluate-sae.md#latents-that-are-active-everywhere).
 
 ## From a published SAE
 

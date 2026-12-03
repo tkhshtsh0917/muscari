@@ -12,6 +12,7 @@ What the tests and the runs establish, and what they do not.
 - Apple MPS and CUDA: losses, gradients and activations agree with the CPU, and the runs above completed. On CUDA, bfloat16 autocast gave the same result as float32 to three decimals.
 - Prompt exclusion with the ruri-v3 tokenizer: by hand, on three texts.
 - Text-level statistics, latent statistics and ranking metrics: against hand-built cases.
+- Leaving latents out of the probe: a masked latent is active in no vector, every other entry is unchanged, FLOPS falls by the latent's share, and the dense rankings stay the same.
 - The shared latents of two texts: their weights add up to the dot product of the pooled vectors, and each names the token with the largest activation.
 - Loading an SAE from a Hugging Face Hub repository: `load_sae` and `build_sparse_encoder` read the published SAE by its repository name, with weights equal to the local file. The tests use local directories.
 - The retrieval head: its vectors equal the probe's on the same texts; gradients equal a dense computation, for the token states and, when trainable, for the SAE's encoder; padded and unpadded batches agree; a saved model loads with the same head; three training steps on a tiny model update the transformer and leave the SAE unchanged.
@@ -27,7 +28,7 @@ Except for the runs above, all of this uses a randomly initialised two-layer BER
 - The effect of AuxK on real activations. In the full-size run it was active in half of the logged steps, with at most 0.07% of the latents counted as dead; no run without it was made.
 - A run of the full length on a device other than one NVIDIA RTX 4090. The time estimates for other devices are extrapolations.
 - The pooled, per-text figures and the per-latent listing at full size. They have been measured only on 8,192 latents and ruri-v3-30m.
-- The reranking probe beyond 16,384 latents, with titles in the documents, or on all queries of the benchmark.
+- The reranking probe on all queries of the benchmark. At 65,536 latents and with titles in the documents it has run on 100 queries ([The published SAE](../measurements/published-sae.md#latents-that-are-active-in-most-texts)).
 - The masked-language-model loss recovered beyond 16,384 latents and 10 million tokens.
 - Separate encoders for queries and documents on real encoders: `combine_encoders`, the stitched SAE head and its ridge map have run on randomly initialised models only.
 - The cap on the share of texts an entry appears in beyond the runs reported above, and against penalties on document frequency.

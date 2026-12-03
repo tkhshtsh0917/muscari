@@ -5,7 +5,7 @@ Everything here was run by this project and says what happened under the stated 
 | Page | What was run |
 | --- | --- |
 | [SAE training on real encoders](sae.md) | short SAE runs on ruri-v3 and modernbert-ja encoders, their per-text and per-latent statistics, reranking with nothing trained, BM25 over summed activations |
-| [The published SAE](published-sae.md) | the 65,536-latent SAE of modernbert-ja-310m that this project publishes: one billion tokens, against the published SAE of the same encoder |
+| [The published SAE](published-sae.md) | the 65,536-latent SAE of modernbert-ja-310m that this project publishes: one billion tokens, against the published SAE of the same encoder, and what its most frequent latents cost |
 | [Retrieval training](retrieval.md) | the SAE head against the vocabulary head on a 30M encoder (three seeds) and on a 310M encoder with a published SAE |
 | [Probability threshold](probability-head.md) | the experimental normalised scores of the vocabulary head against the shift and the SAE head |
 | [Capacity](capacity.md) | the experimental cap on the share of texts an entry appears in |
