@@ -7,12 +7,13 @@ muscari train-sae \
   --trainer topk \
   --model cl-nagoya/ruri-v3-310m \
   --dataset cl-nagoya/ruri-v3-dataset-ft \
-  --subsets auto-wiki-qa-nemotron jaquad jqara jsquad miracl mkqa mr-tydi \
-    quiz-no-mori quiz-works \
+  --subsets auto-wiki-qa-nemotron jaquad jqara jsquad miracl mkqa mr-tydi quiz-works \
   --columns "anc=検索クエリ: " "pos=検索文書: " "neg=検索文書: " \
   --checkpoint-every 1000 \
   --out runs/ruri-v3-310m-sae
 ```
+
+The subsets of a dataset can come under different licenses. The dataset card lists them, and what an SAE trained on them may be used for follows from that; the command above names the subsets to read.
 
 `--columns` lists the dataset columns to read and the prompt the encoder expects for each. Statistics are reported per prompt, which separates queries from documents. For an encoder that takes no prompt, label the columns instead: `--columns "anc:query=" "pos:document=" "neg:document="`. The defaults are 65,536 latents, `k = 16` and one billion tokens, the values reported on the [model card of the SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae). For a first look, shrink the run with `--num-latents`, `--total-tokens` and a smaller model such as `cl-nagoya/ruri-v3-30m`.
 
