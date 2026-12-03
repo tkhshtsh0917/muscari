@@ -46,7 +46,7 @@ SDIST_PAYLOAD = {
     "examples/use_sae.py",
     "examples/adapt_bidirectional.py",
     "examples/train_retriever/recipes/splare.args",
-    "tests/test_sae.py",
+    "tests/test_sae_forward.py",
 }
 
 

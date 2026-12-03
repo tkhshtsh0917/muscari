@@ -1,0 +1,99 @@
+"""The retrieval example's regularisers: load balance, token penalty, L1 and noise tokens."""
+
+from __future__ import annotations
+
+import pytest
+import torch
+from tiny import HIDDEN_SIZE
+
+from muscari import TopKSAE, save_topk_sae
+
+pytest.importorskip("sentence_transformers")
+pytest.importorskip("accelerate")
+from support_recipe import _DotLoss, arguments
+
+from muscari.training.losses import (  # noqa: E402
+    L1Regularizer,
+    TokenPenalty,
+)
+from muscari.training.schedules import WeightWarmup  # noqa: E402
+
+
+def test_the_load_balance_term_trains_an_sae_head_and_its_gate(example, tiny_model_dir, data, tmp_path):
+    from sentence_transformers.sparse_encoder import SparseEncoder
+
+    torch.manual_seed(42)
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"max_seq_length": 32})
+    extra = ("--sae", str(sae_dir), "--trainable-sae", "--sae-latent-gate", "--sae-saturation", "none")
+    balanced = (*extra, "--load-balance-weight", "0.01", "--train-caps", "2/4", "4/8")
+
+    result = example.run(arguments(example, "sae", tiny_model_dir, data, tmp_path / "out", *balanced))
+
+    trained = SparseEncoder(str(tmp_path / "out" / "model"), device="cpu", trust_remote_code=True)
+    assert result["load_balance_weight"] == 0.01 and result["head_config"]["latent_gate"] is True
+    assert any("load_balance_loss" in key for entry in result["train_log"] for key in entry)
+    assert not torch.equal(trained[1].gate.detach(), torch.ones(96))
+    assert trained[1].balance_terms is None
+    with pytest.raises(SystemExit, match="--load-balance-weight"):
+        example.run(
+            arguments(example, "sae", tiny_model_dir, data, tmp_path / "x", *balanced, "--mini-batch-size", "3")
+        )
+
+
+def test_the_token_penalty_and_the_l1_regulariser_are_plain_sums():
+    torch.manual_seed(0)
+    embeddings = [torch.rand(3, 10) for _ in range(3)]
+    penalty = TokenPenalty(_DotLoss(), [7, 2, 2], weight=0.5)
+
+    losses = penalty.compute_loss_from_embeddings(embeddings)
+
+    expected = 0.5 * sum(float(column[:, [2, 7]].sum()) for column in embeddings)
+    assert float(losses["token_penalty_loss"]) == pytest.approx(expected)
+    assert float(losses["base_loss"]) == pytest.approx(float(_DotLoss().compute_loss_from_embeddings(embeddings)))
+    assert float(L1Regularizer().compute_loss_from_embeddings(embeddings[0])) == pytest.approx(
+        float(embeddings[0].sum(dim=1).mean())
+    )
+
+    warmup = WeightWarmup(penalty, "factor", share=0.5)
+    assert [warmup.value_at(step, 100) for step in (0, 25, 50, 100)] == pytest.approx([0.0, 0.25, 1.0, 1.0])
+    penalty.factor = warmup.value_at(25, 100)
+    assert float(penalty.compute_loss_from_embeddings(embeddings)["token_penalty_loss"]) == pytest.approx(expected / 4)
+    with pytest.raises(ValueError):
+        TokenPenalty(_DotLoss(), [])
+    with pytest.raises(ValueError, match="share"):
+        WeightWarmup(penalty, "factor", share=0.0)
+
+
+def test_noise_tokens_can_be_penalised_or_masked_and_the_vocabulary_folded(example, tiny_mlm_dir, data, tmp_path):
+    penalised = example.run(
+        arguments(
+            example,
+            "mlm",
+            tiny_mlm_dir,
+            data,
+            tmp_path / "penalty",
+            "--noise-tokens",
+            "penalty",
+            "--query-regularizer",
+            "l1",
+        )
+    )
+    masked = example.run(
+        arguments(
+            example,
+            "vocab",
+            tiny_mlm_dir,
+            data,
+            tmp_path / "mask",
+            *("--shift", "auto", "--shift-quantile", "0.9", "--noise-tokens", "mask", "--noise-extra", "東京"),
+            *("--fold-vocabulary", "--head-divisor", "2", "--mini-batch-size", "4"),
+        )
+    )
+
+    assert any("token_penalty_loss" in key for entry in penalised["train_log"] for key in entry)
+    assert (penalised["noise_tokens"], penalised["query_regularizer"]) == ("penalty", "l1")
+    config = masked["head_config"]
+    assert config["fold"] is True and len(config["masked_tokens"]) == 6  # five special tokens and the extra one
+    assert masked["head_divisor"] == 2.0 and 0 <= masked["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
+    with pytest.raises(SystemExit, match="--head vocab"):
+        example.build_model(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "x", "--fold-vocabulary"))

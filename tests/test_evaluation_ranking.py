@@ -1,52 +1,17 @@
-"""The evaluation must score exactly what a direct computation scores, capped or not."""
+"""Retriever evaluation: caps, reranking and retrieval against direct computations."""
 
 from __future__ import annotations
 
 import argparse
-import json
 import math
 
-import apis
 import pytest
 import torch
-from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, make_rows, write_jsonl
+from tiny import DOCUMENT_PROMPT, QUERY_PROMPT
 
-from muscari import TopKSAE, save_topk_sae
 from muscari.analysis.probe import ranking_metrics
 
 pytest.importorskip("sentence_transformers")
-
-
-@pytest.fixture(scope="module")
-def sparse_eval():
-    return apis.retrieval_evaluation()
-
-
-@pytest.fixture
-def reranking_file(tmp_path):
-    rows = [
-        {"q_id": f"q{index}", "query": row["anc"], "title": f"題{index}", "text": text, "label": label}
-        for index, row in enumerate(make_rows(8, seed=7))
-        for text, label in ((row["neg"][0], 0), (row["pos"], 1), (row["neg"][1], 0), (make_rows(1)[0]["pos"], 0))
-    ]
-    return write_jsonl(tmp_path / "rerank.jsonl", rows)
-
-
-@pytest.fixture
-def retrieval_dir(tmp_path):
-    rows = make_rows(12, seed=3)
-    directory = tmp_path / "corpus-set"
-    directory.mkdir()
-    corpus = [{"id": f"d{index}", "title": "", "text": row["pos"]} for index, row in enumerate(rows)]
-    corpus += [{"id": f"n{index}", "title": "題", "text": row["neg"][0]} for index, row in enumerate(rows)]
-    write_jsonl(directory / "corpus.jsonl", corpus)
-    write_jsonl(
-        directory / "queries.jsonl", [{"id": f"q{index}", "text": row["anc"]} for index, row in enumerate(rows)]
-    )
-    qrels = [{"query-id": f"q{index}", "corpus-id": f"d{index}", "score": 1 + index % 2} for index in range(10)]
-    qrels.append({"query-id": "q10", "corpus-id": "d10", "score": 0})  # never relevant: not evaluated
-    write_jsonl(directory / "qrels.jsonl", qrels)
-    return directory
 
 
 @pytest.fixture
@@ -163,65 +128,3 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
             assert result["per_query"][label][query_id]["ndcg@10"] == pytest.approx(expected["ndcg@10"], abs=1e-6)
     sample, _, _ = sparse_eval.retrieval_data(str(retrieval_dir), max_queries=4)
     assert len(sample) == 4 and all(max(qrels[query_id].values()) > 0 for query_id in sample)
-
-
-def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_dir, tmp_path):
-    from muscari.heads import build_sparse_encoder
-
-    torch.manual_seed(42)
-    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
-    model = build_sparse_encoder(
-        sae_dir, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT
-    )
-    model.save(str(tmp_path / "model"))
-    assert not sparse_eval.needs_remote_code(str(tmp_path / "model"))
-    assert sparse_eval.needs_remote_code("someone/published-model")
-
-    modules = json.loads((tmp_path / "model" / "modules.json").read_text(encoding="utf-8"))
-    modules[1]["type"] = "custom_code.Pooling"
-    (tmp_path / "model" / "modules.json").write_text(json.dumps(modules), encoding="utf-8")
-    assert sparse_eval.needs_remote_code(str(tmp_path / "model"))
-
-
-def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranking_file, retrieval_dir, tmp_path):
-    from muscari.heads import build_sparse_encoder
-
-    torch.manual_seed(42)
-    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
-    build_sparse_encoder(
-        sae_dir, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, max_seq_length=32
-    ).save(str(tmp_path / "model"))
-    out = tmp_path / "eval" / "result.json"
-    common = [*("--device", "cpu"), *("--files", str(reranking_file)), *("--group-column", "q_id")]
-
-    saved = sparse_eval.run(
-        sparse_eval.build_parser().parse_args(
-            [
-                *("--model", str(tmp_path / "model")),
-                *common,
-                *("--retrieval", str(retrieval_dir)),
-                *("--caps", "full", "2/3"),
-                *("--out", str(out)),
-            ]
-        )
-    )
-    untrained = sparse_eval.run(
-        sparse_eval.build_parser().parse_args(
-            [
-                *("--sae", str(sae_dir)),
-                *("--model", str(tiny_model_dir)),
-                *("--query-prompt", QUERY_PROMPT),
-                *("--document-prompt", DOCUMENT_PROMPT),
-                *("--max-seq-length", "32"),
-                *common,
-                *("--out", str(tmp_path / "untrained.json")),
-            ]
-        )
-    )
-
-    written = json.loads(out.read_text(encoding="utf-8"))
-    assert written["model"] == "model" and written["retrieval"]["corpus-set"]["caps"].keys() == {"full", "2/3"}
-    assert written["reranking"]["titles"] is False and written["reranking"]["split"] == "test"
-    assert saved["reranking"]["per_query"]["full"] == untrained["reranking"]["per_query"]["full"]
-    with pytest.raises(SystemExit, match="Nothing to evaluate"):
-        sparse_eval.run(sparse_eval.build_parser().parse_args(["--model", str(tmp_path / "model"), "--out", str(out)]))

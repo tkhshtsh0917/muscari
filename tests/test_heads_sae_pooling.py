@@ -1,0 +1,111 @@
+"""The SAE head pools content tokens as the probe does, whatever the padding."""
+
+from __future__ import annotations
+
+import pytest
+import torch
+from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, perfect_sae
+
+from muscari.analysis.probe import pool_texts
+
+pytest.importorskip("sentence_transformers")
+from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
+from support_heads_sae import SPECIAL, TEXTS, dense_reference, features_for
+
+from muscari.heads import SAEPooling, build_sparse_encoder  # noqa: E402
+
+UNKNOWN_WORDS = "未知語 東京 知らない言葉"
+
+
+def test_encoding_matches_the_probe_pooling(tiny_model_dir, source, random_sae):
+    model = build_sparse_encoder(
+        random_sae, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, device="cpu"
+    )
+
+    texts = [*TEXTS, UNKNOWN_WORDS]  # unknown tokens are pooled, as they were when the SAE was trained
+    for encode, prompt in ((model.encode_query, QUERY_PROMPT), (model.encode_document, DOCUMENT_PROMPT)):
+        embeddings = encode(texts, convert_to_sparse_tensor=False)
+        assert embeddings.shape == (len(texts), 96)
+        for row, vector in zip(embeddings, pool_texts(source, random_sae, prompt, texts), strict=True):
+            expected = torch.zeros(96)
+            expected[vector.indices] = vector.values
+            assert torch.allclose(row, expected, atol=1e-5)
+
+    assert isinstance(model, SparseEncoder) and model.get_embedding_dimension() == 96
+    assert model.max_seq_length == 32 and model.similarity_fn_name == "dot"
+    assert model[1].special_token_ids == SPECIAL  # taken from the tokenizer
+
+
+def test_special_prompt_and_padded_positions_are_not_pooled():
+    torch.manual_seed(42)
+    head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9])
+    torch.nn.init.normal_(head.encoder_weight)
+    states = torch.randn(2, 6, 8)
+    input_ids = torch.tensor([[0, 5, 6, 7, 9, 1], [0, 5, 7, 9, 1, 1]])
+    attention = torch.tensor([[1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 0, 0]])
+
+    pooled = head(features_for(states, input_ids, attention, prompt_length=2))["sentence_embedding"]
+
+    # Position 0 is special, position 1 is the prompt; the first text keeps 2 and 3, the second only 2.
+    keep = torch.tensor([[0, 0, 1, 1, 0, 0], [0, 0, 1, 0, 0, 0]], dtype=torch.bool)
+    assert torch.allclose(pooled, dense_reference(states, keep, head.encoder_weight, head.encoder_bias, 3), atol=1e-6)
+    assert (pooled[1] > 0).sum() <= 3
+
+    with_prompt = SAEPooling(8, 32, k=3, special_token_ids=[0, 9], include_prompt=True)
+    with_prompt.load_state_dict(head.state_dict())
+    keep[:, 1] = True
+    pooled = with_prompt(features_for(states, input_ids, attention, prompt_length=2))["sentence_embedding"]
+    assert torch.allclose(pooled, dense_reference(states, keep, head.encoder_weight, head.encoder_bias, 3), atol=1e-6)
+
+
+def test_left_padding_and_a_tensor_prompt_length_are_handled():
+    torch.manual_seed(42)
+    head = SAEPooling(8, 32, k=3, special_token_ids=[0])
+    torch.nn.init.normal_(head.encoder_weight)
+    states = torch.randn(1, 5, 8)
+    input_ids = torch.tensor([[1, 1, 0, 5, 6]])
+    attention = torch.tensor([[0, 0, 1, 1, 1]])
+
+    pooled = head(features_for(states, input_ids, attention, prompt_length=torch.tensor([2])))["sentence_embedding"]
+
+    keep = torch.tensor([[0, 0, 0, 0, 1]], dtype=torch.bool)  # the special token and one prompt token go
+    assert torch.allclose(pooled, dense_reference(states, keep, head.encoder_weight, head.encoder_bias, 3), atol=1e-6)
+
+
+def test_an_unpadded_batch_gives_the_same_vectors_as_a_padded_one():
+    torch.manual_seed(42)
+    head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9], token_chunk=2)
+    torch.nn.init.normal_(head.encoder_weight)
+    states = torch.randn(2, 5, 8)
+    input_ids = torch.tensor([[0, 5, 6, 7, 9], [0, 5, 9, 1, 1]])
+    attention = torch.tensor([[1, 1, 1, 1, 1], [1, 1, 1, 0, 0]])
+    padded = head(features_for(states, input_ids, attention, prompt_length=1))["sentence_embedding"]
+
+    flat = {
+        "token_embeddings": torch.cat([states[0], states[1, :3]]).unsqueeze(0),
+        "input_ids": torch.cat([input_ids[0], input_ids[1, :3]]).unsqueeze(0),
+        "cu_seq_lens_q": torch.tensor([0, 5, 8]),
+        "prompt_length": 1,
+    }
+    assert torch.allclose(head(flat)["sentence_embedding"], padded, atol=1e-6)
+
+
+def test_masked_latents_are_always_zero(random_sae):
+    states = torch.randn(1, 6, HIDDEN_SIZE)
+    features = features_for(states, torch.arange(4, 10).unsqueeze(0), torch.ones(1, 6, dtype=torch.long))
+    plain = SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL)(dict(features))["sentence_embedding"]
+    active = plain[0].nonzero().flatten().tolist()
+
+    masked = SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL, masked_latents=active[:2])
+    pooled = masked(dict(features))["sentence_embedding"]
+
+    assert (pooled[0, active[:2]] == 0).all()
+    assert torch.equal(pooled[0, active[2:]], plain[0, active[2:]])
+
+
+def test_a_perfect_sae_makes_related_texts_overlap(tiny_model_dir, tmp_path):
+    model = build_sparse_encoder(perfect_sae(tmp_path), str(tiny_model_dir), device="cpu")
+    embeddings = model.encode(["東京 求人 検索", "東京 求人 検索", "残業 休日"], convert_to_sparse_tensor=False)
+
+    scores = model.similarity(embeddings, embeddings)
+    assert scores[0, 1] == pytest.approx(scores[0, 0].item()) and scores[0, 1] > scores[0, 2]
