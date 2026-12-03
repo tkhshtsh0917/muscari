@@ -12,12 +12,15 @@ Parts for building learned sparse retrieval models with [Sentence Transformers](
 and for training the sparse autoencoders (SAEs) that some of them use as their vocabulary.
 
 [Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[New to sparse retrieval?](concepts/sparse-retrieval.md){ .md-button }
 [Examples](getting-started/examples.md){ .md-button }
 [API reference](reference/api/index.md){ .md-button }
 
 </div>
 
 A learned sparse retriever turns a text into a vector with a few hundred non-zero weights, so that an inverted index can search it. SPLADE reads those weights off the language-model head, one dimension per vocabulary entry. Newer models take the latents of an SAE instead (SAE-SPLADE, SPLARE, SlideOn), or change how the head's logits become weights (SPARSEUP). muscari adds what these models need as modules, losses and callbacks that plug into Sentence Transformers' `SparseEncoder` and `SparseEncoderTrainer`. It is a toolkit: every choice the sources disagree on is an option.
+
+If you know dense embedding models and have not used a sparse one, start with [What is learned sparse retrieval?](concepts/sparse-retrieval.md). [Methods at a glance](concepts/methods.md) puts the supported methods side by side, with what speaks for each and what it costs.
 
 <div class="grid cards" markdown>
 

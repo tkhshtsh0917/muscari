@@ -12,6 +12,11 @@ extra_css = ["stylesheets/muscari.css"]
 
 nav = [
   { "Home" = "index.md" },
+  { "Concepts" = [
+    { "What is learned sparse retrieval?" = "concepts/sparse-retrieval.md" },
+    { "Methods at a glance" = "concepts/methods.md" },
+    { "Glossary" = "concepts/glossary.md" },
+  ] },
   { "Getting started" = [
     { "Install" = "getting-started/install.md" },
     { "Quickstart" = "getting-started/quickstart.md" },

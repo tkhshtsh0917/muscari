@@ -10,6 +10,8 @@ SPLADE reads a text's sparse vector off the language-model head, one dimension p
 
 **Documentation: <https://tkhshtsh0917.github.io/muscari/>**
 
+New to sparse retrieval? [What is learned sparse retrieval?](https://tkhshtsh0917.github.io/muscari/concepts/sparse-retrieval/) explains it for users of dense models, and [Methods at a glance](https://tkhshtsh0917.github.io/muscari/concepts/methods/) compares the methods muscari has parts for.
+
 ## Install
 
 ```bash
