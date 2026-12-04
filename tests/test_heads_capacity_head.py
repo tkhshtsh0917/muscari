@@ -95,3 +95,12 @@ def test_without_a_capacity_nothing_is_tracked(tiny_mlm_dir):
     model(model.tokenize(TEXTS))
 
     assert model[-1].term_capacity is None
+
+
+@pytest.mark.parametrize("shift", [5.0, "auto"])
+def test_a_shift_is_refused_on_a_head_with_a_probability_threshold(tiny_mlm_dir, shift):
+    """The head refuses the pair when it is built from its saved settings, so building must refuse it too."""
+    with pytest.raises(ValueError, match="either a shift or a probability_threshold"):
+        build_vocabulary_encoder(
+            str(tiny_mlm_dir), shift=shift, shift_texts=TEXTS, probability_threshold=0.01, device="cpu"
+        )

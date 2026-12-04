@@ -95,7 +95,14 @@ def _calibrate(
     shift_quantile: float,
     seed: int,
 ) -> None:
-    """Set the shift and the energy center, estimating those given as ``"auto"`` from ``texts``."""
+    """Set the shift and the energy center, estimating those given as ``"auto"`` from ``texts``.
+
+    Raises:
+        ValueError: if a shift is asked for on a head with a probability threshold, which the head
+            itself refuses and could not be loaded with, or if ``"auto"`` has no texts to estimate from.
+    """
+    if head.probability_threshold is not None and (shift == "auto" or float(shift) != 0):
+        raise ValueError("Use either a shift or a probability_threshold, not both.")
     if "auto" in (shift, energy_center) and not texts:
         raise ValueError('shift="auto" and energy_center="auto" need shift_texts.')
 
