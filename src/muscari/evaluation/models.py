@@ -1,15 +1,17 @@
-"""Load the sparse encoder to evaluate, running remote code only when it is needed and allowed."""
+"""Load the sparse encoder to evaluate without running code that a saved model brings along."""
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 
 from sentence_transformers.sparse_encoder import SparseEncoder
+from torch import nn
 
 from ..heads import build_sparse_encoder
 
-# Modules that Sentence Transformers, this project or its examples provide; anything else is remote code.
+# Modules that Sentence Transformers or this project provide; anything else is code from elsewhere.
 LOCAL_MODULE_PREFIXES = ("sentence_transformers.", "muscari.")
 
 
@@ -27,20 +29,67 @@ def _module_types(directory: Path) -> list[str]:
 
 
 def needs_remote_code(path: str) -> bool:
-    """Whether a saved model names modules or architectures that this environment does not provide.
+    """Whether a saved model names a module that neither Sentence Transformers nor this project provides.
 
-    A local directory whose modules, those of a ``Router`` included, are all part of Sentence
-    Transformers or this project, that holds no Python file and whose ``config.json`` files have
-    no ``auto_map`` loads without running code from the model.
+    Such a model loads only with ``trust_remote_code``. A name on the Hub always counts: its
+    files are not looked at here.
     """
     directory = Path(path)
-    if not directory.is_dir() or any(directory.rglob("*.py")):
-        return True
-    if any(not name.startswith(LOCAL_MODULE_PREFIXES) for name in _module_types(directory)):
+    if not directory.is_dir():
         return True
 
-    configs = (json.loads(file.read_text(encoding="utf-8")) for file in directory.rglob("config.json"))
-    return any("auto_map" in config for config in configs)
+    return any(not name.startswith(LOCAL_MODULE_PREFIXES) for name in _module_types(directory))
+
+
+def own_module_classes(path: str) -> dict[str, type[nn.Module]]:
+    """The classes of this project that a saved model in a local directory names, by the name it gives them.
+
+    Sentence Transformers imports a module class outside its own namespace only with
+    ``trust_remote_code=True``, and that flag also lets the tokenizer and the configuration of the
+    model run code from a repository. Handing over the classes of the installed package instead
+    loads a model of this project with the flag off.
+
+    Raises:
+        ValueError: if a name under ``muscari.`` is not a module class of the installed package.
+    """
+    directory = Path(path)
+    if not directory.is_dir():
+        return {}
+
+    classes: dict[str, type[nn.Module]] = {}
+    for name in _module_types(directory):
+        if not name.startswith("muscari."):
+            continue
+
+        module_name, _, class_name = name.rpartition(".")
+        try:
+            found = getattr(importlib.import_module(module_name), class_name)
+        except (ImportError, AttributeError) as error:
+            raise ValueError(f"{path} names {name!r}, which this version of muscari does not provide.") from error
+
+        if not (isinstance(found, type) and issubclass(found, nn.Module)):
+            raise ValueError(f"{path} names {name!r}, which is not a module class.")
+        classes[name] = found
+
+    return classes
+
+
+def _load_saved(model: str, device: str | None, trust_remote_code: bool) -> SparseEncoder:
+    """A saved model; without ``trust_remote_code`` only the installed classes of this project are added."""
+    classes = {} if trust_remote_code else own_module_classes(model)
+    if not classes:
+        return SparseEncoder(model, device=device, trust_remote_code=trust_remote_code)
+
+    # The loader Sentence Transformers uses to read a checkpoint back into the model that wrote it.
+    loader = getattr(SparseEncoder, "_load_with_module_classes", None)
+    if loader is None:
+        raise RuntimeError(
+            "This version of Sentence Transformers cannot be handed module classes. Pass "
+            "trust_remote_code=True after reading the files of the model, or use the version this project locks."
+        )
+
+    encoder: SparseEncoder = loader(model, classes, device=device, trust_remote_code=False)
+    return encoder
 
 
 def load_model(
@@ -56,8 +105,9 @@ def load_model(
     """The encoder to evaluate, in eval mode, with the given prompts overriding its own.
 
     With ``sae`` the encoder is an untrained SAE head on ``model`` (by default the base model
-    the SAE records). Otherwise ``model`` is a saved ``SparseEncoder``; remote code runs only
-    with ``trust_remote_code``, unless the model needs none (``needs_remote_code``).
+    the SAE records). Otherwise ``model`` is a saved ``SparseEncoder``. A local directory whose
+    modules belong to Sentence Transformers or this project loads without ``trust_remote_code``,
+    and the flag is then off for everything in it; it is passed on only when the caller sets it.
 
     Raises:
         ValueError: if neither ``model`` nor ``sae`` is given.
@@ -76,8 +126,7 @@ def load_model(
     if not model:
         raise ValueError("Give a model, or an SAE for an untrained SAE head.")
 
-    trusted = trust_remote_code or not needs_remote_code(model)
-    encoder = SparseEncoder(model, device=device, trust_remote_code=trusted)
+    encoder = _load_saved(model, device, trust_remote_code)
     if max_seq_length:
         encoder.max_seq_length = max_seq_length
 

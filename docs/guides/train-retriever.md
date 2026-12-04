@@ -30,7 +30,7 @@ model.save("runs/retriever")
 
 The losses are in `muscari.training.losses` and the callbacks in `muscari.training.schedules`; the [API reference](../reference/api/training.md) lists them with the sources of each.
 
-A saved model names its modules by their import path. Sentence Transformers asks for `trust_remote_code=True` for every module class outside its own namespace, muscari's included; `muscari.evaluation.models.load_model(path)` sets the flag only when every module of the saved model belongs to Sentence Transformers or muscari and the directory holds no code of its own:
+A saved model names its modules by their import path. Sentence Transformers asks for `trust_remote_code=True` for every module class outside its own namespace, muscari's included; `muscari.evaluation.models.load_model(path)` hands Sentence Transformers the installed classes for the modules that belong to muscari and leaves the flag off, so that nothing in the directory, its tokenizer files included, can ask for code from a repository:
 
 ```python
 from muscari.evaluation.models import load_model

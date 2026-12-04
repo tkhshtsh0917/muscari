@@ -9,6 +9,7 @@ import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT
 
 from muscari import TopKSAE, save_topk_sae
+from muscari.evaluation import models
 
 pytest.importorskip("sentence_transformers")
 
@@ -29,6 +30,59 @@ def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_d
     modules[1]["type"] = "custom_code.Pooling"
     (tmp_path / "model" / "modules.json").write_text(json.dumps(modules), encoding="utf-8")
     assert sparse_eval.needs_remote_code(str(tmp_path / "model"))
+    with pytest.raises(ValueError, match="trust_remote_code"):
+        models.load_model(str(tmp_path / "model"), device="cpu")
+
+
+def test_a_saved_model_cannot_switch_remote_code_on(tiny_model_dir, tmp_path, monkeypatch):
+    """Loading without the flag keeps it off for the tokenizer, whatever the files of the model name."""
+    from transformers.models.auto import tokenization_auto
+
+    from muscari.heads import build_sparse_encoder
+
+    torch.manual_seed(42)
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
+    build_sparse_encoder(sae_dir, str(tiny_model_dir), device="cpu").save(str(tmp_path / "model"))
+
+    for config_file in (tmp_path / "model").rglob("tokenizer_config.json"):
+        config = json.loads(config_file.read_text(encoding="utf-8"))
+        config["auto_map"] = {"AutoTokenizer": [None, "someone/repository--tokenization.Tokenizer"]}
+        config_file.write_text(json.dumps(config), encoding="utf-8")
+
+    asked: list[object] = []
+
+    def refuse(reference: object, *args: object, **kwargs: object) -> None:
+        asked.append(reference)
+        raise OSError("no code is fetched in this test")
+
+    monkeypatch.setattr(tokenization_auto, "get_class_from_dynamic_module", refuse)
+    loaded = models.load_model(str(tmp_path / "model"), device="cpu")
+    assert loaded.trust_remote_code is False and asked == []
+
+    # With the flag the same files do ask for the code, so the check above is not vacuous.
+    with pytest.raises((OSError, ValueError)):
+        models.load_model(str(tmp_path / "model"), device="cpu", trust_remote_code=True)
+    assert asked == ["someone/repository--tokenization.Tokenizer"]
+
+
+def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir, tmp_path):
+    torch.manual_seed(42)
+    from muscari.heads import SAEPooling, build_sparse_encoder
+
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
+    build_sparse_encoder(sae_dir, str(tiny_model_dir), device="cpu").save(str(tmp_path / "model"))
+    assert set(models.own_module_classes(str(tmp_path / "model")).values()) == {SAEPooling}
+    assert models.own_module_classes("someone/published-model") == {}
+
+    modules = json.loads((tmp_path / "model" / "modules.json").read_text(encoding="utf-8"))
+    for name, message in (
+        ("muscari.heads.build_sparse_encoder", "not a module class"),
+        ("muscari.gone.Head", "provide"),
+    ):
+        modules[1]["type"] = name
+        (tmp_path / "model" / "modules.json").write_text(json.dumps(modules), encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            models.own_module_classes(str(tmp_path / "model"))
 
 
 def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranking_file, retrieval_dir, tmp_path):

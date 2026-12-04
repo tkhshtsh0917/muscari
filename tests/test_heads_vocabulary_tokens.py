@@ -126,5 +126,6 @@ def test_a_saved_vocabulary_model_reloads_through_the_evaluation_script(head_mod
         loaded.encode_query(TEXTS, convert_to_tensor=True, convert_to_sparse_tensor=False),
         model.encode_query(TEXTS, convert_to_tensor=True, convert_to_sparse_tensor=False),
     )
+    # A Python file in the directory is not run: the head is the installed class, whatever the folder holds.
     (tmp_path / "model" / "custom_head.py").write_text("raise SystemExit\n", encoding="utf-8")
-    assert sparse_eval.needs_remote_code(str(tmp_path / "model"))
+    assert isinstance(sparse_eval.load_model(args)[-1], head_module.VocabularyPooling)

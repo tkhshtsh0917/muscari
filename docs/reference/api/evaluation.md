@@ -28,6 +28,10 @@ Evaluate sparse encoders: reranking, retrieval from a corpus, caps on the vector
     options:
       heading_level: 3
 
+::: muscari.evaluation.models.own_module_classes
+    options:
+      heading_level: 3
+
 ::: muscari.evaluation.models.needs_remote_code
     options:
       heading_level: 3
