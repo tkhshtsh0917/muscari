@@ -94,3 +94,31 @@ def test_a_jumprelu_sae_never_returns_a_negative_activation(tmp_path):
     activations = load_sae(directory).encode(torch.randn(50, 6))
 
     assert float(activations.min()) == 0.0 and bool((activations > 0).any())
+
+
+@pytest.mark.parametrize(
+    ("setting", "folded"),
+    [({}, True), ({"apply_b_dec_to_input": True}, True), ({"apply_b_dec_to_input": False}, False)],
+)
+def test_a_saelens_config_without_the_decoder_bias_setting_is_read_as_saelens_reads_it(tmp_path, setting, folded):
+    """SAELens subtracts the decoder bias from the input by default; a config that leaves the key out means that."""
+    from safetensors.torch import save_file
+
+    from muscari.sae import save_saelens_sae
+
+    torch.manual_seed(0)
+    state = {
+        "W_enc": torch.randn(6, 12),
+        "W_dec": torch.randn(12, 6),
+        "b_enc": torch.randn(12),
+        "b_dec": torch.randn(6),
+    }
+    source = tmp_path / "saelens"
+    source.mkdir()
+    save_file(state, source / "sae_weights.safetensors")
+    (source / "cfg.json").write_text(json.dumps({"k": 3, "architecture": "topk", **setting}), encoding="utf-8")
+
+    sae = load_sae(save_saelens_sae(tmp_path / "out", source, {}))
+    expected = state["b_enc"] - state["b_dec"] @ state["W_enc"] if folded else state["b_enc"]
+
+    assert torch.allclose(sae.encoder_bias, expected, atol=1e-6)

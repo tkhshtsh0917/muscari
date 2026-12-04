@@ -49,7 +49,8 @@ def save_saelens_sae(
 
     state = load_file(source / "sae_weights.safetensors")
     w_enc, w_dec, b_enc, b_dec = state["W_enc"], state["W_dec"], state["b_enc"], state["b_dec"]
-    apply_b_dec = saelens_config.get("apply_b_dec_to_input", False)
+    # SAELens reads a config without this key as True (the default of its SAEConfig), so the same is done here.
+    apply_b_dec = saelens_config.get("apply_b_dec_to_input", True)
     folded_bias = b_enc - b_dec @ w_enc if apply_b_dec else b_enc
 
     extra = {"k": saelens_config["k"]} if "k" in saelens_config else {}
