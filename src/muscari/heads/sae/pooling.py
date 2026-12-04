@@ -53,9 +53,9 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
         normalize_states: scale every token state to unit length before the SAE's encoder. It
             must match how the SAE was trained; ``from_sae`` takes it from the SAE's config.
         include_prompt: pool the prompt's tokens too. By default they are left out when the
-            model passes a prompt length. Sentence Transformers counts the tokens of the prompt on
-            its own; where a token straddles the end of the prompt this can differ by one token from
-            the character-based rule used when the SAE was trained.
+            model passes a prompt length. A last token of the prompt that takes in the start of
+            the text is content for the prompts the model lists, as it was when the SAE was
+            trained (see ``ContentTokens``).
         special_token_ids: ids that are never pooled. Filled in when the module becomes part of
             a model, with the tokens the tokenizer adds around a text: classifier, separator,
             beginning, end and padding. Unknown and mask tokens can occur inside a text and were

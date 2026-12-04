@@ -60,18 +60,34 @@ def write_jsonl(path: Path, rows: list[dict[str, object]]) -> Path:
     return path
 
 
-def build_tiny_encoder(path: Path, *, with_head: bool = False, hidden_size: int = HIDDEN_SIZE, seed: int = 42) -> Path:
+def build_tiny_encoder(
+    path: Path,
+    *,
+    with_head: bool = False,
+    hidden_size: int = HIDDEN_SIZE,
+    seed: int = 42,
+    spaces_in_words: bool = False,
+) -> Path:
     """Save a 2-layer random BERT and a word-level tokenizer; each prompt is one token.
 
     With ``with_head`` the checkpoint keeps a language-model head and the tokenizer a mask token.
-    ``hidden_size`` and ``seed`` give a second encoder with the same tokenizer.
+    ``hidden_size`` and ``seed`` give a second encoder with the same tokenizer. With
+    ``spaces_in_words`` the tokenizer writes a space into the word after it, as SentencePiece
+    does: a prompt on its own then ends in a token for its space, which a text takes into its
+    first word.
     """
     specials = ["[PAD]", "[UNK]", "[CLS]", "[SEP]"] + (["[MASK]"] if with_head else [])
     prompt_words = QUERY_PROMPT.split() + DOCUMENT_PROMPT.split()
-    vocab = {token: index for index, token in enumerate(specials + sorted(set(WORDS + prompt_words)))}
+    words = sorted(set(WORDS + prompt_words))
+    words += ["▁", *(f"▁{word}" for word in words)] if spaces_in_words else []
+    vocab = {token: index for index, token in enumerate(specials + words)}
 
     tokenizer = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
-    tokenizer.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+    tokenizer.pre_tokenizer = (
+        pre_tokenizers.Metaspace(replacement="▁", prepend_scheme="never")
+        if spaces_in_words
+        else pre_tokenizers.WhitespaceSplit()
+    )
     tokenizer.post_processor = processors.TemplateProcessing(
         single="[CLS] $A [SEP]",
         special_tokens=[("[CLS]", vocab["[CLS]"]), ("[SEP]", vocab["[SEP]"])],

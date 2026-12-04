@@ -38,6 +38,36 @@ def test_encoding_matches_the_probe_pooling(tiny_model_dir, source, random_sae):
     assert model[1].special_token_ids == SPECIAL  # taken from the tokenizer
 
 
+def test_a_prompt_whose_last_token_joins_the_text_is_cut_where_the_sae_saw_it(tmp_path, random_sae):
+    """A space at the end of a prompt is a token of its own, but in front of a text it is part of the first word."""
+    from tiny import build_tiny_encoder
+
+    from muscari import EncoderActivationSource
+
+    encoder = build_tiny_encoder(tmp_path / "encoder", spaces_in_words=True)
+    source = EncoderActivationSource.from_pretrained(str(encoder), text_batch_size=8, max_seq_length=32, device="cpu")
+    model = build_sparse_encoder(
+        random_sae, str(encoder), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, device="cpu"
+    )
+    tokens = model.tokenizer
+    assert tokens.tokenize(QUERY_PROMPT) == ["検索クエリ:", "▁"]
+    assert tokens.tokenize(QUERY_PROMPT + "東京 求人") == ["検索クエリ:", "▁東京", "▁求人"]
+
+    for encode, prompt in ((model.encode_query, QUERY_PROMPT), (model.encode_document, DOCUMENT_PROMPT)):
+        embeddings = encode(TEXTS, convert_to_sparse_tensor=False)
+        for row, vector in zip(embeddings, pool_texts(source, random_sae, prompt, TEXTS), strict=True):
+            expected = torch.zeros(96)
+            expected[vector.indices] = vector.values
+            assert torch.allclose(row, expected, atol=1e-5)
+
+    # A text of one word is that first word: cut at the prompt's own length, nothing of it would be left.
+    assert bool((model.encode_query(["給与"], convert_to_sparse_tensor=False) > 0).any())
+
+    # A prompt the model does not list is cut at the length Sentence Transformers reports.
+    unlisted = model.encode(TEXTS, prompt="営業 ", convert_to_sparse_tensor=False)
+    assert not bool((unlisted[3] > 0).any()) and bool((unlisted[0] > 0).any())
+
+
 def test_special_prompt_and_padded_positions_are_not_pooled():
     torch.manual_seed(42)
     head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9])
