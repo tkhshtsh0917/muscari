@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
+## 0.1.2 (2026-12-04)
+
+- `examples/train_retriever --sae-masked-latents` trains an SAE head with the listed latents left out of every vector.
+- `muscari eval-retriever --retrieval` reads retrieval sets whose id column is named `_id`, as BEIR and older MTEB uploads name it.
+- Measurements, each with three seeds on a 310M encoder: the 101 latents of the published SAE that are active in more than half of the training documents carry two fifths of the FLOPS of a trained retriever and none of its accuracy; a 30M query encoder next to a 310M document encoder costs a vocabulary head 0.05 nDCG@10 for a fifth of the CPU time per query, and the stitched SAE head did not converge in the same short run; an SAE with twice the latents reconstructs better and is no better as a head; and one encoder, ruri-v3-pt-310m, trained as a dense retriever, with a frozen SAE head and with a grafted vocabulary head, next to the published ruri-v3-310m.
+- Documentation: a "Concepts" section with an introduction to learned sparse retrieval, the supported methods side by side, a page for readers who come from dense models and a glossary; a page that leads from a task to the guide for it.
+
 ## 0.1.1 (2026-12-03)
 
 - `muscari.analysis.shared_latents` lists the latents two texts share, each with its share of their score and the token of either text on which it is strongest; `token_latents` returns one text's tokens with their activations. `examples/use_sae.py` prints the shared latents under each document, and the guide on evaluating an SAE reads such an output from the published SAE.

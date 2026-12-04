@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "muscari"
-version = "0.1.1"
+version = "0.1.2"
 description = "Parts for learned sparse retrieval with Sentence Transformers, and SAE training for text encoders"
 readme = "README.md"
 license = "Apache-2.0"
