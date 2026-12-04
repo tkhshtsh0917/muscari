@@ -105,3 +105,53 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
         ContrastiveWithDistillation(model, weight=0.0, contrastive_weight=0.0)
     with pytest.raises(ValueError, match="teacher"):
         combined.compute_loss_from_embeddings(embeddings, None)
+
+
+def test_setting_the_scale_moves_the_kl_part_with_the_contrastive_part(example, tiny_mlm_dir):
+    """A schedule sets ``scale`` on the loss; the KL must then read the scores with the same factor."""
+    from sentence_transformers.sparse_encoder import SparseEncoder
+    from sentence_transformers.sparse_encoder.losses import SparseDistillKLDivLoss
+    from sentence_transformers.sparse_encoder.modules import SpladePooling, Transformer
+
+    from muscari.training.schedules import LossScaleSchedule
+
+    model = SparseEncoder(
+        modules=[Transformer(str(tiny_mlm_dir), transformer_task="fill-mask"), SpladePooling("max")], device="cpu"
+    )
+    torch.manual_seed(0)
+    embeddings = [torch.rand(4, 23) for _ in range(3)]
+    labels = torch.tensor([[2.0, -1.0], [0.5, 0.0], [3.0, 1.0], [-1.0, -2.0]])
+
+    def kl_at(temperature: float) -> float:
+        plain = SparseDistillKLDivLoss(model, student_temperature=temperature, teacher_temperature=1.0)
+        return float(plain.compute_loss_from_embeddings(embeddings, labels)) / temperature**2
+
+    loss = ContrastiveWithDistillation(model, scale=0.1)
+    schedule = LossScaleSchedule(loss, 0.1, 1.0)
+    before = loss.compute_loss_from_embeddings(embeddings, labels)
+    loss.scale = schedule.scale_at(100, 100)
+    after = loss.compute_loss_from_embeddings(embeddings, labels)
+
+    assert (loss.scale, loss.student_temperature) == pytest.approx((1.0, 1.0))
+    assert float(before["distillation_loss"]) == pytest.approx(kl_at(10.0))
+    assert float(after["distillation_loss"]) == pytest.approx(kl_at(1.0))
+    assert float(after["distillation_loss"]) != pytest.approx(float(before["distillation_loss"]))
+    assert float(after["base_loss"]) != pytest.approx(float(before["base_loss"]))
+
+    # A student temperature that was given stays where it was put.
+    fixed = ContrastiveWithDistillation(model, scale=0.1, student_temperature=2.0)
+    fixed.scale = 1.0
+    assert fixed.compute_loss_from_embeddings(embeddings, labels)["distillation_loss"] == pytest.approx(kl_at(2.0))
+
+
+def test_the_recipe_schedules_the_scale_of_the_whole_loss(example, tiny_mlm_dir, data, tmp_path):
+    extra = ("--distill-weight", "1", "--loss-scale", "0.1", "--loss-scale-end", "1.0")
+    extra += ("--positive-score-column", "score.pos", "--negative-score-column", "score.neg")
+    args = arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", *extra)
+
+    _, callbacks = example.build_loss(example.build_model(args), args)
+    (schedule,) = [callback for callback in callbacks if hasattr(callback, "scale_at")]
+
+    assert isinstance(schedule.loss, ContrastiveWithDistillation)
+    schedule.loss.scale = schedule.scale_at(10, 10)
+    assert schedule.loss.student_temperature == pytest.approx(1.0)

@@ -41,7 +41,11 @@ def regularizer_weights(args: argparse.Namespace) -> tuple[float, float]:
 
 
 def _base_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[torch.nn.Module, Any]:
-    """The base loss of ``SpladeLoss`` before any wrapper, and the contrastive loss inside it."""
+    """The base loss of ``SpladeLoss`` before any wrapper, and the loss whose ``scale`` a schedule moves.
+
+    With a teacher the second is the combined loss, whose ``scale`` moves the student temperature of
+    the KL part along with the contrastive scale unless ``--student-temperature`` fixes it.
+    """
     contrastive = SparseMultipleNegativesRankingLoss(model, scale=args.loss_scale)
     if not uses_teacher(args):
         return contrastive, contrastive
@@ -56,7 +60,7 @@ def _base_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[torch.nn
         margin_mse_weight=args.margin_mse_weight,
         soft_label_weight=args.soft_label_weight,
     )
-    return base, base.contrastive
+    return base, base
 
 
 def _regularizers(model: SparseEncoder, args: argparse.Namespace) -> dict[str, Any]:
@@ -89,7 +93,7 @@ def _splade_loss(model: SparseEncoder, base: torch.nn.Module, args: argparse.Nam
 
 def build_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[SpladeLoss, list[TrainerCallback]]:
     """The loss the options describe, and the callbacks that move its weights during training."""
-    base, contrastive = _base_loss(model, args)
+    base, scaled = _base_loss(model, args)
     callbacks: list[TrainerCallback] = []
 
     if args.noise_tokens == "penalty":
@@ -102,6 +106,6 @@ def build_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[SpladeLo
     if args.train_caps:
         base = MatryoshkaCaps(base, args.train_caps, args.train_cap_weights)
     if args.loss_scale_end is not None:
-        callbacks.append(LossScaleSchedule(contrastive, args.loss_scale, args.loss_scale_end, args.loss_scale_share))
+        callbacks.append(LossScaleSchedule(scaled, args.loss_scale, args.loss_scale_end, args.loss_scale_share))
 
     return _splade_loss(model, base, args), callbacks

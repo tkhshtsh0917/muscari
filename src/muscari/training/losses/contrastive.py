@@ -32,7 +32,8 @@ class ContrastiveWithDistillation(torch.nn.Module):
     Two choices keep the contrastive and the KL part on one footing:
 
     - ``student_temperature`` defaults to ``1 / scale``, so the model's scores enter both
-      softmaxes with the same factor.
+      softmaxes with the same factor. Setting the ``scale`` attribute of this loss, as
+      ``LossScaleSchedule`` does, then moves both; a student temperature given explicitly stays.
     - ``weight`` multiplies the plain KL divergence. ``SparseDistillKLDivLoss`` multiplies its
       value by the squared student temperature, after Hinton et al.; that factor is divided out
       here unless ``squared_temperature_factor`` is set. With it, a student temperature of 5
@@ -82,6 +83,7 @@ class ContrastiveWithDistillation(torch.nn.Module):
         self.margin_mse_weight = margin_mse_weight
         self.soft_label_weight = soft_label_weight
         self.student_temperature = 1.0 / scale if student_temperature is None else student_temperature
+        self.follows_scale = student_temperature is None
         self.squared_temperature_factor = squared_temperature_factor
 
         self.contrastive = SparseMultipleNegativesRankingLoss(model, scale=scale)
@@ -91,6 +93,18 @@ class ContrastiveWithDistillation(torch.nn.Module):
             teacher_temperature=teacher_temperature,
         )
         self.margin_mse = SparseMarginMSELoss(model)
+
+    @property
+    def scale(self) -> float:
+        """The factor on the scores inside the contrastive part."""
+        return float(self.contrastive.scale)
+
+    @scale.setter
+    def scale(self, value: float) -> None:
+        self.contrastive.scale = value
+        if self.follows_scale:
+            self.student_temperature = 1.0 / value
+            self.distillation.student_temperature = self.student_temperature
 
     def compute_loss_from_embeddings(
         self, embeddings: list[torch.Tensor], labels: torch.Tensor | None = None
