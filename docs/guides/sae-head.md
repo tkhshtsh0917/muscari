@@ -37,7 +37,7 @@ model = build_sparse_encoder(
 )
 ```
 
-The encoder is the base model the SAE records. Before any training the model already ranks: its vectors are the ones [`muscari probe-sae`](evaluate-sae.md#through-the-encoders-own-head) reports as `sparse.plain`. [`examples/use_retriever.py --sae ...`](../getting-started/examples.md) searches a few documents this way, and [`examples/use_sae.py`](../getting-started/examples.md) shows the latents of each token without any head.
+The encoder is the base model the SAE records. Before any training the model already ranks, though poorly next to a trained one (on JQaRA about 0.47 nDCG@10 against 0.64 after a short training, for the SAE of modernbert-ja-310m and on different samples of the questions): its vectors are the ones [`muscari probe-sae`](evaluate-sae.md#through-the-encoders-own-head) reports as `sparse.plain`. [`examples/use_retriever.py --sae ...`](../getting-started/examples.md) searches a few documents this way, and [`examples/use_sae.py`](../getting-started/examples.md) shows the latents of each token without any head.
 
 ## Train it
 

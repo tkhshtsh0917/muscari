@@ -1,6 +1,6 @@
 # The SAE this project publishes
 
-[tkhshtsh0917/modernbert-ja-310m-sae-65k](https://huggingface.co/tkhshtsh0917/modernbert-ja-310m-sae-65k) is a Top-K SAE on the last hidden states of [sbintuitions/modernbert-ja-310m](https://huggingface.co/sbintuitions/modernbert-ja-310m): 65,536 latents, `k = 16`, one billion tokens. It is the only run of this project at the size of its reference, the [SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae), and it was made to check that the toolkit gets from a corpus to an SAE of that quality end to end. The examples in this documentation load it.
+[tkhshtsh0917/modernbert-ja-310m-sae-65k](https://huggingface.co/tkhshtsh0917/modernbert-ja-310m-sae-65k) is a Top-K SAE on the last hidden states of [sbintuitions/modernbert-ja-310m](https://huggingface.co/sbintuitions/modernbert-ja-310m): 65,536 latents, `k = 16`, one billion tokens. It was the first run of this project at the size of its reference, the [SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae), and it was made to check that the toolkit gets from a corpus to an SAE of that quality end to end. The examples in this documentation load it.
 
 It was trained and measured before the package was reorganised for 0.1.0, with the option and key names of that time. The weights are unchanged; the keys of `sae_config.json` and `metrics.json` were renamed to the ones 0.1.0 writes.
 
@@ -11,7 +11,7 @@ It was trained and measured before the package was reorganised for 0.1.0, with t
 | Encoder | sbintuitions/modernbert-ja-310m, last hidden state (768 dimensions), bfloat16 autocast |
 | SAE | 65,536 latents, Top-K with `k = 16`, float32 |
 | Inputs | content tokens only, no prompt, texts cut at 1,024 tokens |
-| Tokens | 999,997,440: 735,557,255 of documents and 264,791,148 of queries |
+| Tokens | 999,997,440 trained on (122,070 steps of 8,192), of 1,000,348,403 encoded: 735,557,255 of documents and 264,791,148 of queries |
 | Hardware | one NVIDIA RTX 4090, 6.6 hours, about 42,000 tokens per second |
 
 ```text
@@ -27,16 +27,16 @@ The corpus has 8,953,217 rows of queries and documents from public datasets: web
 
 ## Reconstruction
 
-On 2 million tokens each, against the published SAE of the same encoder and size:
+On 2 million tokens each, against [mahiyama's SAE](https://huggingface.co/mahiyama/modernbert-ja-310m-sae) of the same encoder and size:
 
 | Texts | SAE | FVU | Masked-LM loss recovered (100 texts) | Latents never active |
 | --- | --- | ---: | ---: | ---: |
 | [JaGovFaqs-22k](https://huggingface.co/datasets/matsuxr/JaGovFaqs-22k), seen by neither SAE | this project's | 0.2253 | 0.9152 | 6.6% |
-| | published | 0.2144 | 0.9077 | 5.6% |
+| | mahiyama's | 0.2144 | 0.9077 | 5.6% |
 | The 5% held out from this project's corpus | this project's | 0.1526 | 0.9360 | 0.05% |
-| | published | 0.1543 | 0.9322 | 0.1% |
+| | mahiyama's | 0.1543 | 0.9322 | 0.1% |
 
-The held-out texts come from sources the published SAE was also trained on, so it may have seen some of them. Running the encoder in float32 instead of bfloat16 changed these values by at most 0.0001. On the held-out tokens about a quarter of the latents fired less than a tenth as often as the average latent.
+The held-out texts come from sources mahiyama's SAE was also trained on, so it may have seen some of them. Running the encoder in float32 instead of bfloat16 changed these values by at most 0.0001. On the held-out tokens about a quarter of the latents fired less than a tenth as often as the average latent.
 
 ## Retrieval
 
@@ -44,13 +44,14 @@ Each SAE as a frozen head on modernbert-ja-310m, with the encoder trained for 2,
 
 | Head | nDCG@10 | Vectors capped at 64 / 256 weights | Non-zero weights, query / document | FLOPS |
 | --- | --- | --- | --- | --- |
-| This project's SAE | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
-| Published SAE | 0.635 / 0.641 / 0.636 | 0.637 / 0.643 / 0.637 | about 115 / 233 | 5.4 to 6.2 |
+| This project's SAE | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 246 | 5.9 to 6.4 |
+| mahiyama's SAE | 0.635 / 0.641 / 0.636 | 0.637 / 0.643 / 0.637 | about 115 / 233 | 5.4 to 6.2 |
 | Vocabulary head (logit shift, 16 logits per position) | 0.640 / 0.645 / 0.643 | 0.614 / 0.630 / 0.617 | about 102 / 470 | 6.1 to 6.6 |
 
-Over the three seeds, this project's SAE minus the published one is +0.003 without a cap (95% interval over queries -0.002 to +0.008) and -0.000 with the cap (-0.006 to +0.006).
+Over the three seeds, this project's SAE minus mahiyama's is +0.003 without a cap (95% interval over queries -0.002 to +0.008) and -0.000 with the cap (-0.006 to +0.006). The vocabulary head minus this project's SAE is +0.003 without a cap (-0.005 to +0.011) and -0.019 with the cap (-0.028 to -0.011). These intervals resample the test queries and not the seeds.
 
-- **The two SAEs are equivalent in these measurements.** The pipeline, from a corpus built here to a frozen retrieval head, gives what the published SAE gives.
+- **The two SAEs are close in reconstruction and level as retrieval heads.** This project's has the lower FVU on its own held-out texts and the higher one on JaGovFaqs (0.2253 against 0.2144), which neither was trained on; as frozen heads they differ by less than 0.01 either way. The pipeline, from a corpus built here to a frozen retrieval head, gives about what mahiyama's SAE gives.
+- **With capped vectors the SAE head is ahead of the vocabulary head** by 0.02 in all three seeds; without a cap the two are level.
 - **The retrieval training is short and small.** These are not results of a finished retriever, and one benchmark was used.
 - **Not looked at.** No other layer or encoder, no domain far from web FAQs and Wikipedia, and the latents were not labelled or inspected one by one.
 
@@ -95,7 +96,7 @@ Three variants of the frozen SAE head on modernbert-ja-310m, trained as in [Retr
 
 | | nDCG@10 | Vectors capped at 64 / 256 weights | Non-zero weights, query / document | FLOPS |
 | --- | --- | --- | --- | --- |
-| Trained with every latent | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
+| Trained with every latent | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 246 | 5.9 to 6.4 |
 | The same models, the 101 latents left out when searching | 0.640 / 0.645 / 0.636 | 0.639 / 0.648 / 0.633 | about 113 / 240 | 3.5 to 3.9 |
 | Trained with the 101 latents left out | 0.636 / 0.650 / 0.644 | 0.638 / 0.654 / 0.646 | about 103 / 231 | 3.1 |
 
@@ -126,7 +127,7 @@ python examples/train_retriever --head sae --sae tkhshtsh0917/modernbert-ja-310m
 
 ## Twice the latents
 
-Would a larger SAE make a better head? An SAE with 131,072 latents was trained on the same corpus with the same settings, `--num-latents 131072` being the only change: one billion tokens in 9.1 hours on the same GPU, at about 30,800 tokens per second.
+Would a larger SAE make a better head? An SAE with 131,072 latents was trained on the same corpus with the same settings, `--num-latents 131072` being the only change: one billion tokens in 9.1 hours on the same GPU, at about 30,700 tokens per second.
 
 Reconstruction on 2 million tokens each:
 
@@ -142,7 +143,7 @@ As a frozen head, trained as in [Retrieval](#retrieval) above, on the 800 test q
 | Head | nDCG@10 | Vectors capped at 64 / 256 weights | Non-zero weights, query / document | FLOPS |
 | --- | --- | --- | --- | --- |
 | 131,072 latents | 0.631 / 0.641 / 0.631 | 0.635 / 0.644 / 0.635 | about 119 / 248 | 5.6 to 5.8 |
-| 65,536 latents | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
+| 65,536 latents | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 246 | 5.9 to 6.4 |
 
 Over the three seeds, the larger SAE minus the smaller one is -0.006 without a cap (95% interval over queries -0.011 to -0.000) and -0.001 with the cap (-0.007 to +0.004).
 

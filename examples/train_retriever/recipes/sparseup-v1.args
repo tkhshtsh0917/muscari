@@ -1,6 +1,6 @@
 # SPARSEUP-type fine-tuning of a vocabulary head: logit shift, per-position fan-out, folding.
 #
-# Source: Formal, Erbacher and Rulli, SPARSEUP, arXiv 2611.09680v2, Sections 2 and 3.1, and the
+# Source: Formal et al., SPARSEUP, arXiv 2611.09680v2, Sections 2 and 3.1, and the
 # released model Linkup-Platform/linkup-sparseup-embed-v1, whose code was read, not run. The
 # training code is not public. Each line names the setting it copies; "ours" marks a choice the
 # source does not make.

@@ -27,7 +27,7 @@ model = build_vocabulary_encoder(
 )
 ```
 
-`capacity=0.05` adds a cap: no entry should appear in more than 5% of the texts, held by one bias per entry that training adjusts. Both are the project's own. On modernbert-ja-30m the threshold gave more accurate small vectors than the shift, and the cap of 5% cut the FLOPS to about half at the same accuracy; on modernbert-ja-310m the threshold stayed 0.03 to 0.04 nDCG@10 below the shifted head and the SAE head, with or without the cap. Read the [measurements](../measurements/probability-head.md) before choosing either.
+`capacity=0.05` adds a cap: no entry should appear in more than 5% of the texts, held by one bias per entry that training adjusts. Both are the project's own. On modernbert-ja-30m the threshold gave more accurate small vectors than the shift, and the cap of 5% cut the FLOPS to about half at the same accuracy; on modernbert-ja-310m the threshold stayed 0.03 to 0.04 nDCG@10 below the shifted head and the SAE head, with or without the capacity limit. Read the [measurements](../measurements/probability-head.md) before choosing either.
 
 ## Train it
 

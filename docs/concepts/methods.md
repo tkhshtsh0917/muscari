@@ -30,7 +30,7 @@ tokens → encoder → a score per dictionary entry, per token
 | [SPLADE](#splade) | vocabulary | nothing | encoder and head | `japanese-splade-yast`, `shizuku-vocab` | collapsed on modernbert-ja-30m |
 | [Rescaled head](#rescaled-head) | vocabulary | division of the head's weights | encoder and head | `rescaled-splade` | nearly empty vectors |
 | [SPARSEUP](#sparseup) | vocabulary, spellings merged | shift, limit per token | encoder and head | `sparseup-v1`, `sparseup-v2`, `sparseup-cpt` | trained; three seeds |
-| [Frozen SAE head](#frozen-sae-head) | SAE latents | Top-K | encoder | the script's defaults | trained; three seeds |
+| [Frozen SAE head](#frozen-sae-head) | SAE latents | Top-K | encoder | the script's defaults; measured with `--regularizer-weight 3e-3 --loss-scale 0.2` | trained; three seeds |
 | [SAE-SPLADE](#sae-splade) | SAE latents | Top-K, 8 per token | encoder and SAE encoder | `sae-splade` | one run, on a poor SAE |
 | [SlideOn](#slideon) | SAE latents on unit-length states | Top-K, 32 per token | encoder, SAE encoder, a factor per latent | `slideon` | trained; one run |
 | [SPLARE](#splare) | SAE latents of an inner layer of a language model | the SAE's own rule | low-rank adapters | `splare` | random models only |
@@ -77,7 +77,7 @@ The last column points into the [measurements](../measurements/index.md). Read t
 
 ### SPARSEUP
 
-**How it works.** Three changes to SPLADE's pooling (Formal, Erbacher and Rulli, [arXiv 2611.09680](https://arxiv.org/abs/2611.09680)): a constant is subtracted from the logits before the ReLU, each token keeps only its largest few logits, and entries that differ in case or word-boundary marker are merged. The first version grafts a language-model head onto an encoder pre-trained for retrieval. The second adds contrastive pre-training of the sparse model itself, distillation from a cross-encoder and training under caps.
+**How it works.** Three changes to SPLADE's pooling (Formal et al., [arXiv 2611.09680](https://arxiv.org/abs/2611.09680)): a constant is subtracted from the logits before the ReLU, each token keeps only its largest few logits, and entries that differ in case or word-boundary marker are merged. The first version grafts a language-model head onto an encoder pre-trained for retrieval. The second adds contrastive pre-training of the sparse model itself, distillation from a cross-encoder and training under caps.
 
 **What speaks for it.**
 
@@ -111,12 +111,12 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 - The size of the dictionary is a choice, not a property of the tokenizer.
 - Before any retrieval training the model already ranks, and the SAE can be [measured and inspected](../guides/evaluate-sae.md) on its own: which latents are frequent, what each fires on, why two texts match.
 - One SAE serves every retriever trained on that encoder.
-- Here, on modernbert-ja-310m with a 65,536-latent SAE, it was [level with the shifted vocabulary head](../measurements/retrieval.md#a-310m-encoder-with-a-published-sae) without a cap and 0.016 nDCG@10 ahead with vectors capped at 64 and 256 weights (one seed), with about half the non-zero weights per document.
+- Here, on modernbert-ja-310m with a 65,536-latent SAE, it was [level with the shifted vocabulary head](../measurements/retrieval.md#a-310m-encoder-with-a-published-sae) without a cap and 0.016 nDCG@10 ahead with vectors capped at 64 and 256 weights (one seed), with about half the non-zero weights per document. With the SAE trained here and three seeds it was [again level without a cap and 0.019 ahead with the cap](../measurements/published-sae.md#retrieval).
 
 **What it costs.**
 
 - The SAE has to be good enough. Here, a small one (8,192 latents, 30 million tokens) on modernbert-ja-30m was 0.08 nDCG@10 behind the vocabulary head on the test queries.
-- A latent has no name. Reading a match takes [`shared_latents`](../getting-started/quickstart.md#1-search-with-an-sae-nothing-trained) or `inspect-sae`, and the latents of the published SAE have not been labelled.
+- A latent has no name. Reading a match takes [`shared_latents`](../getting-started/quickstart.md#1-search-with-an-sae-nothing-trained) or `inspect-sae`, and the latents of the SAEs this project publishes have not been labelled.
 - Some latents are active in most texts and behave like stop words: 72 of 65,536 were active in more than half of the documents of one benchmark [here](../measurements/published-sae.md#latents-that-are-active-in-most-texts).
 - The SAE belongs to one encoder and one layer, and the head should run in float32: bfloat16 autocast lowered it clearly in one comparison here.
 
@@ -134,7 +134,7 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 **What it costs.**
 
 - The same paper's ablation gives the language-model head a limit of 8 entries per token and finds nearly the same effectiveness and cost. What the SAE adds over a limit per token is therefore open.
-- It depends on the SAE and on the scale of the teacher's scores. Here, on an SAE that left half of the variance unexplained, the run [ended below the untrained model](../measurements/recipes.md), with the MarginMSE term seven times the KL term at the start.
+- It depends on the SAE and on the scale of the teacher's scores. Here, on an SAE that left half of the variance unexplained and in bfloat16, the run [ended below the untrained model](../measurements/recipes.md), with the MarginMSE term seven times the KL term at the start.
 - The source's encoders are DistilBERT and BERT; whether the SAE's encoder is trained is stated by its code, not its text.
 
 **In muscari.** `trainable=True` and `k=8` on `SAEPooling`, `--margin-mse-weight`, the recipe `sae-splade`.
@@ -159,7 +159,7 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 
 ### SPLARE
 
-**How it works.** The dictionary is a published SAE of an inner layer of a decoder language model. The model is cut after that layer, given bidirectional attention and trained through low-rank adapters to match a cross-encoder's scores; the SAE stays frozen (Formal and Louis, [arXiv 2603.13277](https://arxiv.org/abs/2603.13277)).
+**How it works.** The dictionary is a published SAE of an inner layer of a decoder language model. The model is cut after that layer, given bidirectional attention and trained through low-rank adapters to match a cross-encoder's scores; the SAE stays frozen (Formal et al., [arXiv 2603.13277](https://arxiv.org/abs/2603.13277)).
 
 **What speaks for it.**
 
@@ -192,7 +192,7 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 **What it costs.**
 
 - It needs an encoder that was trained for retrieval. The source reports far lower results for an untuned BERT, and here the SAEs of the two modernbert-ja encoders, which are not retrievers, ranked clearly lower than those of the ruri-v3 encoders (0.42 and 0.45 against 0.56 to 0.62).
-- Here it stayed below the dense ranking of the same retriever on all three ruri-v3 encoders, for example 0.577 against 0.584 on ruri-v3-30m and 0.617 against 0.680 on ruri-v3-310m.
+- Here, with small SAEs, it stayed below the dense ranking of the same retriever on all three ruri-v3 encoders, for example 0.577 against 0.584 on ruri-v3-30m and 0.617 against 0.680 on ruri-v3-310m. With the SAE of 65,536 latents on ruri-v3-pt-310m it was above, 0.638 against 0.607 on 200 queries ([measurement](../measurements/dense.md#before-any-training)).
 - The paper's IDF is negative for a latent that is active in more than half of the documents, which a word rarely is and a latent can be. On one SAE here that put BM25 0.11 below the ranking it should improve; muscari defaults to an IDF that is never negative.
 - The score is not a dot product: it needs the statistics of the collection, and the paper does not define the length of a document. Here it is the sum of the document's weights.
 
@@ -202,7 +202,7 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 
 | Option | What it does | Where it comes from | Seen here |
 | --- | --- | --- | --- |
-| Scale of the contrastive loss, `--loss-scale` | multiplies the scores before the softmax | SPARSEUP trains with a temperature of 6 | mattered more than any other setting tried: 0.2 instead of 1 raised both heads |
+| Scale of the contrastive loss, `--loss-scale` | multiplies the scores before the softmax | SPARSEUP trains with a temperature of 6 | moved the result more than any other setting tried, in single runs on the development split: 0.2 instead of 1 raised both heads without a cap and made the vectors denser; at the strongest cap the order reversed |
 | Distillation: KL, MarginMSE, soft labels | learns from a cross-encoder's scores, alone or next to the contrastive loss | SPLADE's later versions, SAE-SPLADE, SlideOn, YAST | +0.015 on the test queries for the SAE head; for the vocabulary head a gain under caps only |
 | Caps, and training under them (`MatryoshkaCaps`) | keeps the largest weights of each vector; trains several sizes at once | SPARSEUP's second version, SlideOn | see the two recipes above |
 | [A smaller encoder for queries](../guides/query-encoder.md) | documents through a large encoder, queries through a small one | Lassance and Clinchant | [one small run](../measurements/query-encoder.md): with a vocabulary head 0.05 nDCG@10 lower and a fifth of the CPU time per query; the SAE variant did not converge |

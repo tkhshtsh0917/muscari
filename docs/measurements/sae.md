@@ -129,7 +129,7 @@ Latent Terms (Clavié et al., arXiv 2605.29384) ranks with the latents of an SAE
 - **With that IDF, BM25 ranks better than the maximum with IDF on four of the five SAEs**, by 0.040 to 0.064, which is 2.3 to 4.0 standard errors of the paired difference. On modernbert-ja-310m the two are level.
 - **The gain comes from length normalisation.** With `--bm25-b 0` it disappears on all five. Summing instead of taking the maximum, the saturation of BM25 and its IDF do not by themselves rank better than the maximum.
 - The dot product of the summed weights, without BM25, is below the maximum on all five (0.310 to 0.458 against 0.376 to 0.526), which is the direction the paper reports.
-- What this does not show: the settings were compared on the test queries themselves, so the best one is a hint about the cause and not a result. `k1` and `b` are the paper's and were not tuned. The paper does not define the length of a document, which here is the sum of its weights. It is reranking of 100 candidates with small SAEs, not retrieval from a collection, and the trained heads below start from the maximum and not from BM25.
+- What this does not show: the settings were compared on the test queries themselves, so the best one is a hint about the cause and not a result. `k1` and `b` are the paper's and were not tuned. The paper does not define the length of a document, which here is the sum of its weights. It is reranking of 100 candidates with small SAEs, not retrieval from a collection, and the [trained heads](retrieval.md) start from the maximum and not from BM25.
 
 
 ### CUDA

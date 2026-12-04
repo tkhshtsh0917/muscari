@@ -1,7 +1,7 @@
 # SPLARE-type training: a frozen published SAE on an inner layer of a decoder language model,
 # bidirectional attention, low-rank adapters, distillation from a cross-encoder.
 #
-# Source: Formal and Louis, "Learning Retrieval Models with Sparse Autoencoders" (SPLARE),
+# Source: Formal et al., "Learning Retrieval Models with Sparse Autoencoders" (SPLARE),
 # arXiv 2603.13277v1, Sections 3 to 5, Table 4 and the appendices. No code was released. Each
 # line names the setting it copies; "ours" marks a choice the source does not make.
 #

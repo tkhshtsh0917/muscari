@@ -209,4 +209,4 @@ SPLADE scores every vocabulary entry at every token with the language-model head
 - **Masked latents.** A latent that is active in nearly every text adds the same amount to every score. `masked_latents` zeroes chosen latents in the output. This does not free their slot among the `k` latents of a token; it only removes them from the index.
 - **No decoder.** Retrieval does not reconstruct, so the saved head holds only the encoder half.
 
-The head's vectors are the ones `probe-sae` ranks with, which the tests check on the same texts and which was confirmed with the tokenizer of ruri-v3-30m ([below](../measurements/sae.md#reranking-without-training)). What the tests cannot show is how well a model trained with the head retrieves.
+The head's vectors are the ones `probe-sae` ranks with, which the tests check on the same texts and which was confirmed with the tokenizer of ruri-v3-30m ([measurement](../measurements/sae.md#reranking-without-training)). What the tests cannot show is how well a model trained with the head retrieves.

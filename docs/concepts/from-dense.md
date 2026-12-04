@@ -104,7 +104,7 @@ Only the model and the loss differ. The numbers in the second and third are plac
 
 ## What will surprise you
 
-**Scores are not bounded.** A cosine lies between -1 and 1, and the default scale of 20 suits that range. A dot product of sparse vectors can be 5 or 500, depending on how many entries are active and how large they are, so the scale of the contrastive loss is a setting you have to look at. In this project's runs, multiplying the scores by 0.2 instead of 1 changed the result [more than any other setting](../measurements/retrieval.md#the-two-heads-compared); SPARSEUP trains with a temperature of 6.
+**Scores are not bounded.** A cosine lies between -1 and 1, and the default scale of 20 suits that range. A dot product of sparse vectors can be 5 or 500, depending on how many entries are active and how large they are, so the scale of the contrastive loss is a setting you have to look at. In this project's small runs, multiplying the scores by 0.2 instead of 1 moved the result [more than any other setting tried](../measurements/retrieval.md#the-two-heads-compared), towards more accurate and denser vectors; SPARSEUP trains with a temperature of 6.
 
 **There are two objectives.** The ranking loss wants more and larger weights, the regulariser fewer and smaller ones, and one number sets the balance. Published values for it differ by orders of magnitude, because they belong to one encoder, one head and one loss. A dense model has nothing like it.
 
@@ -114,7 +114,7 @@ Only the model and the loss differ. The numbers in the second and third are plac
 
 **A result is a pair of numbers.** A sparse model that scores higher with vectors three times as large has not simply won. Evaluation reports the non-zero entries and FLOPS next to nDCG, and a fair comparison fixes one of the two, for example with a cap.
 
-**Half precision is not free.** With an SAE head, bfloat16 autocast ended clearly lower than float32 in [one comparison here](../measurements/retrieval.md#first-runs): rounding the hidden states changes which latents the Top-K selects.
+**Half precision is not free.** With an SAE head, bfloat16 autocast ended clearly lower than float32 in [one comparison here](../measurements/retrieval.md#first-runs), single runs on a small encoder. A likely reading, not tested: rounding the hidden states changes which latents the Top-K selects.
 
 **The output is large.** A batch of vectors over a vocabulary of 100,000 entries is small as a sparse tensor and large as a dense one. Keep the sparse tensors that `encode` returns unless you need otherwise.
 

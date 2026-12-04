@@ -19,4 +19,4 @@ Options given after the file override it. A recipe states where its values come 
 | [`rescaled-splade.args`](rescaled-splade.args) | Jang et al., arXiv 2606.18811 |
 | [`japanese-splade-yast.args`](japanese-splade-yast.args) | hotchpotch, YAST and japanese-splade-base-v1 |
 | [`shizuku-vocab.args`](shizuku-vocab.args) | mahiyama, splade-ja-310m |
-| [`splare.args`](splare.args) | Formal and Louis, SPLARE, arXiv 2603.13277v1 |
+| [`splare.args`](splare.args) | Formal et al., SPLARE, arXiv 2603.13277v1 |

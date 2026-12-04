@@ -26,7 +26,7 @@ The terms this documentation uses, in the sense it uses them. Each entry links t
 
 **Language-model head.** The layers of a masked language model that score every vocabulary entry at every token. SPLADE and the vocabulary head read their weights off it.
 
-**Pooling.** Reducing the scores of all tokens to one vector per text. Every method here takes the maximum over the tokens.
+**Pooling.** Reducing the scores of all tokens to one vector per text. Every head here takes the maximum over the tokens; [Latent Terms](methods.md#latent-terms), a scoring without a head, sums them.
 
 **Saturation.** `log(1 + x)` on the scores, which dampens large values. SlideOn leaves it out.
 

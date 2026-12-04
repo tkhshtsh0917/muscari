@@ -131,7 +131,7 @@ What it costs:
 
 ## How accurate, next to dense retrieval?
 
-The closest thing to a controlled comparison is a family of English models on one backbone, ModernBERT-base, and one training set: a dense model (DenseOn), a late-interaction model (LateOn), and sparse models that two groups trained on the same base. Their authors report nDCG@10 on BEIR:
+The closest thing to a controlled comparison is a family of English models on one backbone, ModernBERT-base: a dense model (DenseOn), a late-interaction model (LateOn), and sparse models that two groups trained on the same base. Their authors report nDCG@10 on BEIR:
 
 | Sparse model | Head | Reported | Next to |
 | --- | --- | --- | --- |
@@ -140,9 +140,9 @@ The closest thing to a controlled comparison is a family of English models on on
 | SPARSEUP, second version, with more training stages | vocabulary | 59.2 | SlideOn 58.7 |
 | SlideOn ([model card](https://huggingface.co/lightonai/slideon)) | SAE latents | 56.68 on 15 datasets | DenseOn 56.20 |
 
-Read with care: these are the authors' own figures, the cards do not all give the same number for the same model (DenseOn's own card reports 56.75 on the 15 datasets), the benchmarks are English, and nothing of it was reproduced here. What they support is modest. At the same size and with the same data, a sparse model is reported within a point or two of the dense one, on either side, and a late-interaction model above both. On these reports, choosing an inverted index no longer means giving up accuracy.
+Read with care: these are the authors' own figures, the cards do not all give the same number for the same model (DenseOn's own card gives 56.20 in its table and 56.75 in its text), the benchmarks are English, and nothing of it was reproduced here. What they support is modest. At the same size and with the same data, a sparse model is reported within a point or two of the dense one, on either side, and a late-interaction model above both. On these reports, choosing an inverted index no longer means giving up accuracy.
 
-This project ran one such comparison on a small scale, in Japanese: [one encoder trained as a dense retriever and with two sparse heads](../measurements/dense.md), on the same data for the same 2,000 steps. The sparse heads were not behind the dense retriever, and none of the three reached the fine-tuned dense model that the encoder's authors publish. The training was short and its batches small, which gave the dense retriever little, so it supports no more than the reports above do, and one thing besides: a sparse head can take over what an encoder brings as a dense retriever within a short run.
+This project ran one such comparison on a small scale, in Japanese: [one encoder trained as a dense retriever and with two sparse heads](../measurements/dense.md), on the same data for the same 2,000 steps. On JQaRA, whose texts are like the training texts, the sparse heads were not behind the dense retriever; on JaGovFaqs, away from them, both were below it and below the checkpoint before any training. None of the three reached the fine-tuned dense model that the encoder's authors publish. The training was short and its batches small, which gave the dense retriever little, so it supports no more than the reports above do, and one thing besides, for texts like the training texts: a sparse head can take over what an encoder brings as a dense retriever within a short run.
 
 ## Two kinds of dictionary
 

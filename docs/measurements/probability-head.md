@@ -45,7 +45,7 @@ Single changes to the probability head, with a FLOPS weight of 1e-4 unless state
 - **A small share of the token's constant is the useful setting.** Without it the accuracy holds but the FLOPS is seven to nine times as high; with a share of 0.75 or more the accuracy falls by 0.02 to 0.03. A share of 1 is a shifted logit in form, but pooled without saturation and with an offset set differently, and it is not the shifted head of the table above.
 - **The threshold and the limit per position hardly change the size.** From a threshold of 1/16 to 1/256 the document vectors stay at 74 to 80 entries, and from 6 to 24 logits per position, without a regulariser, at 105 to 127.
 
-**On modernbert-ja-310m.** The settings of the 310M section above (scores times 0.2, 16 logits per position, mini-batches of 8), with the probability head as on the small encoder and no regulariser. The shifted head and the frozen SAE head with the published SAE were trained again on the same GPU model, with seeds 42 and 43.
+**On modernbert-ja-310m.** The settings of the 310M section above (scores times 0.2, 16 logits per position, mini-batches of 8), with the probability head as on the small encoder and no regulariser. The shifted head and the frozen SAE head with [mahiyama's SAE](https://huggingface.co/mahiyama/modernbert-ja-310m-sae) were trained again on the same GPU model, with seeds 42 and 43.
 
 | Head | nDCG@10, no cap | nDCG@10, 64/256 | Non-zero, query / document | FLOPS |
 | --- | ---: | ---: | --- | ---: |

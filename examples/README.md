@@ -1,6 +1,6 @@
 # Examples
 
-Each script runs as it is and says in its first lines what it shows. The [examples page](https://tkhshtsh0917.github.io/muscari/getting-started/examples/) of the documentation walks through them.
+Each script says in its first lines what it shows and how to run it; some need a trained SAE or data of your own. The [examples page](https://tkhshtsh0917.github.io/muscari/getting-started/examples/) of the documentation walks through them.
 
 | Script | What it shows | Needs |
 | --- | --- | --- |

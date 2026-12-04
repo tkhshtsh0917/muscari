@@ -1,6 +1,6 @@
 """A decoder language model as the encoder of a sparse retriever.
 
-SPLARE (Formal and Louis, arXiv 2603.13277) puts a frozen, published SAE on the residual stream
+SPLARE (Formal et al., arXiv 2603.13277) puts a frozen, published SAE on the residual stream
 of an intermediate layer of a decoder language model, lets every token attend to the whole
 text, and trains low-rank adapters for retrieval. ``DecoderTransformer`` is the Sentence
 Transformers ``Transformer`` module with the two things that takes: it returns the states of a

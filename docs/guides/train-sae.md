@@ -7,13 +7,13 @@ muscari train-sae \
   --trainer topk \
   --model cl-nagoya/ruri-v3-310m \
   --dataset cl-nagoya/ruri-v3-dataset-ft \
-  --subsets auto-wiki-qa-nemotron jaquad jqara jsquad miracl mkqa mr-tydi quiz-works \
+  --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
   --columns "anc=検索クエリ: " "pos=検索文書: " "neg=検索文書: " \
   --checkpoint-every 1000 \
   --out runs/ruri-v3-310m-sae
 ```
 
-The subsets of a dataset can come under different licenses. The dataset card lists them, and what an SAE trained on them may be used for follows from that; the command above names the subsets to read.
+The subsets of a dataset can come under different licenses. The dataset card lists them, and what an SAE trained on them may be used for follows from that; the command above names the subsets to read. It leaves out `jqara`, because the probe further down ranks the candidates of JQaRA and an SAE should not have been trained on the texts it is judged on.
 
 `--columns` lists the dataset columns to read and the prompt the encoder expects for each. Statistics are reported per prompt, which separates queries from documents. For an encoder that takes no prompt, label the columns instead: `--columns "anc:query=" "pos:document=" "neg:document="`. The defaults are 65,536 latents, `k = 16` and one billion tokens, the values reported on the [model card of the SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae). For a first look, shrink the run with `--num-latents`, `--total-tokens` and a smaller model such as `cl-nagoya/ruri-v3-30m`.
 
@@ -135,7 +135,7 @@ muscari train-sae \
   --out runs/ruri-v3-30m-sae-trial
 ```
 
-Inside this repository's mise environment the Hugging Face Hub is switched to offline mode so that checks never download anything. There, prompt the command with `mise exec -- env HF_HUB_OFFLINE=0 uv run --frozen --no-sync`. Setting the variable in front of `mise exec` has no effect.
+Inside this repository's mise environment the Hugging Face Hub is switched to offline mode so that checks never download anything. There, prefix the command with `mise exec -- env HF_HUB_OFFLINE=0 uv run --frozen --no-sync`. Setting the variable in front of `mise exec` has no effect.
 
 On an Apple M5 Pro with MPS this command took 200 seconds, including the download of the model and the dataset subset and the held-out evaluation. The numbers it produced are under [Measurements](../measurements/sae.md).
 

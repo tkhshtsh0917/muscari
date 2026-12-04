@@ -12,7 +12,7 @@ nDCG@10 on 800 test queries of JQaRA with 100 candidates each:
 | --- | --- | --- | --- | --- | --- |
 | Vocabulary (logit shift, 16 logits per position) | 310M, the same as documents | 0.640 / 0.645 / 0.643 | 0.614 / 0.630 / 0.617 | about 102 / 470 | 6.1 to 6.6 |
 | | 30M | 0.592 / 0.598 / 0.586 | 0.566 / 0.583 / 0.571 | about 82 / 476 | 2.3 to 3.1 |
-| Frozen SAE (65,536 latents) | 310M, the same as documents | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
+| Frozen SAE (65,536 latents) | 310M, the same as documents | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 246 | 5.9 to 6.4 |
 | | 30M, stitched head | 0.361 / 0.333 / 0.337 | 0.347 / 0.325 / 0.321 | about 121 / 213 | 11.3 to 12.4 |
 
 Mean differences over the three seeds, small query encoder minus symmetric, with 95% intervals over the queries:
@@ -37,10 +37,10 @@ The models of seed 42, 200 queries, milliseconds per query. The CPU is that of t
 
 - **With a vocabulary head the small query encoder costs 0.05 nDCG@10 and a fifth of the time.** One query on four CPU threads takes 23 ms instead of 114 ms, and half the time on the GPU. Queries also came out shorter, and FLOPS more than halved.
 - **The stitched SAE head did not get there in this run.** It starts far lower on the development queries (0.27 against 0.69 for the symmetric head) and reaches 0.64 where the symmetric head reaches 0.95. Its loss was still falling at the last step: 0.53 to 0.58, against 0.15 to 0.17 for the symmetric runs. Whether more steps close the gap was not tried.
-- **Nothing aligns the two sides before training.** The vocabulary pair also starts lower than the symmetric model on the development queries, 0.44 against 0.60, and ends at 0.90 against 0.93.
+- **Nothing aligns the two sides before training.** The vocabulary pair also starts lower than the symmetric model on the development queries, 0.45 against 0.61, and ends at 0.90 against 0.93.
 - **What this does not say.** One pair of encoders, one benchmark, a short run and no distillation. The L1 regulariser on queries was not tried, and the times are of encoding a query, not of a search.
 
-One of the runs:
+A command close to the runs:
 
 ```bash
 python examples/train_retriever --head vocab --shift auto --fan-out 16 --regularizer-weight 3.33e-5 \

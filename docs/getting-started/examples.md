@@ -1,6 +1,6 @@
 # Examples
 
-The scripts in [`examples/`](https://github.com/tkhshtsh0917/muscari/tree/main/examples) are short and meant to be read. Each runs as it is and says in its first lines what it shows.
+The scripts in [`examples/`](https://github.com/tkhshtsh0917/muscari/tree/main/examples) are short and meant to be read. Each says in its first lines what it shows and how to run it; some need a trained SAE or data of your own.
 
 | Script | What it shows | Needs |
 | --- | --- | --- |

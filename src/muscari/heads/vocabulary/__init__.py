@@ -2,7 +2,7 @@
 
 SPLADE turns the logits of the masked-language-model head into a sparse vector:
 ``w_j = max_i log(1 + ReLU(L_ij))`` over the tokens ``i`` of a text, for every vocabulary entry
-``j``. Two changes from SPARSEUP (Formal, Erbacher and Rulli, arXiv 2611.09680) make the start
+``j``. Two changes from SPARSEUP (Formal et al., arXiv 2611.09680) make the start
 of training sparser: a logit shift, ``ReLU(L_ij - theta)`` with ``theta`` near the 99.9th
 percentile of the logits, and a per-position fan-out that keeps only the ``f`` largest shifted
 logits of each token. SPARSEUP reports ``theta = 15`` for ModernBERT and ``f = 12``.
