@@ -123,3 +123,30 @@ python examples/train_retriever --head sae --sae tkhshtsh0917/modernbert-ja-310m
 ```
 
 `latents.jsonl` has one line per latent with its `text_frequency`; the mask is every latent above 0.5. The measurement also read the subset `quiz-no-mori`; the subsets come under different licenses, which the dataset card lists.
+
+## Twice the latents
+
+Would a larger SAE make a better head? An SAE with 131,072 latents was trained on the same corpus with the same settings, `--num-latents 131072` being the only change: one billion tokens in 9.1 hours on the same GPU, at about 30,800 tokens per second.
+
+Reconstruction on 2 million tokens each:
+
+| Texts | SAE | FVU | Masked-LM loss recovered (100 texts) | Latents never active |
+| --- | --- | ---: | ---: | ---: |
+| JaGovFaqs-22k | 131,072 latents | 0.2071 | 0.9178 | 20.6% |
+| | 65,536 latents | 0.2253 | 0.9152 | 6.6% |
+| The 5% held out from the corpus | 131,072 latents | 0.1375 | 0.9377 | 0.9% |
+| | 65,536 latents | 0.1526 | 0.9360 | 0.05% |
+
+As a frozen head, trained as in [Retrieval](#retrieval) above, on the 800 test queries of JQaRA for seeds 42, 43 and 44:
+
+| Head | nDCG@10 | Vectors capped at 64 / 256 weights | Non-zero weights, query / document | FLOPS |
+| --- | --- | --- | --- | --- |
+| 131,072 latents | 0.631 / 0.641 / 0.631 | 0.635 / 0.644 / 0.635 | about 119 / 248 | 5.6 to 5.8 |
+| 65,536 latents | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
+
+Over the three seeds, the larger SAE minus the smaller one is -0.006 without a cap (95% interval over queries -0.011 to -0.000) and -0.001 with the cap (-0.007 to +0.004).
+
+- **Better reconstruction did not make a better head.** The larger SAE leaves 8% to 10% less of the variance unexplained, on texts it never saw and on its own corpus, and ranks no better: level with capped vectors, 0.006 lower without a cap.
+- **Many of the added latents go unused away from the corpus.** On JaGovFaqs a fifth of the 131,072 latents never fire on two million tokens, three times the share of the smaller SAE.
+- **The vectors are no longer or shorter.** The number of non-zero weights and FLOPS after training are about the same: the regulariser sets them, not the size of the dictionary.
+- **What this does not say.** One encoder, one benchmark, a short retrieval run and the settings of the smaller SAE unchanged, `k = 16` included. A larger SAE may need more tokens or another `k`; neither was tried. The larger SAE is not published.
