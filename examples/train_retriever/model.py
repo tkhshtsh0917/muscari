@@ -13,6 +13,7 @@ from muscari.heads import (
     build_sparse_encoder,
     build_vocabulary_encoder,
     combine_encoders,
+    head_of,
     noise_token_ids,
     rescale_head,
 )
@@ -91,7 +92,9 @@ def _vocabulary_model(args: argparse.Namespace, name: str, documents: Sequence[s
         device=args.device,
     )
     if args.noise_tokens == "mask":
-        model[-1].masked_tokens = noise_dimensions(model, args)
+        # Both heads of a model with separate encoders; one and the same head otherwise.
+        for route in ("query", "document"):
+            head_of(model, route).masked_tokens = noise_dimensions(model, args)
 
     return model
 

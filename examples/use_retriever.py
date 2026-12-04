@@ -70,7 +70,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     documents = model.encode_document(args.documents, convert_to_sparse_tensor=False)
     scores = model.similarity(queries, documents)
 
-    print(f"{model.get_sentence_embedding_dimension()} dimensions; active per document:", end=" ")
+    print(f"{model.get_embedding_dimension()} dimensions; active per document:", end=" ")
     print([int((row > 0).sum()) for row in documents])
 
     for query, vector, row in zip(args.queries, queries, scores, strict=True):

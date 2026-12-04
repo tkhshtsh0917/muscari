@@ -69,7 +69,7 @@ def combine_encoders(
     Raises:
         ValueError: if the output dimensions differ, or the vocabularies do when they must agree.
     """
-    sizes = (query.get_sentence_embedding_dimension(), document.get_sentence_embedding_dimension())
+    sizes = (query.get_embedding_dimension(), document.get_embedding_dimension())
     if sizes[0] != sizes[1]:
         raise ValueError(f"The query encoder has {sizes[0]} dimensions and the document encoder {sizes[1]}.")
     if shared_vocabulary:

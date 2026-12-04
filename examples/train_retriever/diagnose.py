@@ -14,7 +14,7 @@ from muscari.heads import VocabularyPooling, head_norms, head_of, route_modules
 
 
 def diagnose(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace) -> dict[str, Any]:
-    """The measurements of ``muscari.diagnostics`` on the first ``--diagnose`` training rows."""
+    """The measurements of ``muscari.evaluation.diagnostics`` on the first ``--diagnose`` training rows."""
     rows = dataset.select(range(min(args.diagnose, len(dataset))))
     queries, positives = list(rows["anchor"]), list(rows["positive"])
     report: dict[str, Any] = {"rows": len(rows), "head": head_report(model, queries, positives)}
