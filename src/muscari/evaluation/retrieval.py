@@ -58,8 +58,12 @@ def retrieve(
     are kept.
 
     Raises:
-        ValueError: if no query has a relevant document.
+        ValueError: if no query has a relevant document, or if ``top_k`` is below ``k``: the
+            metrics at ``k`` would then be computed on a shorter list without saying so.
     """
+    if top_k < k:
+        raise ValueError(f"top_k ({top_k}) must be at least k ({k}).")
+
     query_ids = _answerable(queries, qrels)
     if not query_ids:
         raise ValueError("No query has a relevant document in the qrels.")

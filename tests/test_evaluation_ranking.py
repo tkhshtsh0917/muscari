@@ -110,7 +110,7 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
     queries, corpus, qrels = sparse_eval.retrieval_data(str(retrieval_dir))
     caps = [(None, None), (4, 6)]
 
-    result = sparse_eval.retrieve(mlm_model, queries, corpus, qrels, caps=caps, top_k=5, chunk=7)
+    result = sparse_eval.retrieve(mlm_model, queries, corpus, qrels, caps=caps, top_k=12, chunk=7)
 
     evaluated = [query_id for query_id in queries if query_id in qrels and max(qrels[query_id].values()) > 0]
     assert (result["queries"], result["documents"]) == (10, 24) and set(result["per_query"]["full"]) == set(evaluated)
@@ -122,11 +122,13 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
         label = sparse_eval.cap_label(cap)
         scores = sparse_eval.keep_largest(query_vectors, cap[0]) @ sparse_eval.keep_largest(document_vectors, cap[1]).T
         for row, query_id in enumerate(evaluated):
-            ranked = [documents[int(i)] for i in scores[row].argsort(descending=True, stable=True)[:5]]
-            expected = sparse_eval.retrieval_metrics(ranked, qrels[query_id], k=10, depth=5)
+            ranked = [documents[int(i)] for i in scores[row].argsort(descending=True, stable=True)[:12]]
+            expected = sparse_eval.retrieval_metrics(ranked, qrels[query_id], k=10, depth=12)
             # Equal scores may be ordered differently by top-k; compare the scores reached instead.
-            assert result["per_query"][label][query_id]["recall@5"] == pytest.approx(expected["recall@5"])
+            assert result["per_query"][label][query_id]["recall@12"] == pytest.approx(expected["recall@12"])
             assert result["per_query"][label][query_id]["ndcg@10"] == pytest.approx(expected["ndcg@10"], abs=1e-6)
+    with pytest.raises(ValueError, match="top_k .5. must be at least k .10."):
+        sparse_eval.retrieve(mlm_model, queries, corpus, qrels, top_k=5)
     sample, _, _ = sparse_eval.retrieval_data(str(retrieval_dir), max_queries=4)
     assert len(sample) == 4 and all(max(qrels[query_id].values()) > 0 for query_id in sample)
 
