@@ -76,7 +76,7 @@ Each nDCG@10 has a standard error of 0.025 over the queries. The change is the m
 - **72 of the 65,536 latents carry half of the FLOPS.** Without them FLOPS falls from 35.2 to 18.1, and the ranking is not worse: +0.012 ± 0.005.
 - **IDF weights already do this to the ranking, not to the index.** With IDF weights nDCG@10 is 0.524 whether the latents are in or out, because a latent that is in most documents gets a weight near zero. Its postings are still stored and read; masking removes them.
 - **Frequent in documents is not frequent in queries.** Latent 31580 is active in 99% of the documents and 3% of the queries, latent 45296 in 98% of the documents and in no query, and seven latents (48778, 64990, 3998, 57904, 19016, 55874, 20600) each in 91% to 93% of the documents and a quarter of the queries. Such a latent adds little to FLOPS and still has a posting list nearly as long as the collection.
-- **What this does not say.** It is one benchmark, 100 queries and a head before retrieval training. Which latents are frequent depends on the texts, here Wikipedia passages with their titles, and what retrieval training with a FLOPS term does to these latents was not measured.
+- **What this does not say.** It is one benchmark, 100 queries and a head before retrieval training. Which latents are frequent depends on the texts, here Wikipedia passages with their titles, and nothing is trained. [The next section](#the-same-latents-in-a-trained-retriever) repeats it with trained retrievers.
 
 One row of the table:
 
@@ -86,3 +86,40 @@ muscari probe-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k --benchmark jqar
 ```
 
 The sets of the other rows come from `text_frequencies`, as [Latents that are active everywhere](../guides/evaluate-sae.md#latents-that-are-active-everywhere) shows. The seven latents of the third row are 43688, 37025, 14128, 31580, 17117, 59878, 55458.
+
+## The same latents in a trained retriever
+
+Does retrieval training with a FLOPS term remove these latents on its own, and does it help to leave them out from the start? The latents were chosen before any retrieval training and without the benchmark: `inspect-sae` on 2,097,152 tokens of the positive documents of the training subsets lists 101 latents that are active in more than half of the documents (8 in 99% or more, 19 in 90% or more, 2,333 in a tenth or more).
+
+Three variants of the frozen SAE head on modernbert-ja-310m, trained as in [Retrieval](#retrieval) above, for seeds 42, 43 and 44. nDCG@10 on the 800 test queries of JQaRA:
+
+| | nDCG@10 | Vectors capped at 64 / 256 weights | Non-zero weights, query / document | FLOPS |
+| --- | --- | --- | --- | --- |
+| Trained with every latent | 0.640 / 0.643 / 0.637 | 0.638 / 0.647 / 0.633 | about 117 / 245 | 5.9 to 6.4 |
+| The same models, the 101 latents left out when searching | 0.640 / 0.645 / 0.636 | 0.639 / 0.648 / 0.633 | about 113 / 240 | 3.5 to 3.9 |
+| Trained with the 101 latents left out | 0.636 / 0.650 / 0.644 | 0.638 / 0.654 / 0.646 | about 103 / 231 | 3.1 |
+
+Mean differences to the first row over the three seeds, with 95% intervals over the queries:
+
+| | No cap | 64 / 256 |
+| --- | --- | --- |
+| Left out when searching | +0.001 (-0.001 to +0.002) | +0.001 (-0.000 to +0.002) |
+| Left out in training | +0.003 (-0.002 to +0.008) | +0.007 (+0.002 to +0.012) |
+
+- **Training does not remove them.** After 2,000 steps with a FLOPS term the 101 latents still carry about two fifths of the FLOPS of the trained models. Leaving them out afterwards takes FLOPS from about 6.1 to 3.6 and changes nDCG@10 by +0.001.
+- **Leaving them out from the start is not worse.** The models trained with the mask end at a FLOPS of 3.1, level with the unmasked ones without a cap and 0.007 ahead with vectors capped at 64 and 256 weights. Before any training the masked head already ranks better on the development queries (0.72 against 0.69).
+- **What this does not say.** One encoder, one SAE, one benchmark and a short training run. FLOPS counts the products a search computes for a pair of texts; the time of a search in an index was not measured.
+
+The list, and a run with it:
+
+```bash
+muscari inspect-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
+  --dataset cl-nagoya/ruri-v3-dataset-ft --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
+  --columns pos --part all --eval-tokens 2097152 --seed 42 --out latents.jsonl
+
+python examples/train_retriever --head sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
+  --sae-masked-latents 87 786 846 ... \
+  --dataset your/dataset --out runs/masked
+```
+
+`latents.jsonl` has one line per latent with its `text_frequency`; the mask is every latent above 0.5. The measurement also read the subset `quiz-no-mori`; the subsets come under different licenses, which the dataset card lists.

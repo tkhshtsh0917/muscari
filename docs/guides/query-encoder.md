@@ -2,8 +2,8 @@
 
 Documents are encoded once, offline. Queries are encoded at search time, so the query encoder sets the latency of every search. Lassance and Clinchant ("An Efficiency Study for SPLADE Models", 2022) therefore give queries a smaller encoder than documents, next to an L1 regulariser that keeps queries short. muscari builds such a model with Sentence Transformers' `Router`: `encode_query` goes through one stack of modules and `encode_document` through another, and both write vectors in the same dimensions.
 
-!!! warning "Not measured yet"
-    This configuration has run on randomly initialised encoders only, which checks that it trains, saves and loads. Whether a small query encoder keeps the quality of a symmetric model on a real encoder pair has not been measured in this project.
+!!! note "Measured once, on a small scale"
+    With modernbert-ja-310m for documents and modernbert-ja-30m for queries, a vocabulary head lost 0.05 nDCG@10 on JQaRA and encoded a query in a fifth of the time on a CPU. The stitched SAE head of this page was far behind after the same short training and had not converged. The tables are under [A smaller encoder for queries](../measurements/query-encoder.md).
 
 ## Heads on the language model
 
@@ -40,7 +40,7 @@ model = build_asymmetric_sae_encoder(
 )
 ```
 
-The map is a start, not a result: train the model before using it. Starting the query head this way is this project's own choice and follows no published method.
+The map is a start, not a result: train the model before using it, and expect it to need more training than a symmetric model. In [the one measurement here](../measurements/query-encoder.md) 2,000 steps were not enough. Starting the query head this way is this project's own choice and follows no published method.
 
 ## Training
 

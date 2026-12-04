@@ -5,10 +5,11 @@ Everything here was run by this project and says what happened under the stated 
 | Page | What was run |
 | --- | --- |
 | [SAE training on real encoders](sae.md) | short SAE runs on ruri-v3 and modernbert-ja encoders, their per-text and per-latent statistics, reranking with nothing trained, BM25 over summed activations |
-| [The published SAE](published-sae.md) | the 65,536-latent SAE of modernbert-ja-310m that this project publishes: one billion tokens, against the published SAE of the same encoder, and what its most frequent latents cost |
+| [The published SAE](published-sae.md) | the 65,536-latent SAE of modernbert-ja-310m that this project publishes: one billion tokens, against the published SAE of the same encoder, and what its most frequent latents cost before and after retrieval training |
 | [Retrieval training](retrieval.md) | the SAE head against the vocabulary head on a 30M encoder (three seeds) and on a 310M encoder with a published SAE |
 | [Probability threshold](probability-head.md) | the experimental normalised scores of the vocabulary head against the shift and the SAE head |
 | [Capacity](capacity.md) | the experimental cap on the share of texts an entry appears in |
+| [A smaller encoder for queries](query-encoder.md) | a 30M query encoder next to a 310M document encoder, with a vocabulary head and with an SAE head, and the time to encode a query |
 | [Recipes](recipes.md) | one small run of seven of the nine recipes |
 | [Sparse backward pass](../design/pipeline.md#5-sparse-backward-pass) | step time and memory against dense autograd on CPU, MPS and CUDA |
 
@@ -29,4 +30,6 @@ Seven of the recipes were each run once under the same small conditions on moder
 
 The head is also tested for correctness: its vectors equal the ones `probe-sae` scores, on a tiny model and on ruri-v3-30m with its real tokenizer; its gradients equal a dense computation; and a few training steps on a tiny model update the encoder and leave a frozen SAE unchanged.
 
-Separate encoders for queries and documents ([guide](../guides/query-encoder.md)) have run on randomly initialised models only; nothing about them has been measured.
+The latents of the published SAE that are active in more than half of the training documents, 101 of 65,536, carry about two fifths of the FLOPS of a trained SAE-head retriever and none of its accuracy: left out when searching, nDCG@10 changes by +0.001 (-0.001 to +0.002, three seeds), and a model trained without them is level without a cap and 0.007 ahead with capped vectors. The table is under [The published SAE](published-sae.md#the-same-latents-in-a-trained-retriever).
+
+A smaller encoder for queries ([guide](../guides/query-encoder.md)), modernbert-ja-30m next to modernbert-ja-310m for documents, with three seeds: with a vocabulary head it is 0.051 nDCG@10 below the symmetric model (0.041 to 0.060) and encodes a query in 23 ms instead of 114 ms on four CPU threads. The stitched SAE head was 0.30 below after the same 2,000 steps and its loss was still falling. The tables are under [A smaller encoder for queries](query-encoder.md).

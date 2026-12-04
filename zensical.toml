@@ -66,6 +66,7 @@ nav = [
     { "Retrieval training" = "measurements/retrieval.md" },
     { "Probability threshold" = "measurements/probability-head.md" },
     { "Capacity" = "measurements/capacity.md" },
+    { "A smaller encoder for queries" = "measurements/query-encoder.md" },
     { "Recipes" = "measurements/recipes.md" },
   ] },
   { "About" = [
