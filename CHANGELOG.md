@@ -4,6 +4,21 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 ## Unreleased
 
+Fixes, found in a review of 0.1.2:
+
+- **Loading a saved model no longer switches `trust_remote_code` on.** `muscari.evaluation.models.load_model`, and with it `muscari eval-retriever`, `examples/use_retriever.py` and `examples/search_engine.py`, set the flag themselves for a local directory whose modules belonged to Sentence Transformers or muscari. The flag then also reached the tokenizer, so a `tokenizer_config.json` naming a repository could have its code fetched and run without the caller asking for it. The modules of muscari are now handed over as the installed classes (`own_module_classes`) and the flag stays off unless the caller sets it. With 0.1.2 or earlier, load only model directories whose files you trust.
+- **A prompt is cut where the SAE saw it.** The heads left out as many tokens as the prompt has on its own. A SentencePiece tokenizer writes the space at the end of `"query: "` into the next word, so the first word of such a text was lost: with the tokenizer of the ruri-v3 models, a text beginning with a Latin word. The heads now pool from the first token that differs from the prompt's own, for the prompts the model lists. Vectors of such texts change; texts whose first token does not take in the prompt's last one are unaffected.
+- An SAE head on a model cast to half precision (`model.half()`, `torch_dtype=torch.bfloat16`) raised a dtype error; it now computes in float32 whatever the model's type.
+- `SAEPooling(masked_latents=...)` refuses indices outside the SAE, as the vocabulary head does for `masked_tokens`; a negative index used to mask another latent.
+- With `--distill-weight` and `--loss-scale-end` together, the schedule moved the scale of the contrastive part only and the student temperature of the KL part stayed at its first value. `ContrastiveWithDistillation` now has a `scale` that moves both, unless a student temperature was given.
+- `build_vocabulary_encoder` refuses a shift, `"auto"` included, together with a `probability_threshold`. Such a head could be trained and saved but not loaded.
+- `ExportedSAE.encode` applies a ReLU for a JumpReLU SAE too, so a threshold below zero no longer lets negative activations through.
+- `save_saelens_sae` reads a SAELens config that leaves out `apply_b_dec_to_input` as true, as SAELens does; it read it as false.
+- `muscari.evaluation.retrieval.retrieve` refuses a `top_k` below `k` instead of computing the metrics at `k` on a shorter list.
+- `examples/train_retriever`: a run started again in the same folder with other options stops instead of continuing the old run under the new description (`options.json`); the number of rows kept and skipped is printed; `--noise-tokens mask` reaches both heads of a model with separate encoders.
+
+Additions:
+
 - `muscari.heads.keyed_weights` turns sparse vectors into the `(name, weight)` lists that the Elasticsearch, OpenSearch and Seismic helpers of Sentence Transformers take, naming a dimension by its index. `SparseEncoder.decode` names the latents of an SAE head after unrelated vocabulary tokens.
 - `examples/search_engine.py` and the guide "Search with an engine": a model's document vectors in Qdrant, in memory or on a server.
 - A second SAE is published: [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), the one of the dense-against-sparse measurement.
