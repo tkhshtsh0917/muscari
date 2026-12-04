@@ -71,7 +71,8 @@ class ExportedSAE(nn.Module):
 
         pre = x @ self.encoder_weight.T + self.encoder_bias
         if self.threshold is not None:
-            return pre * (pre > self.threshold)
+            # A threshold below zero would let a negative value through; the head applies the same ReLU.
+            return pre.relu() * (pre > self.threshold)
 
         top_k = int(self.config["k"]) if k is None else k
         values, indices = pre.topk(top_k, dim=-1)

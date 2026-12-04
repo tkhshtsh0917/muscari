@@ -74,3 +74,23 @@ def test_newer_format_versions_are_refused(tmp_path):
 
     with pytest.raises(ValueError, match="format version"):
         load_sae(tmp_path)
+
+
+def test_a_jumprelu_sae_never_returns_a_negative_activation(tmp_path):
+    """A threshold below zero lets a negative pre-activation through unless the ReLU is applied as well."""
+    from muscari import load_sae
+    from muscari.sae import save_sae
+
+    torch.manual_seed(0)
+    directory = save_sae(
+        tmp_path / "sae",
+        encoder_weight=torch.randn(12, 6),
+        encoder_bias=torch.zeros(12),
+        decoder_weight=torch.randn(6, 12),
+        decoder_bias=torch.zeros(6),
+        threshold=torch.full((12,), -1.0),
+        config={},
+    )
+    activations = load_sae(directory).encode(torch.randn(50, 6))
+
+    assert float(activations.min()) == 0.0 and bool((activations > 0).any())
