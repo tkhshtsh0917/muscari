@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
@@ -75,8 +76,9 @@ def _row(row: Mapping[str, Any], args: argparse.Namespace, count: int, distill: 
 def training_rows(rows: Iterable[Mapping[str, Any]], args: argparse.Namespace) -> Dataset:
     """Rows of ``anchor``, ``positive`` and ``negative_1..n``, with ``label`` when distilling.
 
-    Rows that lack a field are skipped, and so are rows whose query is listed in
-    ``--exclude-queries``, which keeps evaluation queries out of the training data. With
+    Rows that lack a field, or have fewer negatives than ``--negatives``, are skipped, and so are
+    rows whose query is listed in ``--exclude-queries``, which keeps evaluation queries out of the
+    training data; how many of each is printed. With
     ``--distill-weight`` every row also needs the teacher's scores; ``label`` then holds them in
     the order positive, negative 1, ..., as logits.
     """
@@ -88,15 +90,21 @@ def training_rows(rows: Iterable[Mapping[str, Any]], args: argparse.Namespace) -
         raise SystemExit("A loss on the teacher's scores needs --negative-column and both score columns.")
 
     examples: list[dict[str, Any]] = []
+    skipped = {"incomplete": 0, "excluded": 0}
     for row in rows:
         example = _row(row, args, count, distill)
-        if example is None or (excluded and normalise_query(example["anchor"]) in excluded):
-            continue
+        if example is None:
+            skipped["incomplete"] += 1
+        elif excluded and normalise_query(example["anchor"]) in excluded:
+            skipped["excluded"] += 1
+        else:
+            examples.append(example)
 
-        examples.append(example)
         if len(examples) >= wanted:
             break
 
+    # Printed so that a file whose rows mostly lack a field, or have too few negatives, is noticed.
+    print(json.dumps({"training_rows": {"kept": len(examples), **skipped}}), flush=True)
     if not examples:
         raise SystemExit("No training row has the requested columns.")
 

@@ -34,6 +34,13 @@ def test_a_stopped_run_continues_from_its_checkpoint(example, tiny_model_dir, da
     assert again["resumed"] and again["before"] == first["before"]
     assert len(calls) == 1  # only the evaluation after training ran again
 
+    # Other options in the same folder would continue one run under the description of another.
+    other = arguments(
+        example, "sae", tiny_model_dir, data, out, "--sae", str(sae_dir), "--max-steps", "10", "--seed", "7"
+    )
+    with pytest.raises(SystemExit, match="started with other options .*seed: 42 -> 7"):
+        example.run(other)
+
 
 def test_listed_queries_are_kept_out_of_the_training_rows(example, tiny_mlm_dir, data, tmp_path):
     rows = [json.loads(line) for line in data[0].read_text(encoding="utf-8").splitlines()]
