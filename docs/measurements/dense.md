@@ -7,13 +7,13 @@ One encoder, one training set and one schedule, with three ways to turn the enco
 | Arm | How the encoder becomes a retriever |
 | --- | --- |
 | Dense | mean pooling and cosine similarity, as the checkpoint is published; `CachedMultipleNegativesRankingLoss` of Sentence Transformers with its default scale of 20, and with 50 and 100 [further down](#the-scale-of-the-dense-loss) |
-| Frozen SAE head | an SAE with 65,536 latents and `k = 16`, trained here on the last hidden states of this encoder and then kept frozen; FLOPS weight 3e-3, loss scale 0.2 |
+| Frozen SAE head | an SAE with 65,536 latents and `k = 16`, trained here on the last hidden states of this encoder, published as [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), and kept frozen; FLOPS weight 3e-3, loss scale 0.2 |
 | Vocabulary head | the checkpoint has no language-model head, so the head of [sbintuitions/modernbert-ja-310m](https://huggingface.co/sbintuitions/modernbert-ja-310m), which has the same vocabulary, is grafted on with `muscari graft-head`, as SPARSEUP does; logit shift, 16 logits per position, FLOPS weight 3.33e-5, loss scale 0.2 |
 | References | ruri-v3-pt-310m and ruri-v3-310m as published, with nothing trained here |
 
 Shared by the three arms: the retrieval subsets of [cl-nagoya/ruri-v3-dataset-ft](https://huggingface.co/datasets/cl-nagoya/ruri-v3-dataset-ft) without `jqara` and without rows whose question is a question of JQaRA; 2,000 steps of 16 queries with one hard negative each; a learning rate of 2e-5; texts cut at 256 tokens; the prefixes `検索クエリ: ` and `検索文書: ` of the model card on queries and documents; seeds 42, 43 and 44; one NVIDIA RTX 4090. The settings of the sparse arms are the ones tuned earlier in this project on modernbert-ja-30m. Of the dense arm only the scale of the loss was varied.
 
-The SAE saw one billion tokens of the queries and documents of seven of those subsets, with the same prefixes, in 6.3 hours. Under 1% of the tokens are queries. It reconstructs this encoder less well than the [published SAE](published-sae.md) reconstructs its own: the fraction of variance unexplained is 0.278 on held-out texts (0.153 there) and 0.446 on [JaGovFaqs-22k](https://huggingface.co/datasets/matsuxr/JaGovFaqs-22k) (0.225 there), where 28% of the latents never fire on two million tokens.
+The SAE saw one billion tokens of the queries and documents of seven of those subsets, with the same prefixes, in 6.3 hours. Under 1% of the tokens are queries. It reconstructs this encoder less well than the [published SAE](published-sae.md) reconstructs its own: the fraction of variance unexplained is 0.278 on held-out texts (0.153 there) and 0.446 on [JaGovFaqs-22k](https://huggingface.co/datasets/matsuxr/JaGovFaqs-22k) (0.225 there), where 28% of the latents never fire on two million tokens. Its card has the training data and these numbers; read from the Hub on another machine, it gave 0.449 on 200,000 tokens of JaGovFaqs-22k.
 
 ## JQaRA
 
@@ -78,7 +78,8 @@ Before training the checkpoint scores 0.956 to 0.963 on the development queries.
 ## The commands
 
 ```bash
-# The SAE, on the texts of the training subsets written to one Parquet file
+# The SAE, on the texts of the training subsets written to one Parquet file; it is published as
+# tkhshtsh0917/ruri-v3-pt-310m-sae-65k
 muscari train-sae --trainer topk --model cl-nagoya/ruri-v3-pt-310m --data-files corpus.parquet \
   --columns "anc:query=検索クエリ: " "pos:document=検索文書: " "neg:document=検索文書: " \
   --max-seq-length 1024 --num-latents 65536 --k 16 --batch-tokens 8192 --lr 5e-4 --warmup-frac 0.05 \
@@ -88,7 +89,8 @@ muscari train-sae --trainer topk --model cl-nagoya/ruri-v3-pt-310m --data-files 
 # The vocabulary arm's model: this encoder with the head of another checkpoint
 muscari graft-head --backbone cl-nagoya/ruri-v3-pt-310m --head-from sbintuitions/modernbert-ja-310m --out runs/grafted
 
-# The SAE arm; the vocabulary arm has --head vocab --model runs/grafted --shift auto --fan-out 16 --regularizer-weight 3.33e-5
+# The SAE arm, here on the SAE as trained; --sae tkhshtsh0917/ruri-v3-pt-310m-sae-65k starts from the published one.
+# The vocabulary arm has --head vocab --model runs/grafted --shift auto --fan-out 16 --regularizer-weight 3.33e-5
 python examples/train_retriever --head sae --sae runs/sae --regularizer-weight 3e-3 --loss-scale 0.2 \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
   --query-column anc --positive-column pos --negative-column neg --negatives 1 \
