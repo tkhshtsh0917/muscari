@@ -98,3 +98,42 @@ def test_an_untrained_sae_head_searches_without_training(tiny_model_dir, tmp_pat
     )
 
     assert "1." in capsys.readouterr().out
+
+
+def test_a_search_engine_returns_the_models_own_ranking(tiny_model_dir, tmp_path, capsys):
+    pytest.importorskip("sentence_transformers")
+    pytest.importorskip("qdrant_client")
+    perfect_sae(tmp_path / "sae")
+    passages = tmp_path / "passages.txt"
+    passages.write_text("\n".join([*DOCUMENTS, "", "名古屋 開発 正社員"]) + "\n", encoding="utf-8")
+
+    load("search_engine").main(
+        [
+            *("--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir), "--device", "cpu"),
+            *("--queries", QUERY, "--documents-file", str(passages)),
+            *("--query-cap", "8", "--document-cap", "16", "--top", "2", "--path", str(tmp_path / "index")),
+        ]
+    )
+    printed = capsys.readouterr().out
+
+    assert "3 documents indexed, 16 weights each" in printed
+    assert "(8 weights; the engine's ranking is the exact one: True)" in printed
+    assert "  2. " in printed and "  3. " not in printed
+
+
+def test_an_existing_collection_is_kept_unless_replacing_is_asked_for(tiny_model_dir, tmp_path, capsys):
+    pytest.importorskip("sentence_transformers")
+    pytest.importorskip("qdrant_client")
+    perfect_sae(tmp_path / "sae")
+    arguments = [
+        *("--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir), "--device", "cpu"),
+        *("--queries", QUERY, "--documents", *DOCUMENTS, "--path", str(tmp_path / "index")),
+    ]
+    search_engine = load("search_engine")
+    search_engine.main(arguments)
+
+    with pytest.raises(SystemExit, match="exists already"):
+        search_engine.main(arguments)
+
+    search_engine.main([*arguments, "--replace"])
+    assert capsys.readouterr().out.count("2 documents indexed") == 2

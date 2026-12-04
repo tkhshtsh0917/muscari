@@ -25,7 +25,7 @@ If you have trained a `SentenceTransformer`, most of what you know carries over.
 | Before training | nothing to check | nothing built in | [`--diagnose`](../guides/train-retriever.md#read-the-start-before-training), and [`probe-sae`](../guides/evaluate-sae.md) for an SAE |
 | Evaluation | `InformationRetrievalEvaluator`, `NanoBEIREvaluator` | the same with a `Sparse` prefix, which also report the vector sizes | [`eval-retriever`](../guides/evaluate-retriever.md) at several caps with FLOPS; `compare-runs` with intervals over seeds and queries |
 | Queries and documents through different models | `Router` | `Router`, also with a lookup table for queries | [`combine_encoders`, `build_asymmetric_sae_encoder`](../guides/query-encoder.md) |
-| Index | a vector index | an inverted index; [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) for several engines | nothing: use the library's |
+| Index | a vector index | an inverted index; [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) for several engines | [`keyed_weights`](../guides/search-engine.md), for heads whose dimensions are not vocabulary entries |
 
 One name means two things. Sentence Transformers has a module called `SparseAutoEncoder`, which makes the pooled sentence embedding of a dense model sparse. The SAEs of muscari work one step earlier, on the state of every token, and their latents are pooled afterwards as SPLADE pools vocabulary entries.
 

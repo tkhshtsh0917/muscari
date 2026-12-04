@@ -7,6 +7,7 @@ Each script runs as it is and says in its first lines what it shows. The [exampl
 | [`train_tiny.py`](train_tiny.py) | `muscari train-sae` and `eval-sae` end to end on a random two-layer BERT; no download, seconds on a CPU | base install |
 | [`use_sae.py`](use_sae.py) | an SAE on its own: the latents of every token, the reconstruction error, and how texts compare by their pooled latents | base install |
 | [`use_retriever.py`](use_retriever.py) | loading a sparse retriever, searching a few documents and showing the dimensions a query rests on; with `--sae`, an untrained SAE head | `retrieval` |
+| [`search_engine.py`](search_engine.py) | indexing a model's document vectors in Qdrant, in memory or on a server, and searching them | `retrieval`, `qdrant-client` |
 | [`train_sae_head.py`](train_sae_head.py) | the plainest training of an SAE-based retriever | `retrieval` |
 | [`train_vocabulary_head.py`](train_vocabulary_head.py) | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | [`train_retriever/`](train_retriever/__init__.py) | the script with every option, run as `python examples/train_retriever`, and [recipes](train_retriever/recipes/README.md) with the published settings of seven methods | `retrieval` |

@@ -7,6 +7,7 @@ The scripts in [`examples/`](https://github.com/tkhshtsh0917/muscari/tree/main/e
 | `train_tiny.py` | `muscari train-sae` and `eval-sae` end to end on a random two-layer BERT; no download, seconds on a CPU | base install |
 | `use_sae.py` | an SAE on its own: the latents of every token, the reconstruction error, and how texts compare by their pooled latents | base install |
 | `use_retriever.py` | loading a sparse retriever, searching a few documents and showing the dimensions a query rests on; with `--sae`, an untrained SAE head | `retrieval` |
+| `search_engine.py` | indexing a model's document vectors in Qdrant, in memory or on a server, and searching them; checks the engine's ranking against the model's own | `retrieval`, `qdrant-client` |
 | `train_sae_head.py` | the plainest training of an SAE-based retriever: frozen SAE, contrastive loss, FLOPS | `retrieval` |
 | `train_vocabulary_head.py` | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | `train_retriever/` | the script with every option, and [recipes](../guides/recipes.md) with the published settings of seven methods | `retrieval` |
@@ -30,6 +31,15 @@ python examples/use_retriever.py --sae tkhshtsh0917/modernbert-ja-310m-sae-65k
 ```
 
 A vocabulary head shows the tokens behind a query's largest weights; an SAE head shows latent ids, which [`muscari inspect-sae`](../guides/evaluate-sae.md) explains.
+
+## Search with an engine
+
+```bash
+pip install qdrant-client
+python examples/search_engine.py --sae tkhshtsh0917/modernbert-ja-310m-sae-65k
+```
+
+The documents go into a Qdrant collection in memory and the queries are answered by the engine. [Search with an engine](../guides/search-engine.md) explains the steps and the other engines.
 
 ## Train, one method per script
 

@@ -42,11 +42,12 @@ A way into the documentation from the task or the problem at hand. Every row nam
 | rank with an SAE and no retrieval training | [Through the encoder's own head](../guides/evaluate-sae.md#through-the-encoders-own-head), [Latent Terms](../concepts/methods.md#latent-terms) | `muscari probe-sae` |
 | understand how SAE training works here | [How it works](../design/pipeline.md), [Differences from the sources](../design/differences.md) | |
 
-## Evaluate and compare
+## Evaluate, compare and search
 
 | You want to | Read | Use |
 | --- | --- | --- |
 | evaluate any `SparseEncoder`, at several vector sizes | [Evaluate a retriever](../guides/evaluate-retriever.md) | `muscari eval-retriever --caps ...` |
+| put a model's vectors into a search engine | [Search with an engine](../guides/search-engine.md) | `examples/search_engine.py`, `keyed_weights` |
 | know whether two models differ, given seeds and queries | [Evaluate a retriever](../guides/evaluate-retriever.md) | `muscari compare-runs` |
 | know what this project has measured, and under which conditions | [Measurements](../measurements/index.md) | |
 | know what is tested and what is not | [What is verified](../design/verification.md) | |
@@ -54,7 +55,7 @@ A way into the documentation from the task or the problem at hand. Every row nam
 
 ## What muscari does not do
 
-- **Build or serve an index.** A model trained here is a Sentence Transformers `SparseEncoder`; index it with the [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) of that library or with your search engine.
+- **Build or serve an index.** A model trained here is a Sentence Transformers `SparseEncoder`; index it with the [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) of that library or with your search engine. [Search with an engine](../guides/search-engine.md) shows the step from vectors to an engine.
 - **Encode queries without a model.** Sentence Transformers has that configuration; muscari adds nothing to it.
 - **Train on several GPUs**, or read a dataset in streaming mode.
 - **Promise a recipe's results.** A recipe copies a source's settings; the [measurements](../measurements/index.md) say what happened with them here.

@@ -24,6 +24,7 @@ from .sae import (
     stitched_query_head,
 )
 from .scores import token_energy, token_scores
+from .vectors import keyed_weights
 from .vocabulary import (
     VocabularyPooling,
     build_vocabulary_encoder,
@@ -49,6 +50,7 @@ __all__ = [
     "fit_state_map",
     "head_of",
     "is_asymmetric",
+    "keyed_weights",
     "route_modules",
     "stitched_query_head",
     "build_vocabulary_encoder",

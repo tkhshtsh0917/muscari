@@ -99,7 +99,7 @@ entry    documents that hold it, with their weights
 標高     doc 1: 1.89   doc 7: 2.44   …
 ```
 
-(Schematic; only the weights of doc 1 are the model's.) A query reads the lists of its own entries and nothing else, and an engine can return the exact top of the ranking this way, where a nearest-neighbour index for dense vectors returns an approximation. Elasticsearch, OpenSearch and Qdrant store such vectors, and Sentence Transformers has [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) for them.
+(Schematic; only the weights of doc 1 are the model's.) A query reads the lists of its own entries and nothing else, and an engine can return the exact top of the ranking this way, where a nearest-neighbour index for dense vectors returns an approximation. Elasticsearch, OpenSearch and Qdrant store such vectors, and Sentence Transformers has [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) for them; [Search with an engine](../guides/search-engine.md) takes a model's vectors into one.
 
 The score is the dot product and nothing else. BM25 needs the statistics of the collection at search time, an IDF for every word and the length of every document; a learned sparse model needs neither, because what they do has been learned into the weights: a common word gets a small weight or none, as はどこ did above. The one exception among the methods here is [Latent Terms](methods.md#latent-terms), which scores the latents of an untrained SAE with BM25.
 

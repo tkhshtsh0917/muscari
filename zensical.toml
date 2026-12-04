@@ -37,6 +37,7 @@ nav = [
       { "A smaller encoder for queries" = "guides/query-encoder.md" },
       { "Recipes" = "guides/recipes.md" },
       { "Evaluate a retriever" = "guides/evaluate-retriever.md" },
+      { "Search with an engine" = "guides/search-engine.md" },
       { "Decoder language models" = "guides/decoder-models.md" },
     ] },
   ] },

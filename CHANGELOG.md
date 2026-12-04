@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
+## Unreleased
+
+- `muscari.heads.keyed_weights` turns sparse vectors into the `(name, weight)` lists that the Elasticsearch, OpenSearch and Seismic helpers of Sentence Transformers take, naming a dimension by its index. `SparseEncoder.decode` names the latents of an SAE head after unrelated vocabulary tokens.
+- `examples/search_engine.py` and the guide "Search with an engine": a model's document vectors in Qdrant, in memory or on a server.
+- A second SAE is published: [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), the one of the dense-against-sparse measurement.
+
 ## 0.1.2 (2026-12-04)
 
 - `examples/train_retriever --sae-masked-latents` trains an SAE head with the listed latents left out of every vector.

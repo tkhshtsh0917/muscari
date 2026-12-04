@@ -112,6 +112,12 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
     options:
       heading_level: 3
 
+## Vectors for a search engine
+
+::: muscari.heads.vectors.keyed_weights
+    options:
+      heading_level: 3
+
 ## Shared
 
 ::: muscari.heads.content.ContentTokens

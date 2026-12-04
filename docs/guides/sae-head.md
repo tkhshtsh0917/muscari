@@ -32,7 +32,9 @@ model = build_sparse_encoder("tkhshtsh0917/modernbert-ja-310m-sae-65k")
 This project publishes two SAEs: that one, of sbintuitions/modernbert-ja-310m, and [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), of cl-nagoya/ruri-v3-pt-310m. The second encoder expects a prefix before each text, which the SAE was trained with:
 
 ```python
-model = build_sparse_encoder("tkhshtsh0917/ruri-v3-pt-310m-sae-65k", query_prompt="検索クエリ: ", document_prompt="検索文書: ")
+model = build_sparse_encoder(
+    "tkhshtsh0917/ruri-v3-pt-310m-sae-65k", query_prompt="検索クエリ: ", document_prompt="検索文書: "
+)
 ```
 
 The encoder is the base model the SAE records. Before any training the model already ranks: its vectors are the ones [`muscari probe-sae`](evaluate-sae.md#through-the-encoders-own-head) reports as `sparse.plain`. [`examples/use_retriever.py --sae ...`](../getting-started/examples.md) searches a few documents this way, and [`examples/use_sae.py`](../getting-started/examples.md) shows the latents of each token without any head.
