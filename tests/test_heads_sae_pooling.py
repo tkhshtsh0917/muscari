@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+
 import pytest
 import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, perfect_sae
@@ -101,6 +103,36 @@ def test_masked_latents_are_always_zero(random_sae):
 
     assert (pooled[0, active[:2]] == 0).all()
     assert torch.equal(pooled[0, active[2:]], plain[0, active[2:]])
+
+    for outside in ([random_sae.num_latents], [-1]):
+        with pytest.raises(ValueError, match="masked_latents"):
+            SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL, masked_latents=outside)
+
+
+@pytest.mark.parametrize("activation", ["topk", "jumprelu"])
+def test_a_head_cast_to_half_precision_pools_like_the_float32_one(activation):
+    """``model.half()`` casts the head's weights too; the states stay float32 inside the head."""
+    torch.manual_seed(7)
+    states = torch.randn(2, 6, HIDDEN_SIZE)
+    features = features_for(states, torch.arange(4, 16).reshape(2, 6), torch.ones(2, 6, dtype=torch.long))
+
+    head = SAEPooling(HIDDEN_SIZE, 96, k=4, activation=activation, special_token_ids=SPECIAL)
+    with torch.no_grad():
+        head.encoder_weight.normal_()
+        head.encoder_bias.normal_(std=0.1)
+        if head.threshold is not None:
+            head.threshold.fill_(8.0)
+
+    for dtype in (torch.bfloat16, torch.float16):
+        cast = copy.deepcopy(head).to(dtype)
+        rounded = copy.deepcopy(cast).float()
+        ids, attended = features["input_ids"], features["attention_mask"]
+
+        pooled = cast(features_for(states.to(dtype), ids, attended))["sentence_embedding"]
+        expected = rounded(features_for(states.to(dtype).float(), ids, attended))["sentence_embedding"]
+
+        assert pooled.dtype == torch.float32 and bool((pooled > 0).any())
+        assert torch.equal(pooled, expected)
 
 
 def test_a_perfect_sae_makes_related_texts_overlap(tiny_model_dir, tmp_path):

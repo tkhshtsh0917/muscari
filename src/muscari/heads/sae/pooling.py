@@ -130,7 +130,9 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
         self.normalize_states = normalize_states
         self.include_prompt = include_prompt
         self.special_token_ids = None if special_token_ids is None else sorted(int(i) for i in special_token_ids)
-        self.masked_latents = sorted(int(i) for i in masked_latents or [])
+        self.masked_latents = sorted({int(i) for i in masked_latents or []})
+        if self.masked_latents and not 0 <= self.masked_latents[0] <= self.masked_latents[-1] < num_latents:
+            raise ValueError("masked_latents must be latents of the SAE, from 0 to num_latents - 1.")
         self.latent_gate = latent_gate
         self.trainable = trainable
         self.token_chunk = token_chunk

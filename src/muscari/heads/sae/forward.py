@@ -66,19 +66,20 @@ class SAEForward:
         balance = LoadBalance(self.num_latents, states, self._latent_probability) if self._balancing(states) else None
         keys, values = [], []
 
+        # A model cast to half precision casts these too; the states are float32 here, so they must match.
+        weight, bias = self.encoder_weight.float(), self.encoder_bias.float()
+
         for start in range(0, states.shape[0], self.token_chunk):
             chunk = states[start : start + self.token_chunk]
             chunk_rows = rows[start : start + self.token_chunk]
 
             if self.activation == "topk":
                 assert self.k is not None
-                chunk_keys, chunk_values, latents = select_topk(
-                    chunk, chunk_rows, self.encoder_weight, self.encoder_bias, self.k
-                )
+                chunk_keys, chunk_values, latents = select_topk(chunk, chunk_rows, weight, bias, self.k)
             else:
                 assert self.threshold is not None
                 chunk_keys, chunk_values, latents = select_above(
-                    chunk, chunk_rows, self.encoder_weight, self.encoder_bias, self.threshold
+                    chunk, chunk_rows, weight, bias, self.threshold.float()
                 )
 
             keys.append(chunk_keys)
@@ -107,4 +108,4 @@ class SAEForward:
 
     def _latent_probability(self, chunk: torch.Tensor) -> torch.Tensor:
         """Sum over the tokens of ``chunk`` of the softmax of their pre-activations."""
-        return F.linear(chunk, self.encoder_weight, self.encoder_bias).softmax(dim=-1).sum(dim=0)
+        return F.linear(chunk, self.encoder_weight.float(), self.encoder_bias.float()).softmax(dim=-1).sum(dim=0)
