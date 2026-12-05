@@ -28,7 +28,7 @@ def test_a_neutral_head_equals_splade_pooling(head_module, tiny_mlm_dir):
         str(tiny_mlm_dir),
         keep_special_tokens=True,
         include_prompt=True,
-        query_prompt=QUERY_PROMPT,
+        prompts={"query": QUERY_PROMPT},
         max_seq_length=32,
         device="cpu",
     )
@@ -48,7 +48,12 @@ def test_a_neutral_head_equals_splade_pooling(head_module, tiny_mlm_dir):
 @pytest.mark.parametrize("fan_out", [None, 3])
 def test_shift_and_fan_out_apply_to_content_tokens_only(head_module, tiny_mlm_dir, fan_out):
     model = head_module.build_vocabulary_encoder(
-        str(tiny_mlm_dir), shift=-0.5, fan_out=fan_out, document_prompt=DOCUMENT_PROMPT, max_seq_length=32, device="cpu"
+        str(tiny_mlm_dir),
+        shift=-0.5,
+        fan_out=fan_out,
+        prompts={"document": DOCUMENT_PROMPT},
+        max_seq_length=32,
+        device="cpu",
     )
     seen, handle = _capture(model)
     model.encode_document(TEXTS, convert_to_tensor=True, convert_to_sparse_tensor=False)
@@ -89,7 +94,7 @@ def test_gradients_reach_the_encoder_through_the_fan_out(head_module, tiny_mlm_d
 
 def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module, tiny_mlm_dir):
     model = head_module.build_vocabulary_encoder(
-        str(tiny_mlm_dir), document_prompt=DOCUMENT_PROMPT, max_seq_length=32, device="cpu"
+        str(tiny_mlm_dir), prompts={"document": DOCUMENT_PROMPT}, max_seq_length=32, device="cpu"
     )
     seen, handle = _capture(model)
     shift = head_module.estimate_shift(model, TEXTS, quantile=0.9, samples_per_batch=10**9, batch_size=64)
@@ -102,7 +107,7 @@ def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module, 
         shift="auto",
         shift_texts=TEXTS,
         shift_quantile=0.9,
-        document_prompt=DOCUMENT_PROMPT,
+        prompts={"document": DOCUMENT_PROMPT},
         device="cpu",
     )
     sampled = head_module.estimate_shift(built, TEXTS, quantile=0.9, samples_per_batch=50)

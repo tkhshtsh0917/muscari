@@ -20,7 +20,7 @@ def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_d
     torch.manual_seed(42)
     sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
     model = build_sparse_encoder(
-        sae_dir, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT
+        sae_dir, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}
     )
     model.save(str(tmp_path / "model"))
     assert not sparse_eval.needs_remote_code(str(tmp_path / "model"))
@@ -120,7 +120,7 @@ def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranki
     torch.manual_seed(42)
     sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
     build_sparse_encoder(
-        sae_dir, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, max_seq_length=32
+        sae_dir, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, max_seq_length=32
     ).save(str(tmp_path / "model"))
     out = tmp_path / "eval" / "result.json"
     common = [*("--device", "cpu"), *("--files", str(reranking_file)), *("--group-column", "q_id")]

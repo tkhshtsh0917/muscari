@@ -110,7 +110,7 @@ def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(head_module,
 def test_a_saved_vocabulary_model_reloads_through_the_evaluation_script(head_module, tiny_mlm_dir, tmp_path):
     sparse_eval = apis.retrieval_evaluation()
     model = head_module.build_vocabulary_encoder(
-        str(tiny_mlm_dir), shift=-0.25, fan_out=4, query_prompt=QUERY_PROMPT, max_seq_length=32, device="cpu"
+        str(tiny_mlm_dir), shift=-0.25, fan_out=4, prompts={"query": QUERY_PROMPT}, max_seq_length=32, device="cpu"
     )
     model.save(str(tmp_path / "model"))
     assert not sparse_eval.needs_remote_code(str(tmp_path / "model"))

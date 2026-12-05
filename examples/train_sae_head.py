@@ -76,8 +76,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     model = build_sparse_encoder(
         args.sae,
         args.model,
-        query_prompt=args.query_prompt or None,
-        document_prompt=args.document_prompt or None,
+        prompts={"query": args.query_prompt or None, "document": args.document_prompt or None},
         max_seq_length=args.max_seq_length,
         device=args.device,
     )

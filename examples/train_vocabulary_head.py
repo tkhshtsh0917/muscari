@@ -96,8 +96,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         probability_threshold=args.probability_threshold,
         shift_texts=dataset["positive"][:256],
         shift_quantile=args.shift_quantile,
-        query_prompt=args.query_prompt or None,
-        document_prompt=args.document_prompt or None,
+        prompts={"query": args.query_prompt or None, "document": args.document_prompt or None},
         max_seq_length=args.max_seq_length,
         device=args.device,
     )

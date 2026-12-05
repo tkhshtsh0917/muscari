@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
 
 from sentence_transformers.base.modules import Module
@@ -123,13 +124,15 @@ def load_model(
     model: str | None,
     *,
     sae: str | None = None,
-    query_prompt: str | None = None,
-    document_prompt: str | None = None,
+    prompts: Mapping[str, str | None] | None = None,
     max_seq_length: int | None = None,
     device: str | None = None,
     trust_remote_code: bool = False,
 ) -> SparseEncoder:
     """The encoder to evaluate, in eval mode, with the given prompts overriding its own.
+
+    ``prompts`` maps names of ``SparseEncoder.prompts`` (``"query"``, ``"document"``) to their
+    text; an empty text removes the model's prompt of that name and ``None`` leaves it.
 
     With ``sae`` the encoder is an untrained SAE head on ``model`` (by default the base model
     the SAE records). Otherwise ``model`` is a saved ``SparseEncoder``. A local directory whose
@@ -149,8 +152,7 @@ def load_model(
         encoder = build_sparse_encoder(
             sae,
             model,
-            query_prompt=query_prompt or None,
-            document_prompt=document_prompt or None,
+            prompts=prompts,
             max_seq_length=max_seq_length,
             device=device,
         )
@@ -163,7 +165,7 @@ def load_model(
     if max_seq_length:
         encoder.max_seq_length = max_seq_length
 
-    for name, prompt in (("query", query_prompt), ("document", document_prompt)):
+    for name, prompt in (prompts or {}).items():
         if prompt is not None:
             encoder.prompts[name] = prompt
 

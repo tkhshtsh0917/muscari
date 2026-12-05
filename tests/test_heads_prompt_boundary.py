@@ -39,7 +39,7 @@ def spaced_dir(tmp_path_factory):
 
 
 def test_prompts_assigned_after_the_model_was_built_are_cut_like_prompts_given_at_the_start(spaced_dir, random_sae):
-    given = build_sparse_encoder(random_sae, str(spaced_dir), query_prompt=QUERY_PROMPT, device="cpu")
+    given = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
     later = build_sparse_encoder(random_sae, str(spaced_dir), device="cpu")
     later.prompts = {"query": QUERY_PROMPT}
 
@@ -49,8 +49,8 @@ def test_prompts_assigned_after_the_model_was_built_are_cut_like_prompts_given_a
 
 
 def test_each_head_of_two_encoders_reads_the_tokenizer_of_its_own_side(tiny_model_dir, spaced_dir, random_sae):
-    query = build_sparse_encoder(random_sae, str(tiny_model_dir), query_prompt=QUERY_PROMPT, device="cpu")
-    document = build_sparse_encoder(random_sae, str(spaced_dir), document_prompt=DOCUMENT_PROMPT, device="cpu")
+    query = build_sparse_encoder(random_sae, str(tiny_model_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
+    document = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"document": DOCUMENT_PROMPT}, device="cpu")
     expected = dense(document, "encode_document", TEXTS)
     model = combine_encoders(query, document, shared_vocabulary=False)
 
@@ -80,7 +80,7 @@ def test_a_prompt_the_model_does_not_list_is_not_pooled_whatever_its_length(tiny
 
 
 def test_a_copy_of_the_model_keeps_cutting_the_prompt(spaced_dir, random_sae):
-    model = build_sparse_encoder(random_sae, str(spaced_dir), query_prompt=QUERY_PROMPT, device="cpu")
+    model = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
     expected = dense(model, "encode_query", TEXTS)
 
     assert torch.equal(dense(copy.deepcopy(model), "encode_query", TEXTS), expected)

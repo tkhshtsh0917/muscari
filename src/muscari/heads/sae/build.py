@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from sentence_transformers.sparse_encoder.modules import Transformer
 
 from ...sae import ExportedSAE, load_sae
 from ..decoder import DecoderTransformer
+from ..prompts import registered_prompts
 from .pooling import SAEPooling
 
 
@@ -32,8 +34,7 @@ def build_sparse_encoder(
     sae: ExportedSAE | str | Path,
     model_name_or_path: str | None = None,
     *,
-    query_prompt: str | None = None,
-    document_prompt: str | None = None,
+    prompts: Mapping[str, str | None] | None = None,
     max_seq_length: int | None = None,
     head_kwargs: dict[str, Any] | None = None,
     bidirectional: bool = False,
@@ -48,9 +49,9 @@ def build_sparse_encoder(
     Args:
         sae: an exported SAE or its directory.
         model_name_or_path: the encoder; default: the base model recorded with the SAE.
-        query_prompt: prompt the encoder expects for queries, registered as the prompt ``"query"``
-            so that ``encode_query`` uses it.
-        document_prompt: the same for documents, registered as ``"document"``.
+        prompts: the prompts the encoder expects, by name, as ``SparseEncoder`` takes them:
+            ``{"query": ..., "document": ...}`` makes ``encode_query`` and ``encode_document``
+            use them. Names given no text are left out.
         max_seq_length: truncation length; default: the length the SAE was trained with.
         head_kwargs: arguments for ``SAEPooling``, for example ``{"masked_latents": [...]}``.
         bidirectional: let every token attend to the whole text; for decoder language models.
@@ -81,5 +82,9 @@ def build_sparse_encoder(
     )
     head = SAEPooling.from_sae(sae, **(head_kwargs or {}))
 
-    prompts = {name: prompt for name, prompt in (("query", query_prompt), ("document", document_prompt)) if prompt}
-    return SparseEncoder(modules=[transformer, head], prompts=prompts or None, similarity_fn_name="dot", **kwargs)
+    return SparseEncoder(
+        modules=[transformer, head],
+        prompts=registered_prompts(prompts),
+        similarity_fn_name="dot",
+        **kwargs,
+    )

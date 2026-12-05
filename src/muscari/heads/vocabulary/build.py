@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from sentence_transformers.sparse_encoder import SparseEncoder
 from sentence_transformers.sparse_encoder.modules import Transformer
 
 from ..mlm import rescale_head
+from ..prompts import registered_prompts
 from .calibration import estimate_energy_center, estimate_shift
 from .pooling import VocabularyPooling
 from .tokens import case_space_fold
@@ -26,8 +27,7 @@ def build_vocabulary_encoder(
     fan_out: int | None = None,
     include_prompt: bool = False,
     keep_special_tokens: bool = False,
-    query_prompt: str | None = None,
-    document_prompt: str | None = None,
+    prompts: Mapping[str, str | None] | None = None,
     max_seq_length: int | None = None,
     shift_texts: Sequence[str] | None = None,
     shift_quantile: float = 0.999,
@@ -55,7 +55,8 @@ def build_vocabulary_encoder(
     ``probability_threshold`` switches the head to normalised scores (``muscari.heads.scores``);
     ``energy_center="auto"`` then takes the median log-sum-exp of the content tokens of
     ``shift_texts``. ``capacity`` caps the share of texts an entry appears in
-    (``muscari.heads.capacity``).
+    (``muscari.heads.capacity``). ``prompts`` are registered as in ``build_sparse_encoder``:
+    ``{"query": ..., "document": ...}``.
 
     Raises:
         ValueError: if a shift, ``"auto"`` included, is given with a ``probability_threshold``,
@@ -85,8 +86,12 @@ def build_vocabulary_encoder(
     if fold:
         head.set_fold(case_space_fold(transformer.tokenizer, head.embedding_dimension))
 
-    prompts = {name: prompt for name, prompt in (("query", query_prompt), ("document", document_prompt)) if prompt}
-    model = SparseEncoder(modules=[transformer, head], prompts=prompts or None, similarity_fn_name="dot", device=device)
+    model = SparseEncoder(
+        modules=[transformer, head],
+        prompts=registered_prompts(prompts),
+        similarity_fn_name="dot",
+        device=device,
+    )
 
     _calibrate(model, head, shift, energy_center, shift_texts, shift_quantile=shift_quantile, seed=seed)
     return model

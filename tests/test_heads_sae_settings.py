@@ -20,8 +20,7 @@ def test_a_saved_model_loads_with_the_same_head(tiny_model_dir, random_sae, tmp_
     model = build_sparse_encoder(
         random_sae,
         str(tiny_model_dir),
-        query_prompt=QUERY_PROMPT,
-        document_prompt=DOCUMENT_PROMPT,
+        prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT},
         head_kwargs={"masked_latents": [5, 3]},
         device="cpu",
     )

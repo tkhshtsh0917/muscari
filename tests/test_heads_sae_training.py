@@ -77,7 +77,7 @@ def test_training_updates_the_encoder_and_leaves_the_sae_frozen(tiny_model_dir, 
     from sentence_transformers.sparse_encoder.losses import SparseMultipleNegativesRankingLoss, SpladeLoss
 
     model = build_sparse_encoder(
-        random_sae, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, device="cpu"
+        random_sae, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, device="cpu"
     )
     rows = make_rows(32)
     train = datasets.Dataset.from_dict(

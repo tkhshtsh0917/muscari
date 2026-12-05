@@ -7,8 +7,7 @@ from muscari.heads import build_sparse_encoder
 
 model = build_sparse_encoder(
     "runs/ruri-v3-310m-sae",
-    query_prompt="検索クエリ: ",
-    document_prompt="検索文書: ",
+    prompts={"query": "検索クエリ: ", "document": "検索文書: "},
 )
 queries = model.encode_query(["名古屋のエンジニア求人"])
 documents = model.encode_document(["名古屋市内の開発職を募集しています。", "東京の営業職です。"])
@@ -33,7 +32,7 @@ This project publishes two SAEs: that one, of sbintuitions/modernbert-ja-310m, a
 
 ```python
 model = build_sparse_encoder(
-    "tkhshtsh0917/ruri-v3-pt-310m-sae-65k", query_prompt="検索クエリ: ", document_prompt="検索文書: "
+    "tkhshtsh0917/ruri-v3-pt-310m-sae-65k", prompts={"query": "検索クエリ: ", "document": "検索文書: "}
 )
 ```
 

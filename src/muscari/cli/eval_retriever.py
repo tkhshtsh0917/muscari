@@ -62,8 +62,7 @@ def model_from_args(args: argparse.Namespace) -> SparseEncoder:
         return load_model(
             args.model,
             sae=args.sae,
-            query_prompt=args.query_prompt,
-            document_prompt=args.document_prompt,
+            prompts={"query": args.query_prompt, "document": args.document_prompt},
             max_seq_length=args.max_seq_length,
             device=args.device,
             trust_remote_code=args.trust_remote_code,

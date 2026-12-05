@@ -47,8 +47,10 @@ def dense(model, method: str, texts):
 
 
 def test_vocabulary_heads_of_two_encoders_combine_and_keep_their_own_side(small_mlm_dir, tiny_mlm_dir, tmp_path):
-    query = build_vocabulary_encoder(str(small_mlm_dir), fan_out=4, query_prompt=QUERY_PROMPT, device="cpu")
-    document = build_vocabulary_encoder(str(tiny_mlm_dir), fan_out=6, document_prompt=DOCUMENT_PROMPT, device="cpu")
+    query = build_vocabulary_encoder(str(small_mlm_dir), fan_out=4, prompts={"query": QUERY_PROMPT}, device="cpu")
+    document = build_vocabulary_encoder(
+        str(tiny_mlm_dir), fan_out=6, prompts={"document": DOCUMENT_PROMPT}, device="cpu"
+    )
     model = combine_encoders(query, document)
 
     assert is_asymmetric(model) and not is_asymmetric(document)
@@ -115,8 +117,7 @@ def test_an_asymmetric_sae_encoder_trains_only_what_it_should_and_reloads(small_
         str(small_dir),
         QUERIES,
         str(tiny_model_dir),
-        query_prompt=QUERY_PROMPT,
-        document_prompt=DOCUMENT_PROMPT,
+        prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT},
         max_seq_length=32,
         device="cpu",
     )

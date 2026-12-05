@@ -8,6 +8,7 @@ Changed (names follow Sentence Transformers; models saved by 0.1 still load):
 
 - `SAEPooling(token_chunk=...)` is `chunk_size`, as in `SpladePooling`; `muscari.analysis.probe`'s `pool_texts` takes `chunk_size` too.
 - `VocabularyPooling(vocabulary_size=...)` is `embedding_dimension`, as in `SpladePooling`, and `saturate: bool` is `saturation: "log1p" | "none"`, as in `SAEPooling`; `build_vocabulary_encoder(saturate=...)` is `saturation`. A saved head with the old names is read with the new ones (`config_key_renames`, and `saturate` turned into `saturation`).
+- `build_sparse_encoder`, `build_vocabulary_encoder`, `build_asymmetric_sae_encoder` and `muscari.evaluation.models.load_model` take the prompts as one mapping, `prompts={"query": ..., "document": ...}`, as `SparseEncoder` does, instead of `query_prompt` and `document_prompt`. The options of the commands and scripts keep their names.
 
 ## 0.1.4 (2026-12-05)
 

@@ -21,7 +21,7 @@ UNKNOWN_WORDS = "未知語 東京 知らない言葉"
 
 def test_encoding_matches_the_probe_pooling(tiny_model_dir, source, random_sae):
     model = build_sparse_encoder(
-        random_sae, str(tiny_model_dir), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, device="cpu"
+        random_sae, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, device="cpu"
     )
 
     texts = [*TEXTS, UNKNOWN_WORDS]  # unknown tokens are pooled, as they were when the SAE was trained
@@ -47,7 +47,7 @@ def test_a_prompt_whose_last_token_joins_the_text_is_cut_where_the_sae_saw_it(tm
     encoder = build_tiny_encoder(tmp_path / "encoder", spaces_in_words=True)
     source = EncoderActivationSource.from_pretrained(str(encoder), text_batch_size=8, max_seq_length=32, device="cpu")
     model = build_sparse_encoder(
-        random_sae, str(encoder), query_prompt=QUERY_PROMPT, document_prompt=DOCUMENT_PROMPT, device="cpu"
+        random_sae, str(encoder), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, device="cpu"
     )
     tokens = model.tokenizer
     assert tokens.tokenize(QUERY_PROMPT) == ["検索クエリ:", "▁"]
