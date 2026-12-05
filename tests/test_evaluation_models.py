@@ -9,9 +9,9 @@ import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT
 
 from muscari import TopKSAE, save_topk_sae
-from muscari.evaluation import models
 
 pytest.importorskip("sentence_transformers")
+from muscari.evaluation import models  # noqa: E402
 
 
 def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_dir, tmp_path):
