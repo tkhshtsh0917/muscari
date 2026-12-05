@@ -1,0 +1,51 @@
+# Upgrading from 0.1
+
+0.2 renames arguments, settings and options so that muscari uses the names Sentence Transformers uses for the same thing. Nothing is renamed without a counterpart there or a clash inside muscari, and there are no aliases: code written for 0.1 raises an error at the old name instead of running with a meaning it did not ask for. The full list is in the [changelog](../about/changelog.md).
+
+## Saved models load as they are
+
+A head saved by 0.1, in a model directory or on the Hugging Face Hub, loads in 0.2 without changes: the old setting names in its `config.json` are read under the new ones (`token_chunk` as `chunk_size`, `vocabulary_size` as `embedding_dimension`, `saturate` as `saturation`). The model is saved with the new names the next time it is saved. An exported SAE (`sae.safetensors`, `sae_config.json`) has the same format in both versions.
+
+## Python
+
+Prompts are one mapping, as `SparseEncoder` takes them:
+
+```python
+# 0.1
+model = build_sparse_encoder(sae, query_prompt="検索クエリ: ", document_prompt="検索文書: ")
+
+# 0.2
+model = build_sparse_encoder(sae, prompts={"query": "検索クエリ: ", "document": "検索文書: "})
+```
+
+The same holds for `build_vocabulary_encoder`, `build_asymmetric_sae_encoder` and `muscari.evaluation.models.load_model`. In `load_model`, a prompt that is `None` keeps the one the model has, and `""` removes it.
+
+| 0.1 | 0.2 | As in Sentence Transformers |
+| --- | --- | --- |
+| `SAEPooling(token_chunk=...)` | `chunk_size` | `SpladePooling(chunk_size=...)` |
+| `VocabularyPooling(vocabulary_size=...)` | `embedding_dimension` | `SpladePooling(embedding_dimension=...)` |
+| `VocabularyPooling(saturate=True / False)`, `build_vocabulary_encoder(saturate=...)` | `saturation="log1p"` / `"none"` | the setting of `SAEPooling` |
+| `pool_texts(token_chunk=...)` in `muscari.analysis.probe` | `chunk_size` | |
+| `ContrastiveWithDistillation(weight=...)` | `distill_weight` | the option `--distill-weight` |
+| `L1Regularizer(model=None)` | `L1Regularizer(model, threshold=None)` | `FlopsLoss(model, threshold)` |
+| `WeightWarmup(loss, attribute, share)`, `LossScaleSchedule(..., share=...)` | `warmup_ratio`; `WeightWarmup` also takes `scheduler_type="quadratic"` or `"linear"` | `SpladeRegularizerWeightSchedulerCallback(warmup_ratio=..., scheduler_type=...)` |
+| `MatryoshkaCaps(loss, levels, weights)` | `MatryoshkaCaps(loss, caps, cap_weights)` | the options `--train-caps`, `--train-cap-weights` |
+| `EvaluationPlan(files=..., queries=..., retrieval_queries=...)` | `data_files`, `max_queries`, `max_retrieval_queries` | the options below |
+
+`L1Regularizer` now counts only the vectors with more non-zero weights than `threshold`, as `FlopsLoss` does; with the default `None` it counts all of them, as before.
+
+## Command line and scripts
+
+| Command | 0.1 | 0.2 |
+| --- | --- | --- |
+| `eval-retriever` | `--files`, `--queries`, `--retrieval-queries` | `--data-files`, `--max-queries`, `--max-retrieval-queries` |
+| `examples/train_retriever` | `--eval-files`, `--eval-queries`, `--eval-retrieval-queries` | `--eval-data-files`, `--eval-max-queries`, `--eval-max-retrieval-queries` |
+| `import-sae` | `--base-model`, `--column` (repeated) | `--model`, `--columns` (several values) |
+| `eval-sae`, `inspect-sae` | `--part` | `--holdout-part` |
+| `train-sae`, `import-sae`, `graft-head`; `examples/train_retriever`, `train_sae_head.py`, `train_vocabulary_head.py`, `adapt_bidirectional.py` | `--out` (a directory) | `--out-dir` |
+
+`--out` is left wherever it names a file: `eval-sae`, `eval-retriever`, `probe-sae`, `inspect-sae`, `compare-runs`. The other options of the commands and scripts, the prompt options among them, keep their names.
+
+Options are no longer taken abbreviated, so an old name is not read as the beginning of its new one: `--out` stops with an error where the option is now `--out-dir`, and `--column` where it is now `--columns` (repeated, as in 0.1, it would have kept the last value alone). Write options in full.
+
+Recipe files in `examples/train_retriever/recipes` use the 0.2 names; a recipe file written for 0.1 with one of the renamed options stops with an error naming it.

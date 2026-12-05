@@ -23,6 +23,7 @@ nav = [
     { "Quickstart" = "getting-started/quickstart.md" },
     { "What do you want to do?" = "getting-started/find-your-way.md" },
     { "Examples" = "getting-started/examples.md" },
+    { "Upgrading from 0.1" = "getting-started/upgrade.md" },
   ] },
   { "Guides" = [
     { "SAEs" = [
