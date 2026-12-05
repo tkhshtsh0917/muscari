@@ -28,6 +28,7 @@ from .model import add_lora, build_model
 from .options import build_parser
 from .rows import training_rows
 from .settings import settings
+from .started import check_options, record_options
 
 
 def _training_dataset(args: argparse.Namespace) -> Dataset:
@@ -51,30 +52,6 @@ def _training_dataset(args: argparse.Namespace) -> Dataset:
 
 def _write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-# Options a second start of the same run may change: where it writes, what it runs on, what it prints first.
-NOT_COMPARED = ("out", "device", "diagnose", "diagnose_only")
-
-
-def _same_options_as_before(args: argparse.Namespace, out: Path) -> None:
-    """Record the options of the run in ``options.json``, or stop if ``out`` was started with others.
-
-    A run started again reuses ``before.json`` and continues from its checkpoint. With other options
-    that would train one model and describe another in ``results.json``.
-    """
-    given = {name: value for name, value in vars(args).items() if name not in NOT_COMPARED}
-    given = json.loads(json.dumps(given, ensure_ascii=False, default=str))
-    path = out / "options.json"
-    if not path.exists():
-        _write_json(path, given)
-        return
-
-    before = json.loads(path.read_text(encoding="utf-8"))
-    changed = [name for name in sorted(given.keys() | before.keys()) if given.get(name) != before.get(name)]
-    if changed:
-        shown = ", ".join(f"{name}: {before.get(name)!r} -> {given.get(name)!r}" for name in changed)
-        raise SystemExit(f"{out} was started with other options ({shown}). Use another --out.")
 
 
 def _before(model: SparseEncoder, args: argparse.Namespace, out: Path) -> Any:
@@ -153,9 +130,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     """Train and evaluate; returns what is written to ``results.json``."""
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    _same_options_as_before(args, out)
+    check_options(args, out)
     dataset = _training_dataset(args)
     model = build_model(args, documents=dataset["positive"], queries=dataset["anchor"])
+    record_options(args, out)
 
     if args.diagnose_only and not args.diagnose:
         raise SystemExit("--diagnose-only needs --diagnose ROWS.")
