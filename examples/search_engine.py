@@ -41,7 +41,7 @@ FIELD = "sparse"
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0], allow_abbrev=False)
     parser.add_argument("--model", help="SparseEncoder directory or Hub id; with --sae: the base encoder")
     parser.add_argument("--sae", help="directory or Hub repository of an exported SAE, used as an untrained head")
     parser.add_argument("--query-prompt", help="text put before every query, if the encoder expects one")

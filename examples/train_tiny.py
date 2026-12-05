@@ -122,7 +122,11 @@ def run(trainer: str, workdir: Path, device: str) -> dict[str, float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
     parser.add_argument("--trainer", choices=["topk", "saelens"], default="topk")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--workdir", help="keep the encoder, data and SAE here instead of a temporary directory")

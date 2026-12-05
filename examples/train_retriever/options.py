@@ -108,7 +108,7 @@ def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = RecipeParser(description=__doc__.split("\n", 1)[0], fromfile_prefix_chars="@")
+    parser = RecipeParser(description=__doc__.split("\n", 1)[0], fromfile_prefix_chars="@", allow_abbrev=False)
     _add_head_arguments(parser)
     parser.add_argument("--model", help="encoder; default for --head sae: the base model recorded with the SAE")
     parser.add_argument(

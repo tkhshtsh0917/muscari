@@ -29,7 +29,7 @@ from muscari.heads import build_sparse_encoder
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0], allow_abbrev=False)
     parser.add_argument("--sae", required=True, help="directory or Hub repository of an exported SAE")
     parser.add_argument("--model", help="encoder; default: the base model recorded with the SAE")
     source = parser.add_mutually_exclusive_group(required=True)

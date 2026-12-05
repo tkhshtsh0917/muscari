@@ -31,7 +31,7 @@ from muscari.heads import build_vocabulary_encoder
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0], allow_abbrev=False)
     parser.add_argument("--model", required=True, help="encoder with its language-model head")
     parser.add_argument("--shift", default="auto", help='logit shift theta, or "auto"')
     parser.add_argument("--shift-quantile", type=float, default=0.999, help="quantile that auto takes")

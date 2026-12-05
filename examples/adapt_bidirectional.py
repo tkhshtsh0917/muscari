@@ -43,7 +43,7 @@ from muscari.heads import bidirectional_mask
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0], allow_abbrev=False)
     parser.add_argument("--model", required=True, help="a decoder language model with its language-model head")
     parser.add_argument("--out-dir", required=True, help="directory for the adapted model, adapters merged in")
     source = parser.add_mutually_exclusive_group(required=True)

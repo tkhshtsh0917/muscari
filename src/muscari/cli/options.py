@@ -16,7 +16,7 @@ from ..encoding import EncoderActivationSource
 
 def command_parser(name: str, description: str | None = None, **kwargs: Any) -> argparse.ArgumentParser:
     """The parser of ``muscari <name>``."""
-    return argparse.ArgumentParser(prog=f"muscari {name}", description=description, **kwargs)
+    return argparse.ArgumentParser(prog=f"muscari {name}", description=description, allow_abbrev=False, **kwargs)
 
 
 def add_encoder_arguments(parser: argparse.ArgumentParser, *, for_training: bool) -> None:
