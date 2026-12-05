@@ -47,16 +47,16 @@ The documents go into a Qdrant collection in memory and the queries are answered
 # SAE latents as the vocabulary
 python examples/train_sae_head.py --sae runs/sae \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
-  --query-column anc --positive-column pos --out runs/sae-head
+  --query-column anc --positive-column pos --out-dir runs/sae-head
 
 # the language-model head, shifted and limited per position
 python examples/train_vocabulary_head.py --model sbintuitions/modernbert-ja-30m \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
-  --query-column anc --positive-column pos --out runs/vocabulary-head
+  --query-column anc --positive-column pos --out-dir runs/vocabulary-head
 
 # any published recipe, with evaluation before and after
 python examples/train_retriever @examples/train_retriever/recipes/sparseup-v2.args \
-  --model sbintuitions/modernbert-ja-30m --out runs/sparseup \
+  --model sbintuitions/modernbert-ja-30m --out-dir runs/sparseup \
   --dataset your/dataset --negative-column negatives \
   --positive-score-column positive_score --negative-score-column negative_scores
 ```

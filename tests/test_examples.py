@@ -53,7 +53,7 @@ def test_an_sae_head_trains_and_the_saved_model_searches(tiny_model_dir, pairs, 
             *("--data-files", str(pairs), "--query-column", "anc", "--positive-column", "pos"),
             *("--query-prompt", QUERY_PROMPT, "--document-prompt", DOCUMENT_PROMPT),
             *("--max-steps", "2", "--batch-size", "4", "--max-seq-length", "32", "--device", "cpu"),
-            *("--out", str(tmp_path / "run")),
+            *("--out-dir", str(tmp_path / "run")),
         ]
     )
     load("use_retriever").main(
@@ -74,7 +74,7 @@ def test_a_vocabulary_head_trains_with_an_estimated_shift(tiny_mlm_dir, pairs, t
             *("--model", str(tiny_mlm_dir), "--fan-out", "4"),
             *("--data-files", str(pairs), "--query-column", "anc", "--positive-column", "pos"),
             *("--max-steps", "2", "--batch-size", "4", "--max-seq-length", "32", "--device", "cpu"),
-            *("--out", str(tmp_path / "run")),
+            *("--out-dir", str(tmp_path / "run")),
         ]
     )
     load("use_retriever").main(

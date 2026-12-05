@@ -78,7 +78,7 @@ muscari train-sae --trainer topk \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
   --columns "anc=検索クエリ: " "pos=検索文書: " "neg=検索文書: " \
   --num-latents 8192 --total-tokens 5000000 --dead-after-tokens 1000000 \
-  --out runs/sae
+  --out-dir runs/sae
 ```
 
 `--columns` names the dataset columns and the prompt the encoder expects for each. Activations are streamed, only content tokens are learned, and the result is `sae.safetensors` with `sae_config.json`.
@@ -90,12 +90,12 @@ muscari train-sae --trainer topk \
 python examples/train_sae_head.py --sae runs/sae \
   --query-prompt "検索クエリ: " --document-prompt "検索文書: " \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
-  --query-column anc --positive-column pos --out runs/retriever
+  --query-column anc --positive-column pos --out-dir runs/retriever
 
 # or the language-model head, with SPARSEUP's shift and fan-out
 python examples/train_vocabulary_head.py --model sbintuitions/modernbert-ja-30m \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
-  --query-column anc --positive-column pos --out runs/retriever
+  --query-column anc --positive-column pos --out-dir runs/retriever
 ```
 
 In Python the heads are `muscari.heads.build_sparse_encoder` and `build_vocabulary_encoder`, and the losses of `muscari.training.losses` wrap Sentence Transformers' `SpladeLoss`. `examples/train_retriever` is the script with every option, with [recipes](https://tkhshtsh0917.github.io/muscari/guides/recipes/) that copy the published settings of seven methods.

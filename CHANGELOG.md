@@ -14,6 +14,7 @@ Changed (names follow Sentence Transformers; models saved by 0.1 still load):
 - `WeightWarmup(loss, attribute, share)` and `LossScaleSchedule(..., share=...)` take `warmup_ratio`, as `SpladeRegularizerWeightSchedulerCallback` does; `WeightWarmup` also takes its `scheduler_type`, `"quadratic"` (as before) or `"linear"`.
 - `MatryoshkaCaps(loss, levels, weights)` is `MatryoshkaCaps(loss, caps, cap_weights)`, after the options `--train-caps` and `--train-cap-weights`; its attributes and config keys follow.
 - Options with one meaning have one name: the reranking files of `eval-retriever` are `--data-files` (was `--files`), the numbers of queries to sample `--max-queries` and `--max-retrieval-queries` (were `--queries` and `--retrieval-queries`); the same with the prefix `--eval-` in `examples/train_retriever`. `EvaluationPlan` has the fields `data_files`, `max_queries` and `max_retrieval_queries`. `import-sae` takes `--model` (was `--base-model`) and `--columns` with several values (was `--column`, repeated). `eval-sae` and `inspect-sae` take `--holdout-part` (was `--part`), which is not a split of a dataset.
+- A command or script that writes a directory takes `--out-dir` (was `--out`): `train-sae`, `import-sae`, `graft-head`, and `examples/train_retriever`, `train_sae_head.py`, `train_vocabulary_head.py`, `adapt_bidirectional.py`. `--out` names a file wherever it is left (`eval-sae`, `eval-retriever`, `probe-sae`, `inspect-sae`, `compare-runs`).
 
 ## 0.1.4 (2026-12-05)
 

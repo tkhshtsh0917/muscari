@@ -4,7 +4,7 @@ A recipe is a file of options for `examples/train_retriever` that copies the pub
 
 ```bash
 python examples/train_retriever @examples/train_retriever/recipes/slideon.args \
-  --sae runs/sae --out runs/retriever \
+  --sae runs/sae --out-dir runs/retriever \
   --dataset your/dataset --query-column query --positive-column positive --negative-column negatives \
   --positive-score-column positive_score --negative-score-column negative_scores
 ```

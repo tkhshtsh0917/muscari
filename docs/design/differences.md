@@ -38,7 +38,7 @@ muscari train-sae \
   --model sbintuitions/modernbert-ja-310m \
   --data-files corpus.jsonl \
   --columns query document \
-  --out runs/modernbert-ja-310m-sae
+  --out-dir runs/modernbert-ja-310m-sae
 ```
 
 Three things the card describes are outside this command:

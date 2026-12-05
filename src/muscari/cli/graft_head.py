@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--backbone", required=True, help="checkpoint whose encoder weights are kept")
     parser.add_argument("--head-from", required=True, help="masked-language model whose head is used")
     parser.add_argument("--divisor", type=float, default=1.0, help="divide the head's projection by this afterwards")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out-dir", required=True, help="directory for the model")
     return parser
 
 
@@ -29,6 +29,6 @@ def run(args: argparse.Namespace) -> None:
     model = graft_head(args.backbone, args.head_from)
     rescale_head(model, args.divisor)
 
-    model.save_pretrained(args.out)
-    AutoTokenizer.from_pretrained(args.backbone).save_pretrained(args.out)
-    print(json.dumps({"out": Path(args.out).name, "divisor": args.divisor, **head_norms(model)}))
+    model.save_pretrained(args.out_dir)
+    AutoTokenizer.from_pretrained(args.backbone).save_pretrained(args.out_dir)
+    print(json.dumps({"out": Path(args.out_dir).name, "divisor": args.divisor, **head_norms(model)}))

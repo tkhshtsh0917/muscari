@@ -84,7 +84,7 @@ def test_a_grafted_model_has_the_encoder_of_one_checkpoint_and_the_head_of_the_o
             *("--backbone", str(tiny_mlm_dir)),  # carries a tokenizer
             *("--head-from", str(tiny_mlm_dir)),
             *("--divisor", "2"),
-            *("--out", str(tmp_path / "grafted")),
+            *("--out-dir", str(tmp_path / "grafted")),
         ]
     )
     report = json.loads(capsys.readouterr().out)

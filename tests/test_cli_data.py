@@ -63,7 +63,7 @@ def test_unusable_data_files_are_rejected(data_file, tmp_path):
 
 def test_missing_required_arguments_exit_with_usage(capsys):
     with pytest.raises(SystemExit):
-        main(["train-sae", "--trainer", "topk", "--out", "x"])
+        main(["train-sae", "--trainer", "topk", "--out-dir", "x"])
 
     assert "--model" in capsys.readouterr().err
 

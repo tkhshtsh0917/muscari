@@ -16,7 +16,7 @@ from muscari.data import public_name
 
 # What a second start may change: where it writes, what it runs on, what it prints first, and how
 # the batch is split to fit the memory (the gradients are the same).
-NOT_COMPARED = ("out", "device", "diagnose", "diagnose_only", "mini_batch_size")
+NOT_COMPARED = ("out_dir", "device", "diagnose", "diagnose_only", "mini_batch_size")
 
 
 def _recorded(value: Any) -> Any:

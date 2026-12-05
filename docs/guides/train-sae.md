@@ -10,7 +10,7 @@ muscari train-sae \
   --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
   --columns "anc=検索クエリ: " "pos=検索文書: " "neg=検索文書: " \
   --checkpoint-every 1000 \
-  --out runs/ruri-v3-310m-sae
+  --out-dir runs/ruri-v3-310m-sae
 ```
 
 The subsets of a dataset can come under different licenses. The dataset card lists them, and what an SAE trained on them may be used for follows from that; the command above names the subsets to read. It leaves out `jqara`, because the probe further down ranks the candidates of JQaRA and an SAE should not have been trained on the texts it is judged on.
@@ -31,7 +31,7 @@ muscari train-sae \
   --model cl-nagoya/ruri-v3-310m \
   --data-files corpus.txt \
   --columns "text=検索文書: " \
-  --out runs/my-corpus-sae
+  --out-dir runs/my-corpus-sae
 ```
 
 Evaluate an exported SAE on other texts. Encoder settings that you omit are read from the SAE's `sae_config.json`:
@@ -132,7 +132,7 @@ muscari train-sae \
   --num-latents 8192 \
   --total-tokens 5000000 \
   --dead-after-tokens 1000000 \
-  --out runs/ruri-v3-30m-sae-trial
+  --out-dir runs/ruri-v3-30m-sae-trial
 ```
 
 Inside this repository's mise environment the Hugging Face Hub is switched to offline mode so that checks never download anything. There, prefix the command with `mise exec -- env HF_HUB_OFFLINE=0 uv run --frozen --no-sync`. Setting the variable in front of `mise exec` has no effect.

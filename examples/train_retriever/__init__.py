@@ -25,7 +25,7 @@ script reuses the evaluation before training and continues from the last checkpo
         --query-prompt "検索クエリ: " --document-prompt "検索文書: " \\
         --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \\
         --query-column anc --positive-column pos --negative-column neg \\
-        --eval-benchmark jqara --eval-split dev --out runs/retriever
+        --eval-benchmark jqara --eval-split dev --out-dir runs/retriever
 
 Needs the "retrieval" extra. The defaults are a starting point, not tuned values.
 """

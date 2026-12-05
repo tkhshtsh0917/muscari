@@ -15,7 +15,7 @@ def train_arguments(model: Path, data: Path, out: Path, *, trainer: str = "topk"
     return [
         "train-sae",
         *("--trainer", trainer),
-        *("--out", str(out)),
+        *("--out-dir", str(out)),
         *("--model", str(model)),
         *("--data-files", str(data)),
         "--columns",

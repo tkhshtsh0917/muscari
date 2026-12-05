@@ -65,7 +65,7 @@ The recipe script does this with one option, for every head:
 python examples/train_retriever --head vocab --shift auto --fan-out 12 \
   --model sbintuitions/modernbert-ja-310m --query-model sbintuitions/modernbert-ja-30m \
   --query-regularizer l1 \
-  --dataset your/dataset --out runs/asymmetric
+  --dataset your/dataset --out-dir runs/asymmetric
 ```
 
 `--query-regularizer l1` is the other half of the efficiency study: it penalises every query weight alike, which shortens queries more directly than FLOPS does.

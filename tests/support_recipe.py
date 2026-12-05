@@ -47,7 +47,7 @@ def arguments(example, head: str, model: Path, data, out: Path, *extra: str):
         [
             *("--head", head),
             *("--model", str(model)),
-            *("--out", str(out)),
+            *("--out-dir", str(out)),
             *("--query-prompt", QUERY_PROMPT),
             *("--document-prompt", DOCUMENT_PROMPT),
             *("--max-seq-length", "32"),

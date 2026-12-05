@@ -11,7 +11,7 @@ normalised scores. The encoder must still have its language-model head.
 
     python examples/train_vocabulary_head.py --model sbintuitions/modernbert-ja-30m \\
         --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \\
-        --query-column anc --positive-column pos --max-steps 1000 --out runs/vocabulary-head
+        --query-column anc --positive-column pos --max-steps 1000 --out-dir runs/vocabulary-head
 
 Needs the "retrieval" extra. The defaults are a starting point, not tuned values.
 """
@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--regularizer-weight", type=float, default=3.33e-5, help="FLOPS weight for both sides")
     parser.add_argument("--max-seq-length", type=int, default=256)
     parser.add_argument("--device", help="default: chosen by Sentence Transformers")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out-dir", required=True)
     return parser
 
 
@@ -110,7 +110,7 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     prompts = {"anchor": args.query_prompt, "positive": args.document_prompt}
     training = SparseEncoderTrainingArguments(
-        output_dir=f"{args.out}/checkpoints",
+        output_dir=f"{args.out_dir}/checkpoints",
         max_steps=args.max_steps,
         per_device_train_batch_size=args.batch_size,
         learning_rate=args.learning_rate,
@@ -123,8 +123,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     SparseEncoderTrainer(model=model, args=training, train_dataset=dataset, loss=loss).train()
 
-    model.save(f"{args.out}/model")
-    print(f"saved to {args.out}/model; try: python examples/use_retriever.py --model {args.out}/model")
+    model.save(f"{args.out_dir}/model")
+    print(f"saved to {args.out_dir}/model; try: python examples/use_retriever.py --model {args.out_dir}/model")
 
 
 if __name__ == "__main__":

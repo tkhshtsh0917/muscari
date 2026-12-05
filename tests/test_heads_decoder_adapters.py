@@ -45,7 +45,7 @@ def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(dec
     args = example.build_parser().parse_args(
         [
             f"@{recipe}",
-            *("--sae", str(sae_dir), "--model", str(decoder_dir), "--out", str(tmp_path / "out")),
+            *("--sae", str(sae_dir), "--model", str(decoder_dir), "--out-dir", str(tmp_path / "out")),
             *("--data-files", str(train), "--query-column", "anc", "--positive-column", "pos"),
             *("--negative-column", "neg", "--negatives", "2"),
             *("--positive-score-column", "score.pos", "--negative-score-column", "score.neg"),
@@ -55,7 +55,7 @@ def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(dec
             *("--eval-data-files", str(rerank), "--eval-group-column", "q_id", "--eval-max-queries", "0"),
         ]
     )
-    written = example.build_parser().parse_args([f"@{recipe}", "--out", "x", "--data-files", "x"])
+    written = example.build_parser().parse_args([f"@{recipe}", "--out-dir", "x", "--data-files", "x"])
 
     result = example.run(args)
 
@@ -105,7 +105,7 @@ def test_masked_next_token_prediction_adapts_a_decoder_and_saves_it_merged(decod
     result = script.run(
         script.build_parser().parse_args(
             [
-                *("--model", str(decoder_dir), "--out", str(tmp_path / "adapted"), "--data-files", str(corpus)),
+                *("--model", str(decoder_dir), "--out-dir", str(tmp_path / "adapted"), "--data-files", str(corpus)),
                 *("--mask-token", WORDS[0], "--mask-share", "0.3", "--max-steps", "6", "--batch-size", "8"),
                 *("--max-seq-length", "16", "--learning-rate", "1e-2", "--lora-rank", "4"),
                 *("--lora-targets", "q_proj", "v_proj", "--device", "cpu"),
@@ -124,6 +124,6 @@ def test_masked_next_token_prediction_adapts_a_decoder_and_saves_it_merged(decod
     with pytest.raises(SystemExit, match="mask-token"):
         script.run(
             script.build_parser().parse_args(
-                ["--model", str(decoder_dir), "--out", str(tmp_path / "x"), "--data-files", str(corpus)]
+                ["--model", str(decoder_dir), "--out-dir", str(tmp_path / "x"), "--data-files", str(corpus)]
             )
         )

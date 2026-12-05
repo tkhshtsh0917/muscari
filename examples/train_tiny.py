@@ -87,7 +87,7 @@ def run(trainer: str, workdir: Path, device: str) -> dict[str, float]:
         [
             "train-sae",
             *("--trainer", trainer),
-            *("--out", str(out)),
+            *("--out-dir", str(out)),
             *("--model", str(encoder)),
             *("--data-files", str(data)),
             "--columns",

@@ -70,7 +70,7 @@ muscari train-sae \
   --num-latents 8192 \
   --total-tokens 5000000 \
   --dead-after-tokens 1000000 \
-  --out runs/sae
+  --out-dir runs/sae
 ```
 
 `--columns` lists the dataset columns to read and the prompt the encoder expects for each. The run writes `sae.safetensors`, `sae_config.json` and the held-out evaluation in `metrics.json`. The defaults without the three size options are 65,536 latents and one billion tokens.
@@ -86,7 +86,7 @@ python examples/train_sae_head.py --sae runs/sae \
   --query-prompt "検索クエリ: " --document-prompt "検索文書: " \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \
   --query-column anc --positive-column pos \
-  --max-steps 1000 --out runs/retriever
+  --max-steps 1000 --out-dir runs/retriever
 ```
 
 `examples/train_vocabulary_head.py` does the same with a SPLADE-style head on the language model, and `examples/train_retriever` is the script with every option: hard negatives, distillation, caps and the published recipes.

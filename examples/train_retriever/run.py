@@ -128,7 +128,7 @@ def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     """Train and evaluate; returns what is written to ``results.json``."""
-    out = Path(args.out)
+    out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     check_options(args, out)
     dataset = _training_dataset(args)

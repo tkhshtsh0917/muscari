@@ -86,10 +86,10 @@ muscari train-sae --trainer topk --model cl-nagoya/ruri-v3-pt-310m --data-files 
   --columns "anc:query=検索クエリ: " "pos:document=検索文書: " "neg:document=検索文書: " \
   --max-seq-length 1024 --num-latents 65536 --k 16 --batch-tokens 8192 --lr 5e-4 --warmup-frac 0.05 \
   --aux-k 256 --aux-coef 0.03125 --dead-after-tokens 10000000 --total-tokens 1000000000 \
-  --holdout-pct 5 --seed 42 --encoder-amp --text-batch-size 64 --out runs/sae
+  --holdout-pct 5 --seed 42 --encoder-amp --text-batch-size 64 --out-dir runs/sae
 
 # The vocabulary arm's model: this encoder with the head of another checkpoint
-muscari graft-head --backbone cl-nagoya/ruri-v3-pt-310m --head-from sbintuitions/modernbert-ja-310m --out runs/grafted
+muscari graft-head --backbone cl-nagoya/ruri-v3-pt-310m --head-from sbintuitions/modernbert-ja-310m --out-dir runs/grafted
 
 # The SAE arm, here on the SAE as trained; --sae tkhshtsh0917/ruri-v3-pt-310m-sae-65k starts from the published one.
 # The vocabulary arm has --head vocab --model runs/grafted --shift auto --fan-out 16 --regularizer-weight 3.33e-5
@@ -98,7 +98,7 @@ python examples/train_retriever --head sae --sae runs/sae --regularizer-weight 3
   --query-column anc --positive-column pos --negative-column neg --negatives 1 \
   --query-prompt "検索クエリ: " --document-prompt "検索文書: " \
   --max-seq-length 256 --max-steps 2000 --batch-size 16 --mini-batch-size 8 --learning-rate 2e-5 --seed 42 \
-  --eval-benchmark jqara --eval-split dev --eval-caps full 64/256 --out runs/sae-head
+  --eval-benchmark jqara --eval-split dev --eval-caps full 64/256 --out-dir runs/sae-head
 ```
 
 The dense arm is not a muscari model. It was trained with the same data loading and evaluated with the same code through a small wrapper that returns unit-length embeddings, so that the dot product the evaluation computes is the cosine similarity. The retrieval training of the runs also read the subset `quiz-no-mori`, which the SAE's texts leave out, and dropped the rows whose question is a question of JQaRA (`--exclude-queries`); the subsets come under different licenses, which the dataset card lists.

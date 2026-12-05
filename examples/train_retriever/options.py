@@ -115,7 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--query-model",
         help="a second, usually smaller encoder for queries (efficient SPLADE); it must share the tokenizer of --model",
     )
-    parser.add_argument("--out", required=True, help="output directory")
+    parser.add_argument("--out-dir", required=True, help="output directory")
     parser.add_argument("--query-prompt", default="", help="prompt the encoder expects for queries")
     parser.add_argument("--document-prompt", default="", help="prompt the encoder expects for documents")
     parser.add_argument("--max-seq-length", type=int, default=256)

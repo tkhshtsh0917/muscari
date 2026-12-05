@@ -120,7 +120,7 @@ muscari inspect-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
 
 python examples/train_retriever --head sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
   --sae-masked-latents 87 786 846 ... \
-  --dataset your/dataset --out runs/masked
+  --dataset your/dataset --out-dir runs/masked
 ```
 
 `latents.jsonl` has one line per latent with its `text_frequency`; the mask is every latent above 0.5. The measurement also read the subset `quiz-no-mori`; the subsets come under different licenses, which the dataset card lists.

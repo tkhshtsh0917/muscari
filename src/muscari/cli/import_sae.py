@@ -33,14 +33,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--normalize-inputs", action="store_true", help="the SAE was trained on activations scaled to unit length"
     )
     parser.add_argument("--source", help="name to record for the source; default: the file name")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out-dir", required=True, help="directory for the exported SAE")
     return parser
 
 
 def run(args: argparse.Namespace) -> None:
     out = import_sae(
         args.weights,
-        args.out,
+        args.out_dir,
         k=args.k,
         base_model=args.model,
         max_seq_length=args.max_seq_length,

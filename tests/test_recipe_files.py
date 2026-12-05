@@ -38,7 +38,7 @@ def test_every_recipe_runs_on_the_test_model(example, tiny_mlm_dir, data, tmp_pa
         *("--max-steps", "3", "--batch-size", "4", "--gradient-accumulation", "1", "--negatives", "2"),
         *("--max-seq-length", "32", "--no-bf16"),
     )
-    written = example.build_parser().parse_args([f"@{recipe}", "--out", "x", "--data-files", "x"])
+    written = example.build_parser().parse_args([f"@{recipe}", "--out-dir", "x", "--data-files", "x"])
 
     result = example.run(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", f"@{recipe}", *small))
 
@@ -49,7 +49,7 @@ def test_every_recipe_runs_on_the_test_model(example, tiny_mlm_dir, data, tmp_pa
 
 def test_the_recipes_carry_the_settings_of_their_sources(example):
     by_name = {
-        path.stem: example.build_parser().parse_args([f"@{path}", "--out", "x", "--data-files", "x"])
+        path.stem: example.build_parser().parse_args([f"@{path}", "--out-dir", "x", "--data-files", "x"])
         for path in RECIPES
     }
     slideon, sae_splade = by_name["slideon"], by_name["sae-splade"]

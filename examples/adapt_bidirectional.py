@@ -11,7 +11,7 @@ This script trains low-rank adapters with that objective and saves the model wit
 merged in, so that the retrieval script can start from it:
 
     python examples/adapt_bidirectional.py --model Qwen/Qwen3-1.7B-Base \\
-        --data-files corpus.txt --lora-targets q_proj k_proj v_proj o_proj --out runs/bidirectional
+        --data-files corpus.txt --lora-targets q_proj k_proj v_proj o_proj --out-dir runs/bidirectional
     python examples/train_retriever @examples/train_retriever/recipes/splare.args --model runs/bidirectional ...
 
 What the sources state and what is this script's choice: the 20% and the 10,000 steps are
@@ -45,7 +45,7 @@ from muscari.heads import bidirectional_mask
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--model", required=True, help="a decoder language model with its language-model head")
-    parser.add_argument("--out", required=True, help="directory for the adapted model, adapters merged in")
+    parser.add_argument("--out-dir", required=True, help="directory for the adapted model, adapters merged in")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dataset", help="Hugging Face dataset id")
     source.add_argument("--data-files", nargs="+", help="local .txt, .jsonl or .parquet files")
@@ -172,7 +172,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             log.append({"step": step + 1, "loss": loss.item()})
             print(json.dumps(log[-1]), flush=True)
 
-    out = Path(args.out)
+    out = Path(args.out_dir)
     merged = model.merge_and_unload()
     merged.save_pretrained(out)
     tokenizer.save_pretrained(out)

@@ -7,7 +7,7 @@
 #
 # Give on the command line: --model, --out, the data and the evaluation. The source starts from
 # a contrastively pre-trained encoder with ModernBERT's head grafted on: `muscari graft-head
-# --backbone ENCODER --head-from MLM_MODEL --out DIR`, then --model DIR.
+# --backbone ENCODER --head-from MLM_MODEL --out-dir DIR`, then --model DIR.
 
 --head vocab
 --shift auto                            # theta near the 99.9th percentile of the head's logits, from a small

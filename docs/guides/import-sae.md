@@ -6,5 +6,5 @@
 muscari import-sae --weights sae.safetensors --k 16 \
   --model sbintuitions/modernbert-ja-310m --max-seq-length 512 \
   --columns "anc:query=検索クエリ: " "pos:document=検索文書: " \
-  --out runs/imported-sae
+  --out-dir runs/imported-sae
 ```

@@ -49,7 +49,7 @@ python examples/train_retriever --head vocab --shift auto --fan-out 16 --regular
   --query-column anc --positive-column pos --negative-column neg --negatives 1 \
   --max-seq-length 256 --max-steps 2000 --batch-size 16 --mini-batch-size 8 \
   --learning-rate 2e-5 --loss-scale 0.2 --seed 42 \
-  --eval-benchmark jqara --eval-split dev --eval-caps full 64/256 --out runs/asymmetric
+  --eval-benchmark jqara --eval-split dev --eval-caps full 64/256 --out-dir runs/asymmetric
 ```
 
 The measured runs also read the subset `quiz-no-mori` and dropped the training rows whose question is a question of JQaRA (`--exclude-queries`).

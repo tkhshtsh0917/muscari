@@ -79,7 +79,7 @@ def _provenance(args: argparse.Namespace, columns: list[TextColumn]) -> dict[str
 
 def start_run(args: argparse.Namespace) -> TrainingRun:
     """Load the data and the encoder, and collect the held-out texts before training starts."""
-    out = Path(args.out)
+    out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     if args.resume and args.trainer != "topk":
         raise SystemExit("--resume is only supported by the topk trainer.")

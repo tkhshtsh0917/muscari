@@ -6,7 +6,7 @@ Run a recipe by naming its file with `@` and adding what is yours. Options given
 
 ```bash
 python examples/train_retriever @examples/train_retriever/recipes/slideon.args \
-  --sae runs/sae --out runs/retriever \
+  --sae runs/sae --out-dir runs/retriever \
   --dataset your/dataset \
   --query-column query --positive-column positive --negative-column negatives \
   --positive-score-column positive_score --negative-score-column negative_scores \
@@ -47,7 +47,7 @@ What differs:
 The SAE of the source: 32,768 latents, `k` 32, AuxK with 1,024 latents and coefficient 1/16, batches of 4,096 tokens, learning rate 3e-4 with 5% warmup and cosine decay, three passes over the tokens, a latent counted as dead after 2,500 steps, unit-length inputs, bfloat16. With muscari:
 
 ```bash
-muscari train-sae --model YOUR_ENCODER --dataset ... --columns ... --out runs/sae \
+muscari train-sae --model YOUR_ENCODER --dataset ... --columns ... --out-dir runs/sae \
   --normalize-inputs --num-latents 32768 --k 32 --aux-k 1024 --aux-coef 0.0625 \
   --batch-tokens 4096 --lr 3e-4 --warmup-frac 0.05 --dead-after-tokens 10240000 --amp \
   --total-tokens THREE_PASSES_OVER_YOUR_TOKENS
@@ -73,7 +73,7 @@ The SAE of the source: 65,536 latents, `k` 8, trained on the tokens of the 8.8 m
 
 ```bash
 muscari train-sae --model distilbert/distilbert-base-uncased \
-  --dataset ... --columns ... --out runs/sae \
+  --dataset ... --columns ... --out-dir runs/sae \
   --num-latents 65536 --k 8 --aux-k 512 --aux-coef 0.0625 \
   --lr 5e-5 --adam-eps 6e-10 --warmup-frac 0.0625
 ```
@@ -94,7 +94,7 @@ The source does not start from a masked-language model. It takes a contrastively
 
 ```bash
 muscari graft-head --backbone CONTRASTIVE_ENCODER --head-from MLM_MODEL \
-  --out runs/grafted
+  --out-dir runs/grafted
 ```
 
 The grafted head has never seen that encoder's hidden states, so estimate the shift on the grafted model (`--shift auto` does) and look at `--diagnose` before training.
@@ -168,17 +168,17 @@ pip install peft  # or the llm extra
 
 # layerN.sae.pt holds the SAE of the output of block N: --layer N+1
 muscari import-sae --weights layer13.sae.pt --layout qwen-scope --layer 14 --k 50 \
-  --model Qwen/Qwen3-1.7B-Base --max-seq-length 512 --out runs/qwen-scope-13
+  --model Qwen/Qwen3-1.7B-Base --max-seq-length 512 --out-dir runs/qwen-scope-13
 
 # optional, the paper's first stage: adapt the model to bidirectional attention
 python examples/adapt_bidirectional.py --model Qwen/Qwen3-1.7B-Base \
   --data-files corpus.txt \
-  --lora-targets q_proj k_proj v_proj o_proj --out runs/qwen3-bidirectional
+  --lora-targets q_proj k_proj v_proj o_proj --out-dir runs/qwen3-bidirectional
 
 python examples/train_retriever @examples/train_retriever/recipes/splare.args \
   --sae runs/qwen-scope-13 \
   --model runs/qwen3-bidirectional \
-  --lora-targets q_proj k_proj v_proj o_proj --out runs/splare \
+  --lora-targets q_proj k_proj v_proj o_proj --out-dir runs/splare \
   --data-files train.jsonl \
   --query-column query --positive-column positive --negative-column negatives \
   --positive-score-column positive_score --negative-score-column negative_scores
