@@ -2,9 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
-## Unreleased
+## 0.1.4 (2026-12-05)
+
+Addition:
 
 - `muscari.evaluation.models.load_model`, and with it `muscari eval-retriever`, `examples/use_retriever.py` and `examples/search_engine.py`, loads a model of muscari named by its id on the Hugging Face Hub without `trust_remote_code`: the repository is downloaded with `local_copy` and then loaded as a local directory. Before, such a model needed the flag, which also lets its tokenizer and configuration ask for code. With the flag the id goes to Sentence Transformers as before.
+
+Fixes:
+
+- `build_vocabulary_encoder` refuses a shift next to a `probability_threshold`, and `"auto"` without `shift_texts`, before it loads the encoder; it used to load the encoder and its language-model head first. Its docstring and that of `SAEPooling` list the errors they raise.
+- Documents: "the published SAE" is replaced by the name of the SAE meant, now that more than one is published; the measurement page of the SAE of modernbert-ja-310m is titled so. One count of the `sae-splade` recipe run is given as both of its records allow.
 
 ## 0.1.3 (2026-12-05)
 
