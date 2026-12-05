@@ -1,6 +1,6 @@
 # Measurements
 
-Everything here was run by this project and says what happened under the stated conditions. None of it is a result about the methods in general. Three SAEs were trained at the size of their reference, on one billion tokens each; everything else is small, and no retrieval recipe has been run at the scale of its source.
+Everything here was run by this project and says what happened under the stated conditions. None of it is a result about the methods in general. Three SAEs were trained on one billion tokens each, two with the 65,536 latents of their reference and one with twice as many; everything else is small, and no retrieval recipe has been run at the scale of its source.
 
 | Page | What was run |
 | --- | --- |
@@ -19,7 +19,7 @@ Everything here was run by this project and says what happened under the stated 
 All retrieval training is small: 2,000 steps of 16 queries, evaluated on [JQaRA](https://huggingface.co/datasets/hotchpotch/JQaRA). None of it is a result about the methods in general. On modernbert-ja-30m, with three seeds:
 
 - A frozen SAE head (8,192 latents, trained on 30 million tokens) against a shifted vocabulary head with 16 logits per position: on 800 test queries the SAE head is 0.081 nDCG@10 lower (95% interval 0.064 to 0.098, over runs and queries). On the development split, where every query has 50 candidates and scores sit near 0.87, the difference is 0.015 to 0.022.
-- The scale of the contrastive loss moved the result more than any other setting tried, in single runs on the development split. Multiplying the scores by 0.2 instead of 1 raised both heads without a cap (the vocabulary head from 0.843 to 0.873, with vectors about five times as dense). At the strongest cap, 64 weights on both sides, the order was the other way round (0.782 against 0.833): the scale chooses a point between accurate and sparse.
+- The scale of the contrastive loss moved the result more than any other setting tried, in single runs on the development split. Multiplying the scores by 0.2 instead of 1 raised the vocabulary head without a cap from 0.843 to 0.873, with vectors three to five times as dense; the SAE head was at 0.855 with 0.2 throughout and at 0.831 when the scale moved to 1 during training. At the strongest cap, 64 weights on both sides, the order was the other way round (0.782 against 0.833): the scale chooses a point between accurate and sparse.
 - bfloat16 autocast lowered the SAE head clearly in one comparison; the runs above are float32.
 - Distillation from rerankers added 0.015 on the test queries for the SAE head and helped the vocabulary head mainly when its vectors were capped.
 
@@ -31,7 +31,7 @@ The experimental probability threshold of the vocabulary head, with two seeds: o
 
 Seven of the recipes were each run once under the same small conditions on modernbert-ja-30m. The two SPARSEUP recipes and SlideOn trained; the three that pool the language-model head's logits without a shift ended with empty or nearly empty vectors, and the SAE-SPLADE recipe, on a poorly trained SAE, got worse than the untrained model. The numbers, and what the diagnostics showed before the first update, are under [Recipes](recipes.md).
 
-The head is also tested for correctness: its vectors equal the ones `probe-sae` scores, on a tiny model and on ruri-v3-30m with its real tokenizer; its gradients equal a dense computation; and a few training steps on a tiny model update the encoder and leave a frozen SAE unchanged.
+The head is also tested for correctness: its vectors equal the ones `probe-sae` scores, on a tiny model and on ruri-v3-30m with its real tokenizer (for a text whose first word takes the prompt's last token, from 0.1.3 on); its gradients equal a dense computation; and a few training steps on a tiny model update the encoder and leave a frozen SAE unchanged.
 
 The latents of the published SAE that are active in more than half of the training documents, 101 of 65,536, carry about two fifths of the FLOPS of a trained SAE-head retriever and none of its accuracy: left out when searching, nDCG@10 changes by +0.001 (-0.001 to +0.002, three seeds). A model trained without them is level without a cap; with capped vectors its three seeds are 0.000, 0.007 and 0.013 above the unmasked ones, which does not establish a gain. The table is under [The published SAE](published-sae.md#the-same-latents-in-a-trained-retriever).
 

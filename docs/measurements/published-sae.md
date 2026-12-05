@@ -108,7 +108,7 @@ Mean differences to the first row over the three seeds, with 95% intervals over 
 | Left out in training | +0.003 (-0.002 to +0.008) | +0.007 (+0.002 to +0.012) |
 
 - **Training does not remove them.** After 2,000 steps with a FLOPS term the 101 latents still carry about two fifths of the FLOPS of the trained models. Leaving them out afterwards takes FLOPS from about 6.1 to 3.6 and changes nDCG@10 by +0.001.
-- **Leaving them out from the start is not worse.** The models trained with the mask end at a FLOPS of 3.1, level with the unmasked ones without a cap and 0.007 ahead with vectors capped at 64 and 256 weights. Before any training the masked head already ranks better on the development queries (0.72 against 0.69).
+- **Leaving them out from the start is not worse.** The models trained with the mask end at a FLOPS of 3.1, level with the unmasked ones without a cap; with vectors capped at 64 and 256 weights their three seeds are 0.000, 0.007 and 0.013 above, which does not establish a gain. Before any training the masked head already ranks better on the development queries (0.72 against 0.69).
 - **What this does not say.** One encoder, one SAE, one benchmark and a short training run. FLOPS counts the products a search computes for a pair of texts; the time of a search in an index was not measured.
 
 The list, and a run with it:
@@ -147,7 +147,7 @@ As a frozen head, trained as in [Retrieval](#retrieval) above, on the 800 test q
 
 Over the three seeds, the larger SAE minus the smaller one is -0.006 without a cap (95% interval over queries -0.011 to -0.000) and -0.001 with the cap (-0.007 to +0.004).
 
-- **Better reconstruction did not make a better head.** The larger SAE leaves 8% to 10% less of the variance unexplained, on texts it never saw and on its own corpus, and ranks no better: level with capped vectors, 0.006 lower without a cap.
+- **Better reconstruction did not make a better head.** The larger SAE leaves 8% to 10% less of the variance unexplained, on texts it never saw and on its own corpus, and ranks no better: level with capped vectors, and 0.009, 0.002 and 0.006 lower in its three seeds without a cap.
 - **Many of the added latents go unused away from the corpus.** On JaGovFaqs a fifth of the 131,072 latents never fire on two million tokens, three times the share of the smaller SAE.
 - **The vectors are no longer or shorter.** The number of non-zero weights and FLOPS after training are about the same: the regulariser sets them, not the size of the dictionary.
 - **What this does not say.** One encoder, one benchmark, a short retrieval run and the settings of the smaller SAE unchanged, `k = 16` included. A larger SAE may need more tokens or another `k`; neither was tried. The larger SAE is not published.
