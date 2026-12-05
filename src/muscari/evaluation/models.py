@@ -15,6 +15,9 @@ from ..heads import build_sparse_encoder
 # Modules that Sentence Transformers or this project provide; anything else is code from elsewhere.
 LOCAL_MODULE_PREFIXES = ("sentence_transformers.", "muscari.")
 
+# Files of a Hub repository that no loader here reads: weights for other frameworks and exports.
+IGNORED_DOWNLOADS = ("flax_model.msgpack", "rust_model.ot", "tf_model.h5", "onnx/*", "openvino/*")
+
 
 def _module_types(directory: Path) -> list[str]:
     """Import paths of every module the saved model names, those inside a ``Router`` included."""
@@ -76,6 +79,27 @@ def own_module_classes(path: str) -> dict[str, type[nn.Module]]:
     return classes
 
 
+def local_copy(model: str) -> str:
+    """A local directory with the files of ``model``: the directory itself, or a download of a Hub repository.
+
+    Downloading fetches the weights and settings of the repository, as loading it by its id would,
+    and runs nothing. A name that is neither a directory nor a valid repository id is returned as
+    it is, for Sentence Transformers to report.
+    """
+    if Path(model).is_dir():
+        return model
+
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.utils import HFValidationError, validate_repo_id
+
+    try:
+        validate_repo_id(model)
+    except HFValidationError:
+        return model
+
+    return str(snapshot_download(model, ignore_patterns=list(IGNORED_DOWNLOADS)))
+
+
 def _load_saved(model: str, device: str | None, trust_remote_code: bool) -> SparseEncoder:
     """A saved model; without ``trust_remote_code`` only the installed classes of this project are added."""
     classes = {} if trust_remote_code else own_module_classes(model)
@@ -86,8 +110,9 @@ def _load_saved(model: str, device: str | None, trust_remote_code: bool) -> Spar
     loader = getattr(SparseEncoder, "_load_with_module_classes", None)
     if loader is None:
         raise RuntimeError(
-            "This version of Sentence Transformers cannot be handed module classes. Use the version this "
-            "project locks, or pass trust_remote_code=True after reading the files of the model."
+            "This version of Sentence Transformers cannot be handed module classes. Install the version that "
+            "the uv.lock of muscari pins. Passing trust_remote_code=True also loads the model, but lets its "
+            "tokenizer and configuration ask for code: read the files of the model first."
         )
 
     encoder: SparseEncoder = loader(model, classes, device=device, trust_remote_code=False)
@@ -111,8 +136,9 @@ def load_model(
     modules belong to Sentence Transformers or this project loads without ``trust_remote_code``,
     and the flag is then off for everything in it; it is passed on only when the caller sets it.
     The flag is about code: a directory can still name weights and settings to fetch, as the base
-    model of an adapter. A model of this project named by its id on the Hub, not by a directory,
-    is not recognised here and needs the flag; download it and pass the directory instead.
+    model of an adapter. Without the flag, a model named by its id on the Hub is downloaded first
+    and then loaded as a directory, so a model of this project loads from the Hub with the flag
+    off too; with the flag the id goes to Sentence Transformers as it is.
 
     Raises:
         ValueError: if neither ``model`` nor ``sae`` is given, or if the directory names a module
@@ -133,7 +159,7 @@ def load_model(
     if not model:
         raise ValueError("Give a model, or an SAE for an untrained SAE head.")
 
-    encoder = _load_saved(model, device, trust_remote_code)
+    encoder = _load_saved(model if trust_remote_code else local_copy(model), device, trust_remote_code)
     if max_seq_length:
         encoder.max_seq_length = max_seq_length
 

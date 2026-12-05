@@ -87,6 +87,33 @@ def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir, tmp
             models.own_module_classes(str(tmp_path / "model"))
 
 
+def test_a_project_model_on_the_hub_loads_without_remote_code(tiny_model_dir, tmp_path, monkeypatch):
+    """A Hub id is downloaded and then loaded as a directory, with the flag off and the installed classes."""
+    import huggingface_hub
+
+    from muscari.heads import SAEPooling, build_sparse_encoder
+
+    torch.manual_seed(42)
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
+    build_sparse_encoder(sae_dir, str(tiny_model_dir), device="cpu").save(str(tmp_path / "model"))
+    fetched: list[str] = []
+
+    def download(repo_id: str, **kwargs: object) -> str:
+        fetched.append(repo_id)
+        return str(tmp_path / "model")
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", download)
+    loaded = models.load_model("someone/muscari-model", device="cpu")
+    assert fetched == ["someone/muscari-model"]
+    assert loaded.trust_remote_code is False
+    assert any(isinstance(module, SAEPooling) for module in loaded.modules())
+
+    # A directory is used as it is, and a name that is no repository id is left to Sentence Transformers.
+    assert models.local_copy(str(tmp_path / "model")) == str(tmp_path / "model")
+    assert models.local_copy("not/a/repository") == "not/a/repository"
+    assert fetched == ["someone/muscari-model"]
+
+
 def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranking_file, retrieval_dir, tmp_path):
     from muscari.heads import build_sparse_encoder
 

@@ -30,7 +30,7 @@ model.save("runs/retriever")
 
 The losses are in `muscari.training.losses` and the callbacks in `muscari.training.schedules`; the [API reference](../reference/api/training.md) lists them with the sources of each.
 
-A saved model names its modules by their import path. Sentence Transformers asks for `trust_remote_code=True` for every module class outside its own namespace, muscari's included; from 0.1.3 on, `muscari.evaluation.models.load_model(path)` hands Sentence Transformers the installed classes for the modules that belong to muscari and leaves the flag off, so that nothing in the directory, its tokenizer files included, can ask for code from a repository:
+A saved model names its modules by their import path. Sentence Transformers asks for `trust_remote_code=True` for every module class outside its own namespace, muscari's included; from 0.1.3 on, `muscari.evaluation.models.load_model(path)` hands Sentence Transformers the installed classes for the modules that belong to muscari and leaves the flag off, so that nothing in the directory, its tokenizer files included, can ask for code from a repository. A model named by its id on the Hugging Face Hub is downloaded first and then loaded the same way; the download fetches its weights and settings and runs nothing:
 
 ```python
 from muscari.evaluation.models import load_model
