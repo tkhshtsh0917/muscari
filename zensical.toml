@@ -70,6 +70,7 @@ nav = [
     { "A smaller encoder for queries" = "measurements/query-encoder.md" },
     { "A dense retriever next to the sparse heads" = "measurements/dense.md" },
     { "Recipes" = "measurements/recipes.md" },
+    { "The muscari-ja models" = "measurements/muscari-ja.md" },
   ] },
   { "About" = [
     { "Changelog" = "about/changelog.md" },
