@@ -35,7 +35,7 @@ A way into the documentation from the task or the problem at hand. Every row nam
 | train an SAE on your encoder and your texts | [Train an SAE](../guides/train-sae.md) | `muscari train-sae` |
 | know whether an SAE is good enough | [Evaluate and inspect an SAE](../guides/evaluate-sae.md) | `muscari eval-sae`, `muscari probe-sae` |
 | use an SAE trained with another tool, or one published for a language model | [Use an SAE trained elsewhere](../guides/import-sae.md) | `muscari import-sae` |
-| use the SAE this project publishes | [Build a retriever on an SAE](../guides/sae-head.md#from-a-published-sae) | `build_sparse_encoder("tkhshtsh0917/modernbert-ja-310m-sae-65k")` |
+| use the SAE of modernbert-ja-310m that this project publishes | [Build a retriever on an SAE](../guides/sae-head.md#from-a-published-sae) | `build_sparse_encoder("tkhshtsh0917/modernbert-ja-310m-sae-65k")` |
 | see what a latent fires on | [Evaluate and inspect an SAE](../guides/evaluate-sae.md) | `muscari inspect-sae` |
 | see why two texts match | [Why two texts match](../guides/evaluate-sae.md#why-two-texts-match) | `shared_latents` |
 | deal with latents that are active in every text | [Latents that are active everywhere](../guides/evaluate-sae.md#latents-that-are-active-everywhere) | `--masked-latents`, `masked_latents` |

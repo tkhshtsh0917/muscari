@@ -99,7 +99,7 @@ The last column points into the [measurements](../measurements/index.md). Read t
 
 ## Heads on an SAE
 
-All of these need an SAE first: [published](../guides/sae-head.md#from-a-published-sae), [imported](../guides/import-sae.md) or [trained](../guides/train-sae.md). The 65,536-latent SAE this project publishes took 6.6 hours on one RTX 4090 for one billion tokens.
+All of these need an SAE first: [published](../guides/sae-head.md#from-a-published-sae), [imported](../guides/import-sae.md) or [trained](../guides/train-sae.md). The 65,536-latent SAE of modernbert-ja-310m that this project publishes took 6.6 hours on one RTX 4090 for one billion tokens.
 
 ### Frozen SAE head
 

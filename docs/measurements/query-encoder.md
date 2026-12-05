@@ -1,6 +1,6 @@
 # A smaller encoder for queries
 
-Documents through modernbert-ja-310m, queries through modernbert-ja-30m, built as the [guide](../guides/query-encoder.md) describes and compared with the symmetric models of [The published SAE](published-sae.md#retrieval). The two encoders have the same tokenizer: 102,400 entries with the same ids.
+Documents through modernbert-ja-310m, queries through modernbert-ja-30m, built as the [guide](../guides/query-encoder.md) describes and compared with the symmetric models of [The SAE of modernbert-ja-310m](published-sae.md#retrieval). The two encoders have the same tokenizer: 102,400 entries with the same ids.
 
 Everything but `--query-model` is the symmetric run: 2,000 steps of 16 queries on the retrieval subsets of [cl-nagoya/ruri-v3-dataset-ft](https://huggingface.co/datasets/cl-nagoya/ruri-v3-dataset-ft) without `jqara`, the settings tuned on the small encoder, a FLOPS term on both sides. `--query-regularizer l1`, the other half of the efficiency study the idea comes from, was not used. Seeds 42, 43 and 44 on one NVIDIA RTX 4090.
 

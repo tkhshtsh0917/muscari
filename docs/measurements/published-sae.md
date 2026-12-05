@@ -1,4 +1,4 @@
-# The SAE this project publishes
+# The SAE of modernbert-ja-310m
 
 [tkhshtsh0917/modernbert-ja-310m-sae-65k](https://huggingface.co/tkhshtsh0917/modernbert-ja-310m-sae-65k) is a Top-K SAE on the last hidden states of [sbintuitions/modernbert-ja-310m](https://huggingface.co/sbintuitions/modernbert-ja-310m): 65,536 latents, `k = 16`, one billion tokens. It was the first run of this project at the size of its reference, the [SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae), and it was made to check that the toolkit gets from a corpus to an SAE of that quality end to end. The examples in this documentation load it.
 

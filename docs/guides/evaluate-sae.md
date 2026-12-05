@@ -106,7 +106,7 @@ for entry in shared_latents(source, sae, *pair, top=8):
 
 Each text is pooled as an SAE head pools it before any training, the maximum over its tokens of `log1p(activation)`, and the score of the pair is the dot product of the two vectors. The weights of all shared latents add up to it: 59.96 here, over 24 latents. `token_latents` returns the tokens of one text with their activations, and `examples/use_sae.py` prints both for a query and several documents.
 
-The output above is from the SAE this project publishes, run on Apple MPS. With three queries and nine pairs in all, which is a look and not a measurement, it showed three things a list of latent numbers does not:
+The output above is from the SAE of modernbert-ja-310m that this project publishes, run on Apple MPS. With three queries and nine pairs in all, which is a look and not a measurement, it showed three things a list of latent numbers does not:
 
 - **Different tokens joined by a latent.** Latents 24623 and 20339 link 一番高い to 高い, and 40825 links 日本で to 日本一. In other pairs latent 35476 linked エンジニア to 開発 and latent 6688 linked できる to 可能な. An index of exact terms has none of these matches.
 - **Latents that tell nothing apart.** Latent 43688 is the largest entry of all nine pairs, with a weight of 7.2 to 8.6, and in every text it is strongest on the last token, whether that is ？, 。 or the last word of a query without punctuation. It adds about the same to every score, and its posting list would hold every document. Latents 37025 and 59878 are among the eight largest entries of eight and of seven of the nine pairs. [`masked_latents`](sae-head.md) removes such latents from a head, and [the next section](#latents-that-are-active-everywhere) measures what that changes.
@@ -138,4 +138,4 @@ after = probe_collection(without(collection, frequent), examples)["sparse"]
 
 `examples` are `RerankingExample`s, as `group_reranking_rows` builds them from the rows of a reranking dataset.
 
-On the SAE this project publishes, one latent is active in every text of the sample and leaving it out changes nothing in the ranking; the 72 latents that are active in more than half of the documents carry half of the FLOPS, and the ranking is not worse without them. The table is under [The published SAE](../measurements/published-sae.md#latents-that-are-active-in-most-texts).
+On the SAE of modernbert-ja-310m that this project publishes, one latent is active in every text of the sample and leaving it out changes nothing in the ranking; the 72 latents that are active in more than half of the documents carry half of the FLOPS, and the ranking is not worse without them. The table is under [The SAE of modernbert-ja-310m](../measurements/published-sae.md#latents-that-are-active-in-most-texts).

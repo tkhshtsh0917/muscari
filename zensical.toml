@@ -63,7 +63,7 @@ nav = [
   { "Measurements" = [
     "measurements/index.md",
     { "SAE training on real encoders" = "measurements/sae.md" },
-    { "The published SAE" = "measurements/published-sae.md" },
+    { "The SAE of modernbert-ja-310m" = "measurements/published-sae.md" },
     { "Retrieval training" = "measurements/retrieval.md" },
     { "Probability threshold" = "measurements/probability-head.md" },
     { "Capacity" = "measurements/capacity.md" },
