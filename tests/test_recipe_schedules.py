@@ -20,7 +20,7 @@ def test_the_loss_scale_follows_its_schedule(example, tiny_mlm_dir, data, tmp_pa
     class Loss:
         scale = 0.2
 
-    schedule = LossScaleSchedule(Loss, 0.2, 1.0, share=0.5)
+    schedule = LossScaleSchedule(Loss, 0.2, 1.0, warmup_ratio=0.5)
     assert schedule.scale_at(0, 100) == pytest.approx(0.2)
     assert schedule.scale_at(25, 100) == pytest.approx(0.2 * 5**0.5)  # halfway on a geometric path
     assert schedule.scale_at(50, 100) == schedule.scale_at(99, 100) == pytest.approx(1.0)
@@ -68,7 +68,7 @@ def test_matryoshka_caps_add_up_the_loss_under_each_cap():
     (gradient,) = torch.autograd.grad(capped, queries)
     kept = keep_largest(queries.detach(), 3) > 0
     assert (gradient[~kept] == 0).all() and (gradient[kept] != 0).any()
-    assert MatryoshkaCaps(inner, levels[:2]).weights == [0.5, 0.5]
+    assert MatryoshkaCaps(inner, levels[:2]).cap_weights == [0.5, 0.5]
 
 
 def test_matryoshka_caps_take_a_grid_and_keep_the_parts_of_the_inner_loss(tiny_mlm_dir):
@@ -87,14 +87,14 @@ def test_matryoshka_caps_take_a_grid_and_keep_the_parts_of_the_inner_loss(tiny_m
     losses = grid.compute_loss_from_embeddings(embeddings, labels)
     uncapped = MatryoshkaCaps(inner, [(None, None)]).compute_loss_from_embeddings(embeddings, labels)
 
-    assert grid.levels == [(8, 16), (8, 8), (4, 16), (4, 8)] and grid.weights == [0.25] * 4
+    assert grid.caps == [(8, 16), (8, 8), (4, 16), (4, 8)] and grid.cap_weights == [0.25] * 4
     assert set(losses) == {"base_loss", "distillation_loss"}
     plain = inner.compute_loss_from_embeddings(embeddings, labels)
     assert {name: float(value) for name, value in uncapped.items()} == pytest.approx(
         {name: float(value) for name, value in plain.items()}
     )
     assert float(losses["base_loss"]) != pytest.approx(float(plain["base_loss"]))
-    assert grid.get_config_dict()["levels"] == ["8/16", "8/8", "4/16", "4/8"]
+    assert grid.get_config_dict()["caps"] == ["8/16", "8/8", "4/16", "4/8"]
     for levels, weights in (([], None), ([(0, 4)], None), ([(2, 4)], [0.5, 0.5]), ([(2, 4)], [-1.0])):
         with pytest.raises(ValueError):
             MatryoshkaCaps(inner, levels, weights)

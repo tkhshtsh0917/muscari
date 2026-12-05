@@ -50,18 +50,33 @@ def test_the_token_penalty_and_the_l1_regulariser_are_plain_sums():
     expected = 0.5 * sum(float(column[:, [2, 7]].sum()) for column in embeddings)
     assert float(losses["token_penalty_loss"]) == pytest.approx(expected)
     assert float(losses["base_loss"]) == pytest.approx(float(_DotLoss().compute_loss_from_embeddings(embeddings)))
-    assert float(L1Regularizer().compute_loss_from_embeddings(embeddings[0])) == pytest.approx(
+    assert float(L1Regularizer(None).compute_loss_from_embeddings(embeddings[0])) == pytest.approx(
         float(embeddings[0].sum(dim=1).mean())
     )
 
-    warmup = WeightWarmup(penalty, "factor", share=0.5)
+    warmup = WeightWarmup(penalty, "factor", warmup_ratio=0.5)
     assert [warmup.value_at(step, 100) for step in (0, 25, 50, 100)] == pytest.approx([0.0, 0.25, 1.0, 1.0])
     penalty.factor = warmup.value_at(25, 100)
     assert float(penalty.compute_loss_from_embeddings(embeddings)["token_penalty_loss"]) == pytest.approx(expected / 4)
     with pytest.raises(ValueError):
         TokenPenalty(_DotLoss(), [])
-    with pytest.raises(ValueError, match="share"):
-        WeightWarmup(penalty, "factor", share=0.0)
+    with pytest.raises(ValueError, match="warmup_ratio"):
+        WeightWarmup(penalty, "factor", warmup_ratio=0.0)
+
+    penalty.factor = warmup.value
+    linear = WeightWarmup(penalty, "factor", warmup_ratio=0.5, scheduler_type="linear")
+    assert [linear.value_at(step, 100) for step in (0, 25, 50)] == pytest.approx([0.0, 0.5, 1.0])
+    with pytest.raises(ValueError, match="scheduler_type"):
+        WeightWarmup(penalty, "factor", warmup_ratio=0.5, scheduler_type="cosine")
+
+
+def test_the_l1_regulariser_leaves_out_short_vectors_as_flops_does():
+    """With a threshold, a vector with that many non-zero weights or fewer adds nothing; the mean keeps its row."""
+    embeddings = torch.tensor([[1.0, 2.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]])
+
+    assert float(L1Regularizer(None, threshold=2).compute_loss_from_embeddings(embeddings)) == pytest.approx(4.0 / 2)
+    assert float(L1Regularizer(None).compute_loss_from_embeddings(embeddings)) == pytest.approx(7.0 / 2)
+    assert L1Regularizer(None, threshold=2).get_config_dict() == {"threshold": 2}
 
 
 def test_noise_tokens_can_be_penalised_or_masked_and_the_vocabulary_folded(example, tiny_mlm_dir, data, tmp_path):

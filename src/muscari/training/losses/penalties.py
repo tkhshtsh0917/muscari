@@ -70,17 +70,25 @@ class L1Regularizer(torch.nn.Module):
     Pass it as ``query_regularizer`` or ``document_regularizer`` of ``SpladeLoss`` or
     ``CachedSpladeLoss``. The weights are not negative after ReLU, so no absolute value is lost
     by summing; it is taken anyway.
+
+    ``threshold`` leaves out of the mean the vectors with at most this many non-zero weights,
+    as ``FlopsLoss`` of Sentence Transformers does with its own: a short vector is not pushed
+    to become shorter. The two take ``model`` and ``threshold`` alike.
     """
 
-    def __init__(self, model: SparseEncoder | None = None) -> None:
+    def __init__(self, model: SparseEncoder, threshold: float | None = None) -> None:
         super().__init__()
         self.model = model
+        self.threshold = threshold
 
     def compute_loss_from_embeddings(self, embeddings: torch.Tensor) -> torch.Tensor:
-        return embeddings.abs().sum(dim=1).mean()
+        sums = embeddings.abs().sum(dim=1)
+        if self.threshold is not None:
+            sums = sums * ((embeddings != 0).sum(dim=1) > self.threshold).float()
+        return sums.mean()
 
     def forward(self, sentence_features: Any, labels: Any = None) -> torch.Tensor:
         raise AttributeError("L1Regularizer is a regulariser of SpladeLoss; do not call it alone.")
 
     def get_config_dict(self) -> dict[str, Any]:
-        return {}
+        return {"threshold": self.threshold}

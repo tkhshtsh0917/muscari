@@ -9,23 +9,34 @@ from typing import Any
 
 from transformers import TrainerCallback
 
+SCHEDULER_TYPES = ("linear", "quadratic")
+
 
 class WeightWarmup(TrainerCallback):
-    """Raises a number on a loss from zero to its value, quadratically, over the first ``share`` of the steps.
+    """Raises a number on a loss from zero to its value over the first ``warmup_ratio`` of the steps.
 
     ``attribute`` names the number, for example ``"factor"`` of a ``TokenPenalty``. At step
-    ``s`` of ``n`` it is ``value * min(1, s / (share * n)) ** 2``, the shape Sentence
-    Transformers uses for the regulariser weights of ``SpladeLoss``.
+    ``s`` of ``n`` it is ``value * min(1, s / (warmup_ratio * n))``, squared for
+    ``scheduler_type="quadratic"``: the shapes and the argument names of Sentence Transformers'
+    ``SpladeRegularizerWeightSchedulerCallback``, which moves the regulariser weights of
+    ``SpladeLoss`` only.
+
+    Raises:
+        ValueError: if ``warmup_ratio`` is outside (0, 1] or ``scheduler_type`` is unknown.
     """
 
-    def __init__(self, loss: Any, attribute: str, share: float) -> None:
-        if not 0 < share <= 1:
-            raise ValueError("The share must be in (0, 1].")
-        self.loss, self.attribute, self.share = loss, attribute, share
+    def __init__(self, loss: Any, attribute: str, warmup_ratio: float, scheduler_type: str = "quadratic") -> None:
+        if not 0 < warmup_ratio <= 1:
+            raise ValueError("The warmup_ratio must be in (0, 1].")
+        if scheduler_type not in SCHEDULER_TYPES:
+            raise ValueError(f"scheduler_type must be one of {SCHEDULER_TYPES}, got {scheduler_type!r}.")
+        self.loss, self.attribute = loss, attribute
+        self.warmup_ratio, self.scheduler_type = warmup_ratio, scheduler_type
         self.value = float(getattr(loss, attribute))
 
     def value_at(self, step: int, max_steps: int) -> float:
-        return self.value * min(1.0, step / max(1.0, max_steps * self.share)) ** 2
+        progress = min(1.0, step / max(1.0, max_steps * self.warmup_ratio))
+        return self.value * (progress**2 if self.scheduler_type == "quadratic" else progress)
 
     def on_step_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> None:
         setattr(self.loss, self.attribute, self.value_at(state.global_step, state.max_steps))
@@ -35,7 +46,7 @@ class WeightWarmup(TrainerCallback):
 
 
 class LossScaleSchedule(TrainerCallback):
-    """Moves the scale of a contrastive loss from ``start`` to ``end`` over the first ``share`` of the steps.
+    """Moves the scale of a contrastive loss from ``start`` to ``end`` over the first ``warmup_ratio`` of the steps.
 
     The scale multiplies the scores inside the loss, so it acts like an inverse temperature. The
     path is geometric: after a fraction ``p`` of the scheduled steps the scale is
@@ -46,13 +57,13 @@ class LossScaleSchedule(TrainerCallback):
     schedule equalled the result of training at the final scale throughout.
     """
 
-    def __init__(self, loss: Any, start: float, end: float, share: float = 1.0) -> None:
-        if start <= 0 or end <= 0 or not 0 < share <= 1:
-            raise ValueError("The scales must be positive and the share must be in (0, 1].")
-        self.loss, self.start, self.end, self.share = loss, start, end, share
+    def __init__(self, loss: Any, start: float, end: float, warmup_ratio: float = 1.0) -> None:
+        if start <= 0 or end <= 0 or not 0 < warmup_ratio <= 1:
+            raise ValueError("The scales must be positive and the warmup_ratio must be in (0, 1].")
+        self.loss, self.start, self.end, self.warmup_ratio = loss, start, end, warmup_ratio
 
     def scale_at(self, step: int, max_steps: int) -> float:
-        progress = min(1.0, step / max(1.0, max_steps * self.share))
+        progress = min(1.0, step / max(1.0, max_steps * self.warmup_ratio))
         return float(self.start * (self.end / self.start) ** progress)
 
     def on_step_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> None:

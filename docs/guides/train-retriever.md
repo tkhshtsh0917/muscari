@@ -13,7 +13,7 @@ from sentence_transformers.sparse_encoder.losses import CachedSpladeLoss
 from muscari.training.losses import ContrastiveWithDistillation, MatryoshkaCaps
 
 # in-batch contrastive loss plus KL to a teacher
-base = ContrastiveWithDistillation(model, scale=0.2, weight=1.0)
+base = ContrastiveWithDistillation(model, scale=0.2, distill_weight=1.0)
 # also train the vectors cut to 64 and 256 weights
 base = MatryoshkaCaps(base, [(64, 256), (None, None)])
 loss = CachedSpladeLoss(

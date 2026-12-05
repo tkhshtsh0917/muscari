@@ -53,7 +53,7 @@ def _base_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[torch.nn
     base = ContrastiveWithDistillation(
         model,
         scale=args.loss_scale,
-        weight=args.distill_weight,
+        distill_weight=args.distill_weight,
         student_temperature=args.student_temperature,
         teacher_temperature=args.teacher_temperature,
         contrastive_weight=args.contrastive_weight,

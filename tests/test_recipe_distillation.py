@@ -63,7 +63,7 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
     embeddings = [torch.rand(4, 23) for _ in range(3)]
     labels = torch.tensor([[2.0, -1.0], [0.5, 0.0], [3.0, 1.0], [-1.0, -2.0]])
     combined = ContrastiveWithDistillation(
-        model, scale=0.5, weight=2.0, student_temperature=1.5, teacher_temperature=2.0
+        model, scale=0.5, distill_weight=2.0, student_temperature=1.5, teacher_temperature=2.0
     )
 
     losses = combined.compute_loss_from_embeddings(embeddings, labels)
@@ -76,7 +76,12 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
     # The weight multiplies the plain KL divergence: the library's squared-temperature factor is divided out.
     assert losses["distillation_loss"] == pytest.approx(2.0 * float(distillation) / 1.5**2)
     scaled = ContrastiveWithDistillation(
-        model, scale=0.5, weight=2.0, student_temperature=1.5, teacher_temperature=2.0, squared_temperature_factor=True
+        model,
+        scale=0.5,
+        distill_weight=2.0,
+        student_temperature=1.5,
+        teacher_temperature=2.0,
+        squared_temperature_factor=True,
     ).compute_loss_from_embeddings(embeddings, labels)
     assert scaled["distillation_loss"] == pytest.approx(2.0 * float(distillation))
     # By default the model's scores enter the KL with the factor of the contrastive loss.
@@ -85,7 +90,7 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
     from sentence_transformers.sparse_encoder.losses import SparseMarginMSELoss
 
     teacher_only = ContrastiveWithDistillation(
-        model, weight=1.0, contrastive_weight=0.0, margin_mse_weight=0.05
+        model, distill_weight=1.0, contrastive_weight=0.0, margin_mse_weight=0.05
     ).compute_loss_from_embeddings(embeddings, labels)
     margin_mse = SparseMarginMSELoss(model).compute_loss_from_embeddings(embeddings, labels)
     plain_kl = SparseDistillKLDivLoss(
@@ -96,13 +101,13 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
     assert teacher_only["distillation_loss"] == pytest.approx(float(plain_kl))
     # The teacher's probabilities as soft labels, not normalised: the loss of the YAST models.
     soft = ContrastiveWithDistillation(
-        model, weight=0.0, contrastive_weight=0.0, soft_label_weight=2.0
+        model, distill_weight=0.0, contrastive_weight=0.0, soft_label_weight=2.0
     ).compute_loss_from_embeddings(embeddings, labels)
     scores = torch.stack([(embeddings[0] * column).sum(dim=1) for column in embeddings[1:]], dim=1)
     by_hand = -(torch.sigmoid(labels) * scores.log_softmax(dim=1)).sum(dim=1).mean()
     assert set(soft) == {"soft_label_loss"} and float(soft["soft_label_loss"]) == pytest.approx(2.0 * float(by_hand))
     with pytest.raises(ValueError, match="weights"):
-        ContrastiveWithDistillation(model, weight=0.0, contrastive_weight=0.0)
+        ContrastiveWithDistillation(model, distill_weight=0.0, contrastive_weight=0.0)
     with pytest.raises(ValueError, match="teacher"):
         combined.compute_loss_from_embeddings(embeddings, None)
 

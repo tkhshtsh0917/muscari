@@ -34,7 +34,7 @@ class ContrastiveWithDistillation(torch.nn.Module):
     - ``student_temperature`` defaults to ``1 / scale``, so the model's scores enter both
       softmaxes with the same factor. Setting the ``scale`` attribute of this loss, as
       ``LossScaleSchedule`` does, then moves both; a student temperature given explicitly stays.
-    - ``weight`` multiplies the plain KL divergence. ``SparseDistillKLDivLoss`` multiplies its
+    - ``distill_weight`` multiplies the plain KL divergence. ``SparseDistillKLDivLoss`` multiplies its
       value by the squared student temperature, after Hinton et al.; that factor is divided out
       here unless ``squared_temperature_factor`` is set. With it, a student temperature of 5
       makes the distillation 25 times larger than the same weight suggests, and a temperature
@@ -62,7 +62,7 @@ class ContrastiveWithDistillation(torch.nn.Module):
         model: SparseEncoder,
         *,
         scale: float = 1.0,
-        weight: float = 1.0,
+        distill_weight: float = 1.0,
         student_temperature: float | None = None,
         teacher_temperature: float = 1.0,
         squared_temperature_factor: bool = False,
@@ -73,12 +73,12 @@ class ContrastiveWithDistillation(torch.nn.Module):
         super().__init__()
         if scale <= 0 or teacher_temperature <= 0 or (student_temperature is not None and student_temperature <= 0):
             raise ValueError("The scale and the temperatures must be positive.")
-        weights = (weight, contrastive_weight, margin_mse_weight, soft_label_weight)
+        weights = (distill_weight, contrastive_weight, margin_mse_weight, soft_label_weight)
         if min(weights) < 0 or sum(weights) == 0:
             raise ValueError("The weights must not be negative, and one of them must be positive.")
 
         self.model = model
-        self.weight = weight
+        self.distill_weight = distill_weight
         self.contrastive_weight = contrastive_weight
         self.margin_mse_weight = margin_mse_weight
         self.soft_label_weight = soft_label_weight
@@ -117,11 +117,11 @@ class ContrastiveWithDistillation(torch.nn.Module):
             contrastive = self.contrastive.compute_loss_from_embeddings(embeddings, labels)
             losses["base_loss"] = self.contrastive_weight * contrastive
 
-        if self.weight:
+        if self.distill_weight:
             distillation = self.distillation.compute_loss_from_embeddings(embeddings, labels.float())
             if not self.squared_temperature_factor:
                 distillation = distillation / self.student_temperature**2
-            losses["distillation_loss"] = self.weight * distillation
+            losses["distillation_loss"] = self.distill_weight * distillation
 
         if self.margin_mse_weight:
             margin_mse = self.margin_mse.compute_loss_from_embeddings(embeddings, labels.float())
@@ -139,7 +139,7 @@ class ContrastiveWithDistillation(torch.nn.Module):
 
     def get_config_dict(self) -> dict[str, Any]:
         return {
-            "weight": self.weight,
+            "distill_weight": self.distill_weight,
             "contrastive_weight": self.contrastive_weight,
             "margin_mse_weight": self.margin_mse_weight,
             "soft_label_weight": self.soft_label_weight,
