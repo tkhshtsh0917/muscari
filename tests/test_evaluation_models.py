@@ -76,7 +76,9 @@ def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir, tmp
 
     modules = json.loads((tmp_path / "model" / "modules.json").read_text(encoding="utf-8"))
     for name, message in (
-        ("muscari.heads.build_sparse_encoder", "not a module class"),
+        ("muscari.heads.build_sparse_encoder", "not a module class of this project"),
+        ("muscari.heads.routes.Router", "not a module class of this project"),  # of Sentence Transformers
+        ("muscari.sae.model.TopKSAE", "not a module class of this project"),  # not a module of a model
         ("muscari.gone.Head", "provide"),
     ):
         modules[1]["type"] = name

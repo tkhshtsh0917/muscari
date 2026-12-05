@@ -97,3 +97,10 @@ def test_noise_tokens_can_be_penalised_or_masked_and_the_vocabulary_folded(examp
     assert masked["head_divisor"] == 2.0 and 0 <= masked["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
     with pytest.raises(SystemExit, match="--head vocab"):
         example.build_model(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "x", "--fold-vocabulary"))
+
+    # With an encoder of their own for the queries, both heads leave the noise tokens out.
+    from muscari.heads import head_of
+
+    options = ("--noise-tokens", "mask", "--noise-extra", "東京", "--query-model", str(tiny_mlm_dir))
+    two = example.build_model(arguments(example, "vocab", tiny_mlm_dir, data, tmp_path / "two", *options))
+    assert head_of(two, "query").masked_tokens == head_of(two, "document").masked_tokens == config["masked_tokens"]

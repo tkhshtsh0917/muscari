@@ -92,9 +92,8 @@ def _vocabulary_model(args: argparse.Namespace, name: str, documents: Sequence[s
         device=args.device,
     )
     if args.noise_tokens == "mask":
-        # Both heads of a model with separate encoders; one and the same head otherwise.
-        for route in ("query", "document"):
-            head_of(model, route).masked_tokens = noise_dimensions(model, args)
+        # One encoder at a time is built here; with separate encoders each side passes through.
+        head_of(model).masked_tokens = noise_dimensions(model, args)
 
     return model
 

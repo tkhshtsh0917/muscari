@@ -129,6 +129,13 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
             assert result["per_query"][label][query_id]["ndcg@10"] == pytest.approx(expected["ndcg@10"], abs=1e-6)
     with pytest.raises(ValueError, match="top_k .5. must be at least k .10."):
         sparse_eval.retrieve(mlm_model, queries, corpus, qrels, top_k=5)
+    # The command line says so before anything is evaluated, and only if a corpus is searched.
+    from muscari.evaluation.options import plan_from_args
+
+    options = ["--model", "m", "--out", "o", "--top-k", "5", "--retrieval", str(retrieval_dir)]
+    with pytest.raises(SystemExit, match="--top-k must be at least 10"):
+        plan_from_args(sparse_eval.build_parser().parse_args(options))
+    assert plan_from_args(sparse_eval.build_parser().parse_args(options[:6])).top_k == 5
     sample, _, _ = sparse_eval.retrieval_data(str(retrieval_dir), max_queries=4)
     assert len(sample) == 4 and all(max(qrels[query_id].values()) > 0 for query_id in sample)
 

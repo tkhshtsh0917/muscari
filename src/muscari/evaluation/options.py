@@ -11,6 +11,7 @@ from sentence_transformers.sparse_encoder import SparseEncoder
 from ..data import BENCHMARKS
 from ..training.caps import FULL, parse_cap
 from .plan import EvaluationPlan, evaluate
+from .retrieval import METRIC_DEPTH
 
 
 def _add_reranking(parser: argparse.ArgumentParser, prefix: str) -> None:
@@ -53,10 +54,19 @@ def add_evaluation_arguments(parser: argparse.ArgumentParser, *, prefix: str = "
 
 
 def plan_from_args(args: argparse.Namespace, *, prefix: str = "") -> EvaluationPlan:
-    """The plan that options added by ``add_evaluation_arguments`` with the same ``prefix`` describe."""
+    """The plan that options added by ``add_evaluation_arguments`` with the same ``prefix`` describe.
+
+    Raises:
+        SystemExit: if whole-corpus retrieval is asked for with fewer documents kept per query than
+            the metrics need; said here, before anything is evaluated.
+    """
     attribute = prefix.replace("-", "_")
     values = {field.name: getattr(args, attribute + field.name) for field in fields(EvaluationPlan)}
-    return EvaluationPlan(**values)
+    plan = EvaluationPlan(**values)
+    if plan.retrieval and plan.top_k < METRIC_DEPTH:
+        raise SystemExit(f"--{prefix}top-k must be at least {METRIC_DEPTH}, the depth of the metrics.")
+
+    return plan
 
 
 def evaluate_from_args(

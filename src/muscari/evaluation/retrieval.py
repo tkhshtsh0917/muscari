@@ -15,6 +15,9 @@ from .encoding import chunks, encode
 from .retrieval_data import retrieval_metrics
 from .sparsity import mean_metrics
 
+# The depth of the metrics (nDCG@10, MRR@10); a ranking kept per query must be at least as long.
+METRIC_DEPTH = 10
+
 
 class _TopK:
     """The best ``depth`` scores and document rows of every query, for one cap."""
@@ -49,7 +52,7 @@ def retrieve(
     top_k: int = 100,
     batch_size: int = 32,
     chunk: int = 1024,
-    k: int = 10,
+    k: int = METRIC_DEPTH,
 ) -> dict[str, Any]:
     """Rank the whole ``corpus`` for every query that has a relevant document in ``qrels``.
 

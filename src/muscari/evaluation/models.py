@@ -6,6 +6,7 @@ import importlib
 import json
 from pathlib import Path
 
+from sentence_transformers.base.modules import Module
 from sentence_transformers.sparse_encoder import SparseEncoder
 from torch import nn
 
@@ -67,8 +68,9 @@ def own_module_classes(path: str) -> dict[str, type[nn.Module]]:
         except (ImportError, AttributeError) as error:
             raise ValueError(f"{path} names {name!r}, which this version of muscari does not provide.") from error
 
-        if not (isinstance(found, type) and issubclass(found, nn.Module)):
-            raise ValueError(f"{path} names {name!r}, which is not a module class.")
+        own = isinstance(found, type) and issubclass(found, Module) and found.__module__.startswith("muscari.")
+        if not own:
+            raise ValueError(f"{path} names {name!r}, which is not a module class of this project.")
         classes[name] = found
 
     return classes
@@ -84,8 +86,8 @@ def _load_saved(model: str, device: str | None, trust_remote_code: bool) -> Spar
     loader = getattr(SparseEncoder, "_load_with_module_classes", None)
     if loader is None:
         raise RuntimeError(
-            "This version of Sentence Transformers cannot be handed module classes. Pass "
-            "trust_remote_code=True after reading the files of the model, or use the version this project locks."
+            "This version of Sentence Transformers cannot be handed module classes. Use the version this "
+            "project locks, or pass trust_remote_code=True after reading the files of the model."
         )
 
     encoder: SparseEncoder = loader(model, classes, device=device, trust_remote_code=False)
@@ -108,9 +110,14 @@ def load_model(
     the SAE records). Otherwise ``model`` is a saved ``SparseEncoder``. A local directory whose
     modules belong to Sentence Transformers or this project loads without ``trust_remote_code``,
     and the flag is then off for everything in it; it is passed on only when the caller sets it.
+    The flag is about code: a directory can still name weights and settings to fetch, as the base
+    model of an adapter. A model of this project named by its id on the Hub, not by a directory,
+    is not recognised here and needs the flag; download it and pass the directory instead.
 
     Raises:
-        ValueError: if neither ``model`` nor ``sae`` is given.
+        ValueError: if neither ``model`` nor ``sae`` is given, or if the directory names a module
+            under ``muscari.`` that is not a module class of the installed version.
+        RuntimeError: if the installed Sentence Transformers cannot be handed module classes.
     """
     if sae:
         encoder = build_sparse_encoder(
