@@ -116,7 +116,7 @@ The list, and a run with it:
 ```bash
 muscari inspect-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
   --dataset cl-nagoya/ruri-v3-dataset-ft --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
-  --columns pos --part all --eval-tokens 2097152 --seed 42 --out latents.jsonl
+  --columns pos --holdout-part all --eval-tokens 2097152 --seed 42 --out latents.jsonl
 
 python examples/train_retriever --head sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
   --sae-masked-latents 87 786 846 ... \

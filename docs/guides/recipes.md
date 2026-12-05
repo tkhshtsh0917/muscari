@@ -168,7 +168,7 @@ pip install peft  # or the llm extra
 
 # layerN.sae.pt holds the SAE of the output of block N: --layer N+1
 muscari import-sae --weights layer13.sae.pt --layout qwen-scope --layer 14 --k 50 \
-  --base-model Qwen/Qwen3-1.7B-Base --max-seq-length 512 --out runs/qwen-scope-13
+  --model Qwen/Qwen3-1.7B-Base --max-seq-length 512 --out runs/qwen-scope-13
 
 # optional, the paper's first stage: adapt the model to bidirectional attention
 python examples/adapt_bidirectional.py --model Qwen/Qwen3-1.7B-Base \

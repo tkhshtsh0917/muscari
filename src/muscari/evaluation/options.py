@@ -17,7 +17,7 @@ from .retrieval import METRIC_DEPTH
 def _add_reranking(parser: argparse.ArgumentParser, prefix: str) -> None:
     group = parser.add_argument_group("reranking")
     group.add_argument(f"--{prefix}benchmark", choices=sorted(BENCHMARKS), help="a known reranking dataset")
-    group.add_argument(f"--{prefix}files", nargs="+", help="local reranking data, one candidate per row")
+    group.add_argument(f"--{prefix}data-files", nargs="+", help="local reranking data, one candidate per row")
     group.add_argument(f"--{prefix}split", help="split of the benchmark; default: its preset (JQaRA: test)")
     group.add_argument(f"--{prefix}query-column", default="query")
     group.add_argument(f"--{prefix}document-column", default="text")
@@ -25,14 +25,14 @@ def _add_reranking(parser: argparse.ArgumentParser, prefix: str) -> None:
     group.add_argument(f"--{prefix}group-column")
     group.add_argument(f"--{prefix}title-column")
     group.add_argument(f"--{prefix}without-title", action="store_true", help="ignore the benchmark's titles")
-    group.add_argument(f"--{prefix}queries", type=int, default=0, help="queries to sample; 0 uses all of them")
+    group.add_argument(f"--{prefix}max-queries", type=int, default=0, help="queries to sample; 0 uses all of them")
 
 
 def _add_retrieval(parser: argparse.ArgumentParser, prefix: str) -> None:
     group = parser.add_argument_group("retrieval")
     group.add_argument(f"--{prefix}retrieval", nargs="+", default=[], help="MTEB-layout datasets or directories")
     group.add_argument(f"--{prefix}retrieval-split", default="test")
-    group.add_argument(f"--{prefix}retrieval-queries", type=int, default=0, help="queries to sample; 0 uses all")
+    group.add_argument(f"--{prefix}max-retrieval-queries", type=int, default=0, help="queries to sample; 0 uses all")
     group.add_argument(f"--{prefix}top-k", type=int, default=100, help="documents kept per query")
 
 

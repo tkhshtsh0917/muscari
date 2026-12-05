@@ -58,9 +58,9 @@ def arguments(example, head: str, model: Path, data, out: Path, *extra: str):
             *("--max-steps", "3"),
             *("--batch-size", "8"),
             *("--learning-rate", "1e-3"),
-            *("--eval-files", str(rerank)),
+            *("--eval-data-files", str(rerank)),
             *("--eval-group-column", "q_id"),
-            *("--eval-queries", "0"),
+            *("--eval-max-queries", "0"),
             *("--device", "cpu"),
             *extra,
         ]

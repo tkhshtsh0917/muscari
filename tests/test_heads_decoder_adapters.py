@@ -52,7 +52,7 @@ def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(dec
             *("--lora-rank", "4", "--lora-targets", "q_proj", "v_proj"),
             *("--max-steps", "3", "--batch-size", "4", "--gradient-accumulation", "1", "--learning-rate", "1e-2"),
             *("--max-seq-length", "32", "--no-bf16", "--device", "cpu"),
-            *("--eval-files", str(rerank), "--eval-group-column", "q_id", "--eval-queries", "0"),
+            *("--eval-data-files", str(rerank), "--eval-group-column", "q_id", "--eval-max-queries", "0"),
         ]
     )
     written = example.build_parser().parse_args([f"@{recipe}", "--out", "x", "--data-files", "x"])

@@ -18,15 +18,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--weights", required=True, help="safetensors or .pt file of the SAE")
     parser.add_argument("--layout", choices=sorted(LAYOUTS), default="muscari", help="tensor names of the source")
     parser.add_argument("--k", type=int, required=True, help="active latents per token")
-    parser.add_argument("--base-model", required=True, help="the encoder the SAE was trained on")
+    parser.add_argument("--model", required=True, help="the encoder the SAE was trained on")
     parser.add_argument("--max-seq-length", type=int, required=True, help="token limit to read texts with")
     parser.add_argument("--layer", default="last_hidden_state", help="last_hidden_state or an index into hidden_states")
     parser.add_argument(
-        "--column",
-        action="append",
+        "--columns",
+        nargs="+",
         default=[],
         type=TextColumn.parse,
-        help='text column as "name:label=prompt", as in muscari train-sae --columns; repeatable',
+        help='text columns as "name:label=prompt", as in muscari train-sae --columns',
     )
     parser.add_argument("--fold-decoder-bias", action="store_true", help="the source keeps the raw encoder bias")
     parser.add_argument(
@@ -42,9 +42,9 @@ def run(args: argparse.Namespace) -> None:
         args.weights,
         args.out,
         k=args.k,
-        base_model=args.base_model,
+        base_model=args.model,
         max_seq_length=args.max_seq_length,
-        columns=args.column,
+        columns=args.columns,
         layer=args.layer,
         layout=args.layout,
         fold_decoder_bias=args.fold_decoder_bias,

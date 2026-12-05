@@ -72,7 +72,7 @@ def open_sae(args: argparse.Namespace) -> OpenedSAE:
 
     holdout_pct = args.holdout_pct if args.holdout_pct is not None else float(config.get("holdout_pct", 0.0))
     # Held-out texts only make sense for the data the SAE was trained on; other data is all new.
-    part = args.part or ("holdout" if holdout_pct > 0 and _same_data(args, config) else "all")
+    part = args.holdout_part or ("holdout" if holdout_pct > 0 and _same_data(args, config) else "all")
 
     rows = load_rows(
         dataset=args.dataset,

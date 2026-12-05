@@ -36,10 +36,9 @@ def test_an_imported_sae_encodes_and_decodes_like_the_original(importer, origina
             "import-sae",
             *("--weights", str(weights)),
             *("--k", "4"),
-            *("--base-model", "some/encoder"),
+            *("--model", "some/encoder"),
             *("--max-seq-length", "32"),
-            *("--column", "anc:query=検索クエリ: "),
-            *("--column", "pos:document=検索文書: "),
+            *("--columns", "anc:query=検索クエリ: ", "pos:document=検索文書: "),
             *("--out", str(tmp_path / "imported")),
         ]
     )
@@ -111,7 +110,7 @@ def test_a_qwen_scope_file_is_read_by_its_own_names_and_layer(importer, original
         [
             "import-sae",
             *("--weights", str(tmp_path / "layer11.sae.pt"), "--layout", "qwen-scope", "--layer", "12"),
-            *("--k", "4", "--base-model", "some/decoder", "--max-seq-length", "128", "--out", str(tmp_path / "scope")),
+            *("--k", "4", "--model", "some/decoder", "--max-seq-length", "128", "--out", str(tmp_path / "scope")),
         ]
     )
     imported = load_sae(tmp_path / "scope")

@@ -123,7 +123,7 @@ def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranki
         sae_dir, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, max_seq_length=32
     ).save(str(tmp_path / "model"))
     out = tmp_path / "eval" / "result.json"
-    common = [*("--device", "cpu"), *("--files", str(reranking_file)), *("--group-column", "q_id")]
+    common = [*("--device", "cpu"), *("--data-files", str(reranking_file)), *("--group-column", "q_id")]
 
     saved = sparse_eval.run(
         sparse_eval.build_parser().parse_args(

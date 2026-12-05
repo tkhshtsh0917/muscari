@@ -111,7 +111,7 @@ def test_evaluation_part_can_be_overridden(tiny_model_dir, data_file, tmp_path, 
             *("--sae", str(out)),
             *("--model", str(tiny_model_dir)),
             *("--data-files", str(data_file)),
-            *("--part", "all"),
+            *("--holdout-part", "all"),
             *("--eval-tokens", "500"),
             *("--device", "cpu"),
         ]

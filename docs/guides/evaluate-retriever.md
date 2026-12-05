@@ -9,7 +9,7 @@ muscari eval-retriever --model runs/ruri-v3-30m-retriever-trial/model \
   --caps full 64/256 64/128 64/64 --out runs/ruri-v3-30m-retriever-trial/eval.json
 ```
 
-- Reranking ranks each query's own candidates. For JQaRA a document is `"{title} {text}"`, as in the benchmark's own evaluator (`--without-title` drops the title); all queries of the split are used unless `--queries` draws a sample. The `dev` split serves for choosing settings, `test` for the final numbers.
+- Reranking ranks each query's own candidates. For JQaRA a document is `"{title} {text}"`, as in the benchmark's own evaluator (`--without-title` drops the title); all queries of the split are used unless `--max-queries` draws a sample. The `dev` split serves for choosing settings, `test` for the final numbers.
 - Retrieval ranks a whole corpus in the MTEB layout (configurations `corpus`, `queries`, `qrels`, or a directory with those three `.jsonl` files) and reports nDCG@10, MRR@10 and recall@100. A set whose id column is named `_id` is read as well. The corpus is streamed through the encoder and merged into a running top-100 per query, so neither the corpus vectors nor the full score matrix are kept.
 - `--caps QUERY/DOCUMENT` keeps the largest weights of each vector at inference time; `full` keeps them all. The example uses the grid of the SPARSEUP paper: queries capped at 64 terms, documents at 64, 128, 256 or not at all. Every metric comes with the active dimensions per query and per document and the FLOPS, `sum_j p_q(j) p_d(j)`.
 

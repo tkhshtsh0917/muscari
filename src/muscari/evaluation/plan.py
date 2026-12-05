@@ -21,12 +21,12 @@ from .retrieval_data import retrieval_data
 class EvaluationPlan:
     """Everything ``evaluate`` runs; the fields mirror the options of ``muscari eval-retriever``.
 
-    ``benchmark`` or ``files`` selects a reranking set; ``retrieval`` lists MTEB-layout datasets.
-    ``queries`` and ``retrieval_queries`` draw samples of that many queries; 0 uses all.
+    ``benchmark`` or ``data_files`` selects a reranking set; ``retrieval`` lists MTEB-layout datasets.
+    ``max_queries`` and ``max_retrieval_queries`` draw samples of that many queries; 0 uses all.
     """
 
     benchmark: str | None = None
-    files: Sequence[str] | None = None
+    data_files: Sequence[str] | None = None
     split: str | None = None
     query_column: str = "query"
     document_column: str = "text"
@@ -34,10 +34,10 @@ class EvaluationPlan:
     group_column: str | None = None
     title_column: str | None = None
     without_title: bool = False
-    queries: int = 0
+    max_queries: int = 0
     retrieval: Sequence[str] = ()
     retrieval_split: str = "test"
-    retrieval_queries: int = 0
+    max_retrieval_queries: int = 0
     top_k: int = 100
     caps: Sequence[Cap] = field(default_factory=lambda: [FULL])
     batch_size: int = 32
@@ -50,7 +50,7 @@ class EvaluationPlan:
 def _reranking(model: SparseEncoder, plan: EvaluationPlan, caps: list[Cap], seed: int) -> dict[str, Any]:
     examples = reranking_examples(
         benchmark=plan.benchmark,
-        data_files=plan.files,
+        data_files=plan.data_files,
         split=plan.split,
         query_column=plan.query_column,
         document_column=plan.document_column,
@@ -58,7 +58,7 @@ def _reranking(model: SparseEncoder, plan: EvaluationPlan, caps: list[Cap], seed
         group_column=plan.group_column,
         title_column=plan.title_column,
         without_title=plan.without_title,
-        max_queries=plan.queries or None,
+        max_queries=plan.max_queries or None,
         seed=seed,
     )
 
@@ -78,7 +78,7 @@ def _retrieval(model: SparseEncoder, plan: EvaluationPlan, source: str, caps: li
         source,
         split=plan.retrieval_split,
         without_title=plan.without_title,
-        max_queries=plan.retrieval_queries or None,
+        max_queries=plan.max_retrieval_queries or None,
         seed=seed,
     )
 
@@ -107,7 +107,7 @@ def evaluate(model: SparseEncoder, plan: EvaluationPlan, *, seed: int = 42) -> d
     result: dict[str, Any] = {}
     caps = list(dict.fromkeys(plan.caps))
 
-    if plan.benchmark or plan.files:
+    if plan.benchmark or plan.data_files:
         result["reranking"] = _reranking(model, plan, caps, seed)
 
     for source in plan.retrieval:

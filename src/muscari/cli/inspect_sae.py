@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_data_arguments(parser, for_training=False)
 
     parser.add_argument("--holdout-pct", type=float, help="default: the value recorded with the SAE")
-    parser.add_argument("--part", choices=SPLITS, help="default: holdout for the training data, else all")
+    parser.add_argument("--holdout-part", choices=SPLITS, help="default: holdout for the training data, else all")
     parser.add_argument("--eval-tokens", type=int, help="tokens to look at; default: max(200000, 32 * latents)")
     return parser
 
