@@ -80,6 +80,11 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
     latents in use relative to the others. ``muscari.training.losses.LoadBalancedSpladeLoss`` collects
     these terms. The softmax needs the gradient of all ``num_latents`` pre-activations of every
     token, which is recomputed chunk by chunk in the backward pass instead of being stored.
+
+    Raises:
+        ValueError: if ``activation`` or ``saturation`` is not one of the names above, if ``k``
+            is missing or outside 1 to ``num_latents`` for a Top-K head, if ``token_chunk`` is
+            not positive, or if ``masked_latents`` holds an index outside the SAE.
     """
 
     config_keys: list[str] = [

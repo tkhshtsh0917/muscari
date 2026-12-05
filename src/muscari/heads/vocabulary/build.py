@@ -56,7 +56,14 @@ def build_vocabulary_encoder(
     ``energy_center="auto"`` then takes the median log-sum-exp of the content tokens of
     ``shift_texts``. ``capacity`` caps the share of texts an entry appears in
     (``muscari.heads.capacity``).
+
+    Raises:
+        ValueError: if a shift, ``"auto"`` included, is given with a ``probability_threshold``,
+            if ``"auto"`` is asked for without ``shift_texts``, or if a setting of the head is
+            out of its range (``VocabularyPooling``). The first two are checked before the model
+            is loaded.
     """
+    _check_calibration(shift, energy_center, shift_texts, probability_threshold)
     transformer = Transformer(model_name_or_path, transformer_task="fill-mask", max_seq_length=max_seq_length)
     rescale_head(transformer, head_divisor)
 
@@ -85,6 +92,19 @@ def build_vocabulary_encoder(
     return model
 
 
+def _check_calibration(
+    shift: float | str,
+    energy_center: float | str,
+    texts: Sequence[str] | None,
+    probability_threshold: float | None,
+) -> None:
+    """Refuse a shift next to a probability threshold, which the head could not be loaded with, and "auto" without texts."""
+    if probability_threshold is not None and (shift == "auto" or float(shift) != 0):
+        raise ValueError("Use either a shift or a probability_threshold, not both.")
+    if "auto" in (shift, energy_center) and not texts:
+        raise ValueError('shift="auto" and energy_center="auto" need shift_texts.')
+
+
 def _calibrate(
     model: SparseEncoder,
     head: VocabularyPooling,
@@ -98,13 +118,9 @@ def _calibrate(
     """Set the shift and the energy center, estimating those given as ``"auto"`` from ``texts``.
 
     Raises:
-        ValueError: if a shift is asked for on a head with a probability threshold, which the head
-            itself refuses and could not be loaded with, or if ``"auto"`` has no texts to estimate from.
+        ValueError: as ``_check_calibration``.
     """
-    if head.probability_threshold is not None and (shift == "auto" or float(shift) != 0):
-        raise ValueError("Use either a shift or a probability_threshold, not both.")
-    if "auto" in (shift, energy_center) and not texts:
-        raise ValueError('shift="auto" and energy_center="auto" need shift_texts.')
+    _check_calibration(shift, energy_center, texts, head.probability_threshold)
 
     if shift == "auto":
         assert texts
