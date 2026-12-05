@@ -38,7 +38,7 @@ def build_vocabulary_encoder(
     temperature: float = 1.0,
     energy: float = 0.0,
     energy_center: float | str = 0.0,
-    saturate: bool = True,
+    saturation: str = "log1p",
     capacity: float | None = None,
     capacity_rate: float = 0.25,
     capacity_window: int = 2000,
@@ -77,13 +77,13 @@ def build_vocabulary_encoder(
         probability_threshold=probability_threshold,
         temperature=temperature,
         energy=energy,
-        saturate=saturate,
+        saturation=saturation,
         capacity=capacity,
         capacity_rate=capacity_rate,
         capacity_window=capacity_window,
     )
     if fold:
-        head.set_fold(case_space_fold(transformer.tokenizer, head.vocabulary_size))
+        head.set_fold(case_space_fold(transformer.tokenizer, head.embedding_dimension))
 
     prompts = {name: prompt for name, prompt in (("query", query_prompt), ("document", document_prompt)) if prompt}
     model = SparseEncoder(modules=[transformer, head], prompts=prompts or None, similarity_fn_name="dot", device=device)

@@ -58,7 +58,7 @@ def test_pooled_vectors_and_embeddings_match_the_cpu(tiny_model_dir, tmp_path, d
 
     for name in ("cpu", device):
         source = EncoderActivationSource.from_pretrained(str(tiny_model_dir), text_batch_size=4, device=name)
-        results[name] = pool_texts(source, load_sae(out, name), DOCUMENT_PROMPT, texts, token_chunk=16)
+        results[name] = pool_texts(source, load_sae(out, name), DOCUMENT_PROMPT, texts, chunk_size=16)
 
     for fast, exact in zip(results[device], results["cpu"], strict=True):
         assert torch.equal(fast.indices, exact.indices)
@@ -87,7 +87,7 @@ def test_retrieval_head_matches_the_cpu(device):
     from muscari.heads import SAEPooling
 
     torch.manual_seed(42)
-    reference = SAEPooling(16, 128, k=4, special_token_ids=[0], trainable=True, token_chunk=5)
+    reference = SAEPooling(16, 128, k=4, special_token_ids=[0], trainable=True, chunk_size=5)
     torch.nn.init.normal_(reference.encoder_weight)
     states = torch.randn(3, 6, 16)
     input_ids = torch.tensor([[0, 5, 6, 7, 8, 9], [0, 5, 6, 1, 1, 1], [0, 5, 6, 7, 1, 1]])
@@ -96,7 +96,7 @@ def test_retrieval_head_matches_the_cpu(device):
     results = {}
 
     for name in ("cpu", device):
-        head = SAEPooling(16, 128, k=4, special_token_ids=[0], trainable=True, token_chunk=5)
+        head = SAEPooling(16, 128, k=4, special_token_ids=[0], trainable=True, chunk_size=5)
         head.load_state_dict(reference.state_dict())
         head.to(name)
         # A fresh leaf on each device: on the CPU, ``to`` would hand back ``states`` itself.

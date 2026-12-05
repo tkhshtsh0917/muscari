@@ -67,8 +67,9 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
             is off; a latent whose factor reaches zero is switched off.
         trainable: train the SAE's encoder together with the transformer. The default keeps it
             frozen, as the Shizuku models and SPLARE do; SlideOn trains it.
-        token_chunk: content tokens processed at a time; bounds the size of the
-            ``(tokens, num_latents)`` product.
+        chunk_size: content tokens processed at a time; bounds the size of the
+            ``(tokens, num_latents)`` product. Named after the same setting of ``SpladePooling``;
+            a saved head of muscari 0.1 with ``token_chunk`` loads with it.
 
     The decoder of the SAE is not needed for retrieval and is not stored.
 
@@ -83,7 +84,7 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
 
     Raises:
         ValueError: if ``activation`` or ``saturation`` is not one of the names above, if ``k``
-            is missing or outside 1 to ``num_latents`` for a Top-K head, if ``token_chunk`` is
+            is missing or outside 1 to ``num_latents`` for a Top-K head, if ``chunk_size`` is
             not positive, or if ``masked_latents`` holds an index outside the SAE.
     """
 
@@ -99,8 +100,9 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
         "masked_latents",
         "latent_gate",
         "trainable",
-        "token_chunk",
+        "chunk_size",
     ]
+    config_key_renames = {"token_chunk": "chunk_size"}
 
     def __init__(
         self,
@@ -115,7 +117,7 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
         masked_latents: Sequence[int] | None = None,
         latent_gate: bool = False,
         trainable: bool = False,
-        token_chunk: int = 4096,
+        chunk_size: int = 4096,
     ) -> None:
         super().__init__()
         if activation not in ACTIVATIONS:
@@ -124,8 +126,8 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
             raise ValueError(f"saturation must be one of {SATURATIONS}, got {saturation!r}.")
         if activation == "topk" and (k is None or not 0 < k <= num_latents):
             raise ValueError("A Top-K head needs k between 1 and num_latents.")
-        if token_chunk < 1:
-            raise ValueError("token_chunk must be positive.")
+        if chunk_size < 1:
+            raise ValueError("chunk_size must be positive.")
 
         self.d_in = d_in
         self.num_latents = num_latents
@@ -140,7 +142,7 @@ class SAEPooling(ContentTokens, SAEForward, SavedHead):
             raise ValueError("masked_latents must be latents of the SAE, from 0 to num_latents - 1.")
         self.latent_gate = latent_gate
         self.trainable = trainable
-        self.token_chunk = token_chunk
+        self.chunk_size = chunk_size
         self.balance_terms: list[torch.Tensor] | None = None
 
         self.encoder_weight = nn.Parameter(torch.zeros(num_latents, d_in), requires_grad=trainable)

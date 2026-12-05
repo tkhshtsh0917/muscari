@@ -81,7 +81,7 @@ def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(head_module,
     folded = head_module.build_vocabulary_encoder(
         str(tiny_mlm_dir), shift=-1.0, fold=True, max_seq_length=32, device="cpu"
     )
-    size = folded[-1].vocabulary_size
+    size = folded[-1].embedding_dimension
     # The test vocabulary has neither case nor markers, so nothing folds until an index is given.
     assert torch.equal(folded[-1].fold_index, torch.arange(size)) and plain[-1].fold_index is None
     index = torch.arange(size)

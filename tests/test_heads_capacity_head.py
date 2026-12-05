@@ -16,7 +16,7 @@ def test_the_head_subtracts_the_bias_and_learns_it_only_in_training(tiny_mlm_dir
     model = build_vocabulary_encoder(
         str(tiny_mlm_dir),
         probability_threshold=0.01,
-        saturate=False,
+        saturation="none",
         capacity=0.05,
         capacity_window=200,
         max_seq_length=32,
@@ -47,7 +47,7 @@ def test_passes_without_gradients_are_not_counted(tiny_mlm_dir):
     model = build_vocabulary_encoder(
         str(tiny_mlm_dir),
         probability_threshold=0.01,
-        saturate=False,
+        saturation="none",
         capacity=0.05,
         max_seq_length=32,
         device="cpu",
@@ -68,7 +68,7 @@ def test_the_biases_are_saved_with_the_head(tiny_mlm_dir, tmp_path):
     model = build_vocabulary_encoder(
         str(tiny_mlm_dir),
         probability_threshold=0.01,
-        saturate=False,
+        saturation="none",
         capacity=0.05,
         capacity_window=50,
         max_seq_length=32,

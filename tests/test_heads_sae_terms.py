@@ -20,7 +20,7 @@ def test_the_load_balance_term_measures_how_unevenly_tokens_use_the_latents(rand
     input_ids = torch.tensor([[2, 5, 6, 7, 3], [2, 8, 9, 3, 0]])
     attention = (input_ids != 0).long()
     keep = attention.bool() & ~torch.isin(input_ids, torch.tensor(SPECIAL))
-    head = SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL, token_chunk=2).train()
+    head = SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL, chunk_size=2).train()
 
     plain = head(features_for(states, input_ids, attention))["sentence_embedding"]
     head.balance_terms = []

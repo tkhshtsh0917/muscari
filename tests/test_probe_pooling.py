@@ -16,7 +16,7 @@ TEXTS = ["東京 求人 検索", "名古屋 営業", "在宅 勤務 経験 資�
 
 def test_pooled_vectors_match_a_manual_computation(source, tmp_path):
     sae = perfect_sae(tmp_path)
-    pooled = pool_texts(source, sae, DOCUMENT_PROMPT, TEXTS, token_chunk=3)
+    pooled = pool_texts(source, sae, DOCUMENT_PROMPT, TEXTS, chunk_size=3)
 
     for text, vector in zip(TEXTS, pooled, strict=True):
         batch = source.encode_texts([DOCUMENT_PROMPT], [text])

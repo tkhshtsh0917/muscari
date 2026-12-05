@@ -19,7 +19,7 @@ from muscari.heads import SAEPooling, build_sparse_encoder  # noqa: E402
 @pytest.mark.parametrize("trainable", [False, True])
 def test_gradients_match_the_dense_computation(trainable):
     torch.manual_seed(42)
-    head = SAEPooling(8, 64, k=4, special_token_ids=[0], trainable=trainable, token_chunk=3)
+    head = SAEPooling(8, 64, k=4, special_token_ids=[0], trainable=trainable, chunk_size=3)
     torch.nn.init.normal_(head.encoder_weight)
     torch.nn.init.normal_(head.encoder_bias)
     states = torch.randn(3, 5, 8, requires_grad=True)

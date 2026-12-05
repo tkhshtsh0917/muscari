@@ -84,7 +84,7 @@ def _vocabulary_model(args: argparse.Namespace, name: str, documents: Sequence[s
         temperature=args.logit_temperature,
         energy=args.energy,
         energy_center=_energy_center(args),
-        saturate=not args.no_saturate,
+        saturation="none" if args.no_saturate else "log1p",
         capacity=args.capacity,
         capacity_rate=args.capacity_rate,
         capacity_window=args.capacity_window,

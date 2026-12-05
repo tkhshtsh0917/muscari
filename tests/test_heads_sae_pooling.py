@@ -106,7 +106,7 @@ def test_left_padding_and_a_tensor_prompt_length_are_handled():
 
 def test_an_unpadded_batch_gives_the_same_vectors_as_a_padded_one():
     torch.manual_seed(42)
-    head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9], token_chunk=2)
+    head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9], chunk_size=2)
     torch.nn.init.normal_(head.encoder_weight)
     states = torch.randn(2, 5, 8)
     input_ids = torch.tensor([[0, 5, 6, 7, 9], [0, 5, 9, 1, 1]])

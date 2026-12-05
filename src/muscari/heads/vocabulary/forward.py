@@ -15,7 +15,7 @@ from ..scores import token_scores
 class VocabularyForward:
     """Mixin with the forward pass of ``VocabularyPooling``; see that class for the attributes it reads."""
 
-    vocabulary_size: int
+    embedding_dimension: int
     shift: float
     fan_out: int | None
     masked_tokens: list[int]
@@ -23,7 +23,7 @@ class VocabularyForward:
     temperature: float
     energy: float
     energy_center: float
-    saturate: bool
+    saturation: str
     term_capacity: TermCapacity | None
     fold_index: torch.Tensor | None
     training: bool
@@ -34,7 +34,7 @@ class VocabularyForward:
     def _activate(self, scores: torch.Tensor) -> torch.Tensor:
         """The positive part of ``scores``, through ``log(1 + x)`` when the head saturates."""
         positive = F.relu(scores)
-        return torch.log1p(positive) if self.saturate else positive
+        return torch.log1p(positive) if self.saturation == "log1p" else positive
 
     def _capped(self, scores: torch.Tensor) -> torch.Tensor:
         """``scores`` less the bias of every entry that is over its capacity."""
@@ -48,7 +48,7 @@ class VocabularyForward:
         return scores - bias.to(scores.device)
 
     def forward(self, features: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
-        """Add ``sentence_embedding`` ``(batch, vocabulary_size)`` to ``features``."""
+        """Add ``sentence_embedding`` ``(batch, embedding_dimension)`` to ``features``."""
         logits, rows, batch_size = self._content_tokens(features)
         device = logits.device
 
@@ -98,8 +98,8 @@ class VocabularyForward:
         batch_size: int,
         device: torch.device,
     ) -> torch.Tensor:
-        """``(batch_size, vocabulary_size)`` maximum over each text's tokens, on ``device``."""
-        pooled = torch.zeros(batch_size, self.vocabulary_size, device=device)
+        """``(batch_size, embedding_dimension)`` maximum over each text's tokens, on ``device``."""
+        pooled = torch.zeros(batch_size, self.embedding_dimension, device=device)
         weights, rows = weights.to(device), rows.to(device)
         outputs = []
 

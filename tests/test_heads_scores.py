@@ -79,7 +79,7 @@ def test_the_head_pools_bounded_sparse_vectors(tiny_mlm_dir):
     model = build_vocabulary_encoder(
         str(tiny_mlm_dir),
         probability_threshold=threshold,
-        saturate=False,
+        saturation="none",
         max_seq_length=32,
         device="cpu",
     )

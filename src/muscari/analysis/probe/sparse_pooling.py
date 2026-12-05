@@ -16,7 +16,7 @@ class SparsePooling:
         reconstructed: ``(texts, d_in)`` sum of their reconstructions by the SAE.
     """
 
-    def __init__(self, sae: ExportedSAE, batch: EncodedBatch, token_chunk: int) -> None:
+    def __init__(self, sae: ExportedSAE, batch: EncodedBatch, chunk_size: int) -> None:
         device = sae.encoder_weight.device
         n_texts = batch.tokens_per_text.shape[0]
         self.num_latents = sae.num_latents
@@ -29,8 +29,8 @@ class SparsePooling:
 
         activations = batch.activations.to(device)
         text_index = torch.repeat_interleave(torch.arange(n_texts), batch.tokens_per_text)
-        for begin in range(0, activations.shape[0], token_chunk):
-            self._add(sae, activations[begin : begin + token_chunk], text_index[begin : begin + token_chunk])
+        for begin in range(0, activations.shape[0], chunk_size):
+            self._add(sae, activations[begin : begin + chunk_size], text_index[begin : begin + chunk_size])
 
         self._reduce(n_texts)
 

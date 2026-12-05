@@ -59,7 +59,7 @@ def pool_texts(
     sae: ExportedSAE,
     kind: str,
     texts: Sequence[str],
-    token_chunk: int = 2048,
+    chunk_size: int = 2048,
 ) -> list[PooledText]:
     """Encode ``texts`` and reduce each one to its sparse vector and its sentence embeddings.
 
@@ -77,7 +77,7 @@ def pool_texts(
         positions = order[start : start + source.text_batch_size]
         batch = source.encode_texts([kind] * len(positions), [texts[position] for position in positions])
 
-        pooling = SparsePooling(sae, batch, token_chunk)
+        pooling = SparsePooling(sae, batch, chunk_size)
         embeddings = _embeddings(batch, sae, pooling)
 
         for row, position in enumerate(positions):

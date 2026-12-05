@@ -21,7 +21,7 @@ class SAEForward:
     normalize_states: bool
     masked_latents: list[int]
     trainable: bool
-    token_chunk: int
+    chunk_size: int
     training: bool
     balance_terms: list[torch.Tensor] | None
     encoder_weight: torch.nn.Parameter
@@ -62,16 +62,16 @@ class SAEForward:
         )
 
     def _select(self, states: torch.Tensor, rows: torch.Tensor) -> tuple[list[torch.Tensor], list[torch.Tensor]]:
-        """Keys and values of the kept entries of every content token, ``token_chunk`` tokens at a time."""
+        """Keys and values of the kept entries of every content token, ``chunk_size`` tokens at a time."""
         balance = LoadBalance(self.num_latents, states, self._latent_probability) if self._balancing(states) else None
         keys, values = [], []
 
         # A model cast to half precision casts these too; the states are float32 here, so they must match.
         weight, bias = self.encoder_weight.float(), self.encoder_bias.float()
 
-        for start in range(0, states.shape[0], self.token_chunk):
-            chunk = states[start : start + self.token_chunk]
-            chunk_rows = rows[start : start + self.token_chunk]
+        for start in range(0, states.shape[0], self.chunk_size):
+            chunk = states[start : start + self.chunk_size]
+            chunk_rows = rows[start : start + self.chunk_size]
 
             if self.activation == "topk":
                 assert self.k is not None

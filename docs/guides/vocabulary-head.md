@@ -21,7 +21,7 @@ model = build_vocabulary_encoder(
     probability_threshold=1 / 64,
     energy=0.25,
     energy_center="auto",
-    saturate=False,
+    saturation="none",
     shift_texts=documents_sample,
     fan_out=12,
 )
