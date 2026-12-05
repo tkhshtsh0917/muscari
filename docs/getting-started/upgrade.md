@@ -4,7 +4,7 @@
 
 ## Saved models load as they are
 
-A head saved by 0.1, in a model directory or on the Hugging Face Hub, loads in 0.2 without changes: the old setting names in its `config.json` are read under the new ones (`token_chunk` as `chunk_size`, `vocabulary_size` as `embedding_dimension`, `saturate` as `saturation`). The model is saved with the new names the next time it is saved. An exported SAE (`sae.safetensors`, `sae_config.json`) has the same format in both versions.
+A head saved by 0.1, in a model directory or on the Hugging Face Hub, loads in 0.2 without changes: the old setting names in its `config.json` are read under the new ones (`token_chunk` as `chunk_size`, `vocabulary_size` as `embedding_dimension`, `saturate` as `saturation`). The model is saved with the new names the next time it is saved, and from then on it loads only in 0.2 or later: keep a copy saved by 0.1 for anyone who installs 0.1. An exported SAE (`sae.safetensors`, `sae_config.json`) has the same format in both versions.
 
 ## Python
 
@@ -32,7 +32,9 @@ The same holds for `build_vocabulary_encoder`, `build_asymmetric_sae_encoder` an
 | `MatryoshkaCaps(loss, levels, weights)` | `MatryoshkaCaps(loss, caps, cap_weights)` | the options `--train-caps`, `--train-cap-weights` |
 | `EvaluationPlan(files=..., queries=..., retrieval_queries=...)` | `data_files`, `max_queries`, `max_retrieval_queries` | the options below |
 
-`L1Regularizer` now counts only the vectors with more non-zero weights than `threshold`, as `FlopsLoss` does; with the default `None` it counts all of them, as before.
+With a `threshold`, `L1Regularizer` adds nothing for a vector with that many non-zero weights or fewer, which still counts in the mean over the batch, as in `FlopsLoss`; with the default `None` it penalises every vector, as before.
+
+`muscari.analysis.shared_latents` keeps its `query_prompt` and `document_prompt`: they are the texts of the two prompts, not the prompts of a model.
 
 ## Command line and scripts
 
@@ -48,4 +50,4 @@ The same holds for `build_vocabulary_encoder`, `build_asymmetric_sae_encoder` an
 
 Options are no longer taken abbreviated, so an old name is not read as the beginning of its new one: `--out` stops with an error where the option is now `--out-dir`, and `--column` where it is now `--columns` (repeated, as in 0.1, it would have kept the last value alone). Write options in full.
 
-Recipe files in `examples/train_retriever/recipes` use the 0.2 names; a recipe file written for 0.1 with one of the renamed options stops with an error naming it.
+Recipe files in `examples/train_retriever/recipes` use the 0.2 names; a recipe file written for 0.1 with one of the renamed options stops with an error naming it. Finish a run of `examples/train_retriever` with the version that started it: a run started by 0.1 and continued by 0.2 compares only the options whose names are the same in both, so a renamed option that changed would go unnoticed.

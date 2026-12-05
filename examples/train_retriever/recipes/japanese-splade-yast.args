@@ -5,7 +5,7 @@
 # of https://github.com/hotchpotch/yast at commit 5401c6c, read, not run. Each line names the
 # setting it copies; "ours" marks a choice the source does not make.
 #
-# Give on the command line: --model (the source: tohoku-nlp/bert-base-japanese-v3), --out, the
+# Give on the command line: --model (the source: tohoku-nlp/bert-base-japanese-v3), --out-dir, the
 # data with a teacher's scores between 0 and 1, and the evaluation.
 
 --head mlm                              # SPLADE-max pooling over every attended token

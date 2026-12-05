@@ -68,7 +68,7 @@ The loss is a contrastive loss with in-batch negatives and one hard negative per
 
 ## Checkpoints and results
 
-Training saves a checkpoint every tenth of the steps; started again with the same `--out`, the script reuses the evaluation before training and continues from the last checkpoint. `results.json` holds the configuration of the head, the training log and both evaluations; the model is saved in `model/`. Before training, an SAE head gives the `sparse.plain` result of `muscari probe-sae` on the same queries. Train the SAE head in float32: with `--bf16` it ended clearly lower than two float32 runs. With `sbintuitions/modernbert-ja-30m` the unshifted vocabulary head starts nearly dense and collapses within a few hundred steps under these defaults. Both results are under [Measurements](../measurements/retrieval.md).
+Training saves a checkpoint every tenth of the steps; started again with the same `--out-dir`, the script reuses the evaluation before training and continues from the last checkpoint. `results.json` holds the configuration of the head, the training log and both evaluations; the model is saved in `model/`. Before training, an SAE head gives the `sparse.plain` result of `muscari probe-sae` on the same queries. Train the SAE head in float32: with `--bf16` it ended clearly lower than two float32 runs. With `sbintuitions/modernbert-ja-30m` the unshifted vocabulary head starts nearly dense and collapses within a few hundred steps under these defaults. Both results are under [Measurements](../measurements/retrieval.md).
 
 ## More options
 

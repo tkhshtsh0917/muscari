@@ -7,7 +7,7 @@
 # code was read, not run. Each line names the setting it copies; "ours" marks a choice the
 # sources do not make.
 #
-# Give on the command line: --sae, --out, the data, the score columns of a teacher and the
+# Give on the command line: --sae, --out-dir, the data, the score columns of a teacher and the
 # evaluation.
 
 --head sae

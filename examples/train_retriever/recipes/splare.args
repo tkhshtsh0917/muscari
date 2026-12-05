@@ -6,7 +6,7 @@
 # line names the setting it copies; "ours" marks a choice the source does not make.
 #
 # Give on the command line: --sae (a published SAE of an inner layer, brought in with `muscari
-# import-sae`), --out, the data with the logits of a cross-encoder for the positive and the
+# import-sae`), --out-dir, the data with the logits of a cross-encoder for the positive and the
 # negatives, and the evaluation.
 
 --head sae                              # SAE latents in place of the vocabulary; the SAE stays frozen

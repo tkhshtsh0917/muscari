@@ -4,7 +4,7 @@
 # Sections 3.2 and 4.1. No code was released. Each line names the setting it copies; "ours"
 # marks a choice the source does not make.
 #
-# Give on the command line: --model, --out, the data and the evaluation. Measure the head first:
+# Give on the command line: --model, --out-dir, the data and the evaluation. Measure the head first:
 # `--diagnose 256 --diagnose-only` reports the mean row norm the paper's Table 1 lists.
 
 --head mlm                              # plain SPLADE-max pooling

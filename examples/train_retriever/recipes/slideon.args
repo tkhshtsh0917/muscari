@@ -5,7 +5,7 @@
 # src/slideon/modeling_slideon.py). The code was read, not run. Each line names the setting it
 # copies; "ours" marks a choice the source does not make.
 #
-# Give on the command line: --sae (trained with `muscari train-sae --normalize-inputs`), --out,
+# Give on the command line: --sae (trained with `muscari train-sae --normalize-inputs`), --out-dir,
 # the data, the score columns of a teacher, the prompts and the evaluation.
 
 --head sae

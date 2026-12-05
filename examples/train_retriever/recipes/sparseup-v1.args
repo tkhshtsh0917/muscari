@@ -5,7 +5,7 @@
 # training code is not public. Each line names the setting it copies; "ours" marks a choice the
 # source does not make.
 #
-# Give on the command line: --model, --out, the data and the evaluation. The source starts from
+# Give on the command line: --model, --out-dir, the data and the evaluation. The source starts from
 # a contrastively pre-trained encoder with ModernBERT's head grafted on: `muscari graft-head
 # --backbone ENCODER --head-from MLM_MODEL --out-dir DIR`, then --model DIR.
 

@@ -71,9 +71,10 @@ class L1Regularizer(torch.nn.Module):
     ``CachedSpladeLoss``. The weights are not negative after ReLU, so no absolute value is lost
     by summing; it is taken anyway.
 
-    ``threshold`` leaves out of the mean the vectors with at most this many non-zero weights,
-    as ``FlopsLoss`` of Sentence Transformers does with its own: a short vector is not pushed
-    to become shorter. The two take ``model`` and ``threshold`` alike.
+    ``threshold`` sets to zero the sum of a vector with at most this many non-zero weights, as
+    ``FlopsLoss`` of Sentence Transformers does with its own: a short vector is not pushed to
+    become shorter, and it still counts in the mean over the batch. The two take ``model`` and
+    ``threshold`` alike.
     """
 
     def __init__(self, model: SparseEncoder, threshold: float | None = None) -> None:

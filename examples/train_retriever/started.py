@@ -58,7 +58,7 @@ def check_options(args: argparse.Namespace, out: Path) -> None:
     if changed:
         shown = ", ".join(f"{name}: {before[name]!r} -> {given[name]!r}" for name in changed)
         raise SystemExit(
-            f"{out} was started with other options ({shown}). Use another --out, "
+            f"{out} was started with other options ({shown}). Use another --out-dir, "
             f"or delete {path.name} there to continue that run under the new options."
         )
 

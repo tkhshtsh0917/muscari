@@ -27,7 +27,8 @@ The same names mean the same thing in every command, in the Python API and in th
 | `--max-seq-length` | truncation length in tokens, special tokens included |
 | `--include-prompt` | also use the tokens of the prompt, which are left out by default |
 | `--caps QUERY/DOCUMENT` | keep that many of the largest weights of a query and of a document vector; `full` keeps all |
-| `--seed`, `--device`, `--out` | the seed, the device (`auto`, `cpu`, `cuda`, `mps`) and where the result goes |
+| `--seed`, `--device` | the seed and the device (`auto`, `cpu`, `cuda`, `mps`) |
+| `--out`, `--out-dir` | the file a command writes its result to, or the directory it writes several files to |
 
 ## Kinds of text
 

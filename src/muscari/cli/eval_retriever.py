@@ -83,7 +83,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     result |= evaluate_from_args(model, args, seed=args.seed)
     if "reranking" not in result and "retrieval" not in result:
-        raise SystemExit("Nothing to evaluate: give --benchmark, --files or --retrieval.")
+        raise SystemExit("Nothing to evaluate: give --benchmark, --data-files or --retrieval.")
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

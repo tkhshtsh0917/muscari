@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
 import pytest
 
-from muscari.cli.main import COMMANDS
+from muscari.cli.main import COMMANDS, overview_parser
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 EXAMPLE_SCRIPTS = (
@@ -82,3 +83,44 @@ def test_the_retriever_recipe_refuses_out_for_its_directory(capsys):
         build_parser().parse_args(["--head", "sae", "--model", "m", "--dataset", "d", "--out", "o"])
 
     assert "--out" in capsys.readouterr().err
+
+
+def known_options() -> set[str]:
+    """Every option of the commands, the retriever recipe and the example scripts."""
+    parsers = [overview_parser(), *(command_parser(name) for name in COMMANDS)]
+    sys.path.insert(0, str(EXAMPLES))
+    try:
+        from train_retriever.options import build_parser
+
+        parsers.append(build_parser())
+    finally:
+        sys.path.remove(str(EXAMPLES))
+
+    for name in EXAMPLE_SCRIPTS:
+        spec = importlib.util.spec_from_file_location(f"muscari_example_{name}", EXAMPLES / f"{name}.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        parsers.append(module.build_parser())
+
+    return {option for parser in parsers for action in parser._actions for option in action.option_strings}
+
+
+def mentioned_options(text: str) -> set[str]:
+    return set(re.findall(r"(?<![\w-])--[a-z][a-z0-9-]*[a-z0-9](?![a-z0-9-])", text))
+
+
+def test_recipes_and_messages_name_only_options_that_exist():
+    # The headers of the recipe files and the messages of the commands tell a user what to type.
+    sources = sorted((EXAMPLES / "train_retriever" / "recipes").glob("*.args"))
+    sources += sorted((EXAMPLES / "train_retriever").glob("*.py"))
+    sources += sorted((Path(__file__).resolve().parents[1] / "src" / "muscari" / "cli").glob("*.py"))
+    known = known_options()
+
+    unknown = {
+        f"{path.name}: {option}"
+        for path in sources
+        for option in mentioned_options(path.read_text(encoding="utf-8"))
+        if option not in known
+    }
+
+    assert not unknown

@@ -5,7 +5,7 @@
 # before, with falling learning rates and regulariser weights; this file is stage 1. Each line
 # names the setting it copies; "ours" marks a choice the card does not make.
 #
-# Give on the command line: --model (the card: sbintuitions/modernbert-ja-310m), --out, the data
+# Give on the command line: --model (the card: sbintuitions/modernbert-ja-310m), --out-dir, the data
 # and the evaluation.
 
 --head vocab

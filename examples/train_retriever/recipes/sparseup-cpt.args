@@ -5,7 +5,7 @@
 # data and the cost. Each line names what it copies; "ours" marks the rest, which is most of it.
 #
 # Give on the command line: --model (a masked-language model; the paper starts from ModernBERT),
-# --out, pairs of texts without hard negatives (--query-column and --positive-column only), and
+# --out-dir, pairs of texts without hard negatives (--query-column and --positive-column only), and
 # the evaluation. Fine-tune afterwards with: @examples/train_retriever/recipes/sparseup-v2.args --model OUT/model
 
 --head vocab

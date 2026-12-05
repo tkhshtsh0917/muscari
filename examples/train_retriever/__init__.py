@@ -18,7 +18,7 @@ evaluated as ``muscari eval-retriever`` does, whose options are taken here with 
 reranking a benchmark (``--eval-benchmark jqara --eval-split dev``), retrieval from MTEB-layout
 corpora (``--eval-retrieval``) and inference-time caps (``--eval-caps``).
 
-Training saves a checkpoint every tenth of the steps. Started again with the same ``--out``, the
+Training saves a checkpoint every tenth of the steps. Started again with the same ``--out-dir``, the
 script reuses the evaluation before training and continues from the last checkpoint.
 
     python examples/train_retriever --head sae --sae runs/sae \\

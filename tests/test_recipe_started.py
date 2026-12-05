@@ -48,7 +48,7 @@ def test_another_seed_stops_and_says_how_to_go_on(example, tiny_mlm_dir, data, t
     out = tmp_path / "out"
     run(example, tiny_mlm_dir, data, out)
 
-    with pytest.raises(SystemExit, match=r"seed: 42 -> 7\)\. Use another --out, or delete options\.json"):
+    with pytest.raises(SystemExit, match=r"seed: 42 -> 7\)\. Use another --out-dir, or delete options\.json"):
         run(example, tiny_mlm_dir, data, out, "--seed", "7")
 
     # An option the first start did not know of is not held against the second.

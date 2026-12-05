@@ -19,8 +19,8 @@ source keeps the raw ``b_enc`` and subtracts ``b_dec`` from the input instead, p
 reconstructs far better (``muscari eval-sae``).
 
     muscari import-sae --weights sae.safetensors --k 16 \\
-        --base-model sbintuitions/modernbert-ja-310m --max-seq-length 512 \\
-        --column "anc:query=検索クエリ: " --column "pos:document=検索文書: " --out runs/imported
+        --model sbintuitions/modernbert-ja-310m --max-seq-length 512 \\
+        --columns "anc:query=検索クエリ: " "pos:document=検索文書: " --out-dir runs/imported
 
 The recorded columns and prompts only tell ``eval-sae`` and ``probe-sae`` how to read texts;
 use the ones the SAE was trained with when they are known. The source is named in the config
