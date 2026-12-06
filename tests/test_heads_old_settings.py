@@ -48,3 +48,35 @@ def test_a_vocabulary_head_with_vocabulary_size_and_saturate_loads(tmp_path, sat
 def test_a_saturation_that_is_not_a_known_name_is_refused():
     with pytest.raises(ValueError, match="saturation must be one of"):
         VocabularyPooling(40, saturation="log")
+
+
+def _saved_config(head: SAEPooling | VocabularyPooling, directory: Path, extra: dict[str, object]) -> None:
+    """Save ``head`` and add ``extra`` to its config, as an edited or half-converted file would."""
+    directory.mkdir(parents=True, exist_ok=True)
+    head.save(str(directory))
+    path = directory / "config.json"
+    config = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(config | extra), encoding="utf-8")
+
+
+def test_an_old_and_a_new_name_that_agree_load(tmp_path):
+    _saved_config(SAEPooling(8, 32, k=3, chunk_size=5), tmp_path / "sae", {"token_chunk": 5})
+    _saved_config(VocabularyPooling(40, shift=1.0, saturation="none"), tmp_path / "vocab", {"saturate": False})
+
+    assert SAEPooling.load(str(tmp_path / "sae")).chunk_size == 5
+    assert VocabularyPooling.load(str(tmp_path / "vocab")).saturation == "none"
+
+
+@pytest.mark.parametrize(
+    ("head", "extra", "old"),
+    [
+        (SAEPooling(8, 32, k=3, chunk_size=5), {"token_chunk": 6}, "token_chunk"),
+        (VocabularyPooling(40, shift=1.0), {"vocabulary_size": 41}, "vocabulary_size"),
+        (VocabularyPooling(40, shift=1.0, saturation="log1p"), {"saturate": False}, "saturate"),
+    ],
+)
+def test_an_old_and_a_new_name_that_disagree_are_refused_by_name(tmp_path, head, extra, old):
+    _saved_config(head, tmp_path, extra)
+
+    with pytest.raises(ValueError, match=old):
+        type(head).load(str(tmp_path))

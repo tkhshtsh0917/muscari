@@ -18,6 +18,23 @@ class SavedHead(Module):
     def stores_weights(self) -> bool:
         return True
 
+    @classmethod
+    def load_config(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        """The saved settings, with the names of muscari 0.1 read under ``config_key_renames``.
+
+        Sentence Transformers renames an old key only when the new one is missing and leaves the old
+        one otherwise, which the constructor then refuses. A config with both is accepted here if
+        they agree, and refused with both names if they do not.
+
+        Raises:
+            ValueError: if a config holds an old and a new name with different values.
+        """
+        config: dict[str, Any] = super().load_config(*args, **kwargs)
+        for old, new in cls.config_key_renames.items():
+            if old in config and new in config:
+                drop_agreeing(config, old, new, config[old])
+        return config
+
     def save(self, output_path: str, *args: Any, safe_serialization: bool = True, **kwargs: Any) -> None:
         self.save_config(output_path)
 
@@ -53,3 +70,17 @@ class SavedHead(Module):
 
         loaded: Head = cls.load_torch_weights(model_name_or_path, model=head, **hub_kwargs)
         return loaded
+
+
+def drop_agreeing(config: dict[str, Any], old: str, new: str, old_value: Any) -> None:
+    """Drop ``old`` from ``config`` if ``old_value`` is what it says under ``new``.
+
+    Raises:
+        ValueError: naming both keys, if the two disagree.
+    """
+    if old_value != config[new]:
+        raise ValueError(
+            f"The saved config has {old!r} = {config[old]!r} (muscari 0.1) and {new!r} = {config[new]!r}; "
+            "keep one of them."
+        )
+    del config[old]

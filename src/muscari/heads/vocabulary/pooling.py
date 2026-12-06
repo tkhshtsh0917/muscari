@@ -9,7 +9,7 @@ import torch
 
 from ..capacity import TermCapacity
 from ..content import ContentTokens
-from ..persistence import SavedHead
+from ..persistence import SavedHead, drop_agreeing
 from ..sae.pooling import SATURATIONS
 from .forward import VocabularyForward
 
@@ -146,10 +146,18 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
 
     @classmethod
     def load_config(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
-        """The saved settings, with ``saturate`` (a flag in muscari 0.1) read as ``saturation``."""
+        """The saved settings, with ``saturate`` (a flag in muscari 0.1) read as ``saturation``.
+
+        Raises:
+            ValueError: if a config holds both and they disagree.
+        """
         config = super().load_config(*args, **kwargs)
-        if "saturate" in config and "saturation" not in config:
+        if "saturate" not in config:
+            return config
+        if "saturation" not in config:
             config["saturation"] = "log1p" if config.pop("saturate") else "none"
+        else:
+            drop_agreeing(config, "saturate", "saturation", "log1p" if config["saturate"] else "none")
         return config
 
     def stores_weights(self) -> bool:
