@@ -7,14 +7,14 @@ A model trained here is a Sentence Transformers `SparseEncoder`, and its vectors
 ## From a model to vectors
 
 ```python
-from sentence_transformers.sparse_encoder import SparseEncoder
+from muscari.evaluation.models import load_model
 
-model = SparseEncoder("runs/retriever/model")
+model = load_model("runs/retriever/model")  # a SparseEncoder
 documents = model.encode_document(texts, max_active_dims=256)  # (documents, dimension), sparse
 queries = model.encode_query(["名古屋の名物料理は？"], max_active_dims=64)
 ```
 
-`encode_document` and `encode_query` put the model's prompts before the texts. A vector has one dimension per vocabulary entry or per SAE latent, and a few hundred of them are not zero. `max_active_dims` keeps the largest weights only, the cap of [the evaluation](evaluate-retriever.md); leave it out to keep them all. An untrained SAE head is built with [`build_sparse_encoder`](sae-head.md#from-a-published-sae) and encodes the same way.
+`load_model` loads a model of muscari without `trust_remote_code`, from a directory or by its id on the Hugging Face Hub ([why](train-retriever.md#with-the-library)); a model whose modules are all part of Sentence Transformers loads with `SparseEncoder(...)` as well. `encode_document` and `encode_query` put the model's prompts before the texts. A vector has one dimension per vocabulary entry or per SAE latent, and a few hundred of them are not zero. `max_active_dims` keeps the largest weights only, the cap of [the evaluation](evaluate-retriever.md); leave it out to keep them all. An untrained SAE head is built with [`build_sparse_encoder`](sae-head.md#from-a-published-sae) and encodes the same way.
 
 ## Qdrant
 
@@ -76,4 +76,4 @@ results, seconds, index = semantic_search_opensearch(
 
 - **A cap on documents sets the size of the index, a cap on queries the number of lists a search reads.** How much accuracy a cap costs depends on the head: in [the measurements here](../measurements/published-sae.md#retrieval) an SAE head kept its accuracy at 64 weights per query and 256 per document, and a vocabulary head lost about 0.02 nDCG@10.
 - **Dimensions that are active in most documents make the longest lists.** For an SAE head they can be left out, at search time or in training, with [no loss in one measurement](../measurements/published-sae.md#the-same-latents-in-a-trained-retriever).
-- **Search times were not measured in this project.** FLOPS and the number of non-zero weights say how much an exact search has to read; how long an engine takes also depends on how it prunes its lists.
+- **FLOPS and the number of non-zero weights say how much an exact search has to read**; how long an engine takes also depends on how it prunes its lists. For the muscari-ja models, [a search in Lucene](../measurements/muscari-ja.md#search-time) took 2 to 10 milliseconds per query (mean, k = 100, one processor thread), and encoding a query took 0.1 to 0.3 seconds on the processor of another machine.
