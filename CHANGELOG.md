@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
+## Unreleased
+
+Documentation:
+
+- The README and the quickstart begin with a search over three documents with the published `muscari-ja-310m-sae`, under the caps 64/256, and its output.
+
 ## 0.2.0 (2026-12-06)
 
 Names follow Sentence Transformers, with no aliases: code, options and recipe files written for 0.1 stop at an old name. Models saved by 0.1, the four published ones included, still load. [Upgrading from 0.1](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/) lists every rename.

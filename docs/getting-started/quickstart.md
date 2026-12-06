@@ -12,8 +12,26 @@ To search with a trained retriever right away, load one of [the muscari-ja model
 from muscari.evaluation.models import load_model
 
 model = load_model("tkhshtsh0917/muscari-ja-310m-sae")  # or tkhshtsh0917/muscari-ja-310m-vocab
-queries = model.encode_query(["名古屋の名物料理は？"])
+
+documents = [
+    "味噌カツは名古屋の名物で、豚カツに八丁味噌のたれをかけて食べる。",
+    "富士山は静岡県と山梨県にまたがる日本一高い山である。",
+    "ひつまぶしは名古屋のうなぎ料理で、三通りの食べ方で楽しむ。",
+]
+queries = model.encode_query(["名古屋の名物料理は？"], max_active_dims=64)
+vectors = model.encode_document(documents, max_active_dims=256)
+scores = model.similarity(queries, vectors)[0]
+for score, text in sorted(zip(scores.tolist(), documents), reverse=True):
+    print(f"{score:6.2f}  {text}")
 ```
+
+```text
+ 61.60  味噌カツは名古屋の名物で、豚カツに八丁味噌のたれをかけて食べる。
+ 51.94  ひつまぶしは名古屋のうなぎ料理で、三通りの食べ方で楽しむ。
+  1.35  富士山は静岡県と山梨県にまたがる日本一高い山である。
+```
+
+The output is that of the SAE model. `max_active_dims` keeps the 64 largest weights of a query and the 256 largest of a document; with these caps the SAE model's nDCG@10 moved by 0.005 or less on [the test sets](../measurements/muscari-ja.md#test-sets), while the vocabulary model lost up to 0.053. [Use with a search engine](../guides/search-engine.md) puts the vectors in an index.
 
 ## 1. Search with an SAE, nothing trained
 

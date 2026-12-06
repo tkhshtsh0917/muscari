@@ -24,9 +24,38 @@ Python 3.11 or later. Without `[retrieval]` you get SAE training and analysis on
 
 ## Usage
 
+### Search with a published retriever
+
+[muscari-ja-310m-sae](https://huggingface.co/tkhshtsh0917/muscari-ja-310m-sae) is a Japanese retriever trained with muscari. It loads without `trust_remote_code`; the model cards pin the install to the tag `v0.2.0`.
+
+```python
+from muscari.evaluation.models import load_model
+
+model = load_model("tkhshtsh0917/muscari-ja-310m-sae")
+
+documents = [
+    "味噌カツは名古屋の名物で、豚カツに八丁味噌のたれをかけて食べる。",
+    "富士山は静岡県と山梨県にまたがる日本一高い山である。",
+    "ひつまぶしは名古屋のうなぎ料理で、三通りの食べ方で楽しむ。",
+]
+queries = model.encode_query(["名古屋の名物料理は？"], max_active_dims=64)
+vectors = model.encode_document(documents, max_active_dims=256)
+scores = model.similarity(queries, vectors)[0]
+for score, text in sorted(zip(scores.tolist(), documents), reverse=True):
+    print(f"{score:6.2f}  {text}")
+```
+
+```text
+ 61.60  味噌カツは名古屋の名物で、豚カツに八丁味噌のたれをかけて食べる。
+ 51.94  ひつまぶしは名古屋のうなぎ料理で、三通りの食べ方で楽しむ。
+  1.35  富士山は静岡県と山梨県にまたがる日本一高い山である。
+```
+
+`max_active_dims` keeps the 64 largest weights of a query and the 256 largest of a document. With these caps the SAE model's nDCG@10 moved by 0.005 or less on the test sets, while the vocabulary model lost up to 0.053: see [the measurements](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#test-sets). [Use with a search engine](https://tkhshtsh0917.github.io/muscari/guides/search-engine/) puts the vectors in an index.
+
 ### Search with an SAE, nothing trained
 
-An exported SAE on its encoder is already a `SparseEncoder`. The SAE comes from a directory or a Hugging Face Hub repository:
+An exported SAE on its encoder is already a `SparseEncoder`, before any retrieval training. The SAE comes from a directory or a Hugging Face Hub repository:
 
 ```python
 from muscari.heads import build_sparse_encoder
