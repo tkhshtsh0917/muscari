@@ -14,6 +14,7 @@ What the tests and the runs establish, and what they do not.
 - Text-level statistics, latent statistics and ranking metrics: against hand-built cases.
 - Leaving latents out of the probe: a masked latent is active in no vector, every other entry is unchanged, FLOPS falls by the latent's share, and the dense rankings stay the same.
 - The shared latents of two texts: their weights add up to the dot product of the pooled vectors, and each names the token with the largest activation.
+- Models saved by 0.1: the configs of the four published models, as the Hub serves them, load with the present names of the settings, and the module paths they name still lead to the classes. The tests hold copies of those configs; the weights are not part of it.
 - Loading an SAE from a Hugging Face Hub repository: `load_sae` and `build_sparse_encoder` read tkhshtsh0917/modernbert-ja-310m-sae-65k by its repository name, with weights equal to the local file. The tests use local directories.
 - The retrieval head: its vectors equal the probe's on the same texts; gradients equal a dense computation, for the token states and, when trainable, for the SAE's encoder; padded and unpadded batches agree; a saved model loads with the same head; three training steps on a tiny model update the transformer and leave the SAE unchanged.
 - The reranking probe and the loss recovered: an SAE that reconstructs exactly recovers 1; pooled vectors and replaced embeddings agree with a manual computation; the clean masked-language-model loss equals the model's own loss on the same masked batch.

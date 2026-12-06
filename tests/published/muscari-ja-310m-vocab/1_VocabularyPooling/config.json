@@ -1,0 +1,23 @@
+{
+    "vocabulary_size": 102400,
+    "shift": 8.312881469726562,
+    "fan_out": 16,
+    "include_prompt": false,
+    "special_token_ids": [
+        1,
+        2,
+        3,
+        4,
+        6
+    ],
+    "masked_tokens": [],
+    "fold": false,
+    "probability_threshold": null,
+    "temperature": 1.0,
+    "energy": 0.0,
+    "energy_center": 0.0,
+    "saturate": true,
+    "capacity": null,
+    "capacity_rate": 0.25,
+    "capacity_window": 2000
+}

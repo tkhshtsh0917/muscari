@@ -1,0 +1,36 @@
+{
+  "muscari_version": "0.1.0",
+  "base_model": "sbintuitions/modernbert-ja-310m",
+  "revision": null,
+  "layer": "last_hidden_state",
+  "dataset": [
+    "mqa-ja.parquet",
+    "auto-wiki-qa.parquet",
+    "wikipedia-ja.parquet",
+    "emb-baobab-passages.parquet",
+    "emb-questions.parquet"
+  ],
+  "subsets": null,
+  "split": "train",
+  "columns": {
+    "query": "",
+    "document": ""
+  },
+  "labels": {
+    "query": "query",
+    "document": "document"
+  },
+  "include_prompt": false,
+  "max_seq_length": 1024,
+  "holdout_pct": 5.0,
+  "seed": 42,
+  "trainer": "topk",
+  "tokens_trained": 999997440,
+  "train_unused_frac": 0.0,
+  "train_unused_window_tokens": 10000000,
+  "k": 16,
+  "format_version": 1,
+  "d_in": 768,
+  "num_latents": 65536,
+  "activation": "topk"
+}
