@@ -6,6 +6,15 @@ Four short steps: search with a published SAE, train an SAE of your own, train a
 pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.git"
 ```
 
+To search with a trained retriever right away, load one of [the muscari-ja models](../measurements/muscari-ja.md); the steps below show how such a model is made.
+
+```python
+from muscari.evaluation.models import load_model
+
+model = load_model("tkhshtsh0917/muscari-ja-310m-sae")  # or tkhshtsh0917/muscari-ja-310m-vocab
+queries = model.encode_query(["名古屋の名物料理は？"])
+```
+
 ## 1. Search with an SAE, nothing trained
 
 An SAE on its encoder is already a sparse encoder. `build_sparse_encoder` takes a directory or a Hugging Face Hub repository of an exported SAE and returns a Sentence Transformers `SparseEncoder`:

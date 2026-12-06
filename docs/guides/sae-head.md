@@ -28,7 +28,7 @@ from muscari.heads import build_sparse_encoder
 model = build_sparse_encoder("tkhshtsh0917/modernbert-ja-310m-sae-65k")
 ```
 
-This project publishes two SAEs: that one, of sbintuitions/modernbert-ja-310m, and [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), of cl-nagoya/ruri-v3-pt-310m. The second encoder expects a prefix before each text, which the SAE was trained with:
+This project publishes two SAEs: that one, of sbintuitions/modernbert-ja-310m, and [tkhshtsh0917/ruri-v3-pt-310m-sae-65k](https://huggingface.co/tkhshtsh0917/ruri-v3-pt-310m-sae-65k), of cl-nagoya/ruri-v3-pt-310m. The second is the head of the retriever [tkhshtsh0917/muscari-ja-310m-sae](https://huggingface.co/tkhshtsh0917/muscari-ja-310m-sae), trained with it frozen ([how](../measurements/muscari-ja.md)), so a retriever of your own on cl-nagoya/ruri-v3-pt-310m starts from there; the first is the reference of the earlier measurements here. The second encoder expects a prefix before each text, which the SAE was trained with:
 
 ```python
 model = build_sparse_encoder(

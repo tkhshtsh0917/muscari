@@ -19,7 +19,9 @@ class RecipeParser(argparse.ArgumentParser):
 
 def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--head", choices=["sae", "vocab", "mlm"], required=True)
-    parser.add_argument("--sae", help="directory of an exported SAE; required for --head sae")
+    parser.add_argument(
+        "--sae", help="directory or Hugging Face Hub repository of an exported SAE; required for --head sae"
+    )
     parser.add_argument("--trainable-sae", action="store_true", help="train the SAE encoder with the transformer")
     parser.add_argument("--sae-k", type=int, help="--head sae: latents kept per token; default: the SAE's own k")
     parser.add_argument(
