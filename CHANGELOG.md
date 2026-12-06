@@ -18,6 +18,17 @@ Changed (names follow Sentence Transformers; models saved by 0.1 still load):
 - Options are no longer taken abbreviated, in the commands and in the scripts of `examples`, so an old name is not read as the beginning of its new one: `import-sae --column a --column b`, written for 0.1, would otherwise run with the column `b` alone. An old name stops with an error.
 - The sparsity in the results of `eval-retriever` and `examples/train_retriever` is under the keys of the sparse evaluators of Sentence Transformers: `query_active_dims`, `document_active_dims` and `avg_flops` (were `l0_query`, `l0_document` and `flops`). The ranking metrics and the per-query values keep their names.
 
+Fixes:
+
+- A head config that holds both an old name of a setting (muscari 0.1) and its new name loads when the two agree, and is refused with both names when they do not; it raised a TypeError.
+- `docs/guides/search-engine.md` loads a model with `load_model`, as a model of muscari needs, and points to the search times measured for the muscari-ja models.
+- The test of the `splare` recipe is skipped where `peft` is not installed, like the other tests of optional parts.
+
+Additions:
+
+- Tests that the configs of the four published models, as the Hugging Face Hub serves them, load with the renamed settings.
+- The quickstart and "What do you want to do?" start with the published retrievers; `--sae` of `examples/train_retriever` says that it takes a Hub repository as well.
+
 ## 0.1.4 (2026-12-05)
 
 Addition:
