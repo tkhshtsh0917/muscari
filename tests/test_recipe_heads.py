@@ -28,10 +28,10 @@ def test_sae_head_starts_at_the_probe_result_and_trains(example, tiny_model_dir,
     probe = probe_reranking(source, load_sae(sae_dir), examples, query_kind=QUERY_PROMPT, document_kind=DOCUMENT_PROMPT)
     before, after = result["before"]["reranking"], result["after"]["reranking"]
     assert before["caps"]["full"]["ndcg@10"] == pytest.approx(probe["sparse"]["plain"]["ndcg@10"])
-    assert before["caps"]["full"]["l0_query"] == pytest.approx(probe["sparse"]["l0"]["query"])
-    assert before["caps"]["full"]["l0_document"] == pytest.approx(probe["sparse"]["l0"]["document"])
+    assert before["caps"]["full"]["query_active_dims"] == pytest.approx(probe["sparse"]["l0"]["query"])
+    assert before["caps"]["full"]["document_active_dims"] == pytest.approx(probe["sparse"]["l0"]["document"])
     assert (before["dimensions"], before["queries"], result["train_rows"]) == (96, 10, 24)
-    assert after["per_query"] != before["per_query"] and after["caps"]["full"]["flops"] > 0
+    assert after["per_query"] != before["per_query"] and after["caps"]["full"]["avg_flops"] > 0
     assert json.loads((tmp_path / "out" / "results.json").read_text(encoding="utf-8"))["head"] == "sae"
     assert (tmp_path / "out" / "model" / "modules.json").exists()
 
@@ -43,9 +43,9 @@ def test_mlm_head_trains_with_the_same_recipe(example, tiny_mlm_dir, data, tmp_p
     assert set(result["before"]["reranking"]["caps"]["full"]) == {
         "ndcg@10",
         "mrr@10",
-        "l0_query",
-        "l0_document",
-        "flops",
+        "query_active_dims",
+        "document_active_dims",
+        "avg_flops",
     }
     assert 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1 and result["train_seconds"] > 0
 
@@ -67,7 +67,7 @@ def test_vocabulary_head_estimates_its_shift_and_trains_with_gradcache(example, 
     assert config["fan_out"] == 4 and config["shift"] != 0 and config["special_token_ids"]
     assert result["mini_batch_size"] == 3 and len(result["train_log"]) > 0
     before = result["before"]["reranking"]["caps"]["full"]
-    assert before["l0_query"] > 0 and 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
+    assert before["query_active_dims"] > 0 and 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
 
 
 def test_the_capped_probability_head_trains_without_a_regulariser(example, tiny_mlm_dir, data, tmp_path):

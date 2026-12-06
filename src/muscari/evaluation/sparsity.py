@@ -32,11 +32,15 @@ class Sparsity:
 
 
 def sparsity_summary(queries: Sparsity, documents: Sparsity) -> dict[str, float]:
-    """Active dimensions per query and per document, and the FLOPS of scoring one against the other."""
+    """Active dimensions per query and per document, and the FLOPS of scoring one against the other.
+
+    The keys are those of the sparse evaluators of Sentence Transformers (``query_active_dims``,
+    ``avg_flops``), with ``document`` where they say ``corpus``, as everywhere in muscari.
+    """
     return {
-        "l0_query": queries.l0,
-        "l0_document": documents.l0,
-        "flops": float((queries.share * documents.share).sum()),
+        "query_active_dims": queries.l0,
+        "document_active_dims": documents.l0,
+        "avg_flops": float((queries.share * documents.share).sum()),
     }
 
 

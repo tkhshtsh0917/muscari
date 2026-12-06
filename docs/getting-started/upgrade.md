@@ -51,3 +51,7 @@ With a `threshold`, `L1Regularizer` adds nothing for a vector with that many non
 Options are no longer taken abbreviated, so an old name is not read as the beginning of its new one: `--out` stops with an error where the option is now `--out-dir`, and `--column` where it is now `--columns` (repeated, as in 0.1, it would have kept the last value alone). Write options in full.
 
 Recipe files in `examples/train_retriever/recipes` use the 0.2 names; a recipe file written for 0.1 with one of the renamed options stops with an error naming it. Finish a run of `examples/train_retriever` with the version that started it: a run started by 0.1 and continued by 0.2 compares only the options whose names are the same in both, so a renamed option that changed would go unnoticed.
+
+## Evaluation results
+
+The sparsity reported next to every metric of `eval-retriever` and `examples/train_retriever` is under the keys of the sparse evaluators of Sentence Transformers: `l0_query` is `query_active_dims`, `l0_document` is `document_active_dims` (their `corpus_active_dims`; muscari says document throughout) and `flops` is `avg_flops`. The ranking metrics (`ndcg@10`, `mrr@10`, `recall@100`) and the per-query values keep their names, so `compare-runs` reads result files of 0.1 and 0.2 alike. A script that reads the sparsity of result files of both versions has to accept both names.

@@ -71,12 +71,14 @@ def test_rerank_matches_a_direct_computation_for_every_cap(sparse_eval, mlm_mode
             assert result["per_query"][label][item.query_id] == pytest.approx(expected)
         query_share = (capped_queries > 0).double().mean(dim=0)
         document_share = (capped_documents > 0).double().mean(dim=0)
-        assert result["caps"][label]["l0_query"] == pytest.approx((capped_queries > 0).sum(1).double().mean().item())
-        assert result["caps"][label]["l0_document"] == pytest.approx(
+        assert result["caps"][label]["query_active_dims"] == pytest.approx(
+            (capped_queries > 0).sum(1).double().mean().item()
+        )
+        assert result["caps"][label]["document_active_dims"] == pytest.approx(
             (capped_documents > 0).sum(1).double().mean().item()
         )
-        assert result["caps"][label]["flops"] == pytest.approx((query_share * document_share).sum().item())
-    assert result["caps"]["3/5"]["l0_query"] <= 3 and result["caps"]["full/2"]["l0_document"] <= 2
+        assert result["caps"][label]["avg_flops"] == pytest.approx((query_share * document_share).sum().item())
+    assert result["caps"]["3/5"]["query_active_dims"] <= 3 and result["caps"]["full/2"]["document_active_dims"] <= 2
     assert result == sparse_eval.rerank(mlm_model, examples, caps=caps, chunk=1000, seed=42)  # chunks change nothing
 
 
