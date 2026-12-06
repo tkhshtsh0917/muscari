@@ -28,8 +28,8 @@ def test_sae_head_starts_at_the_probe_result_and_trains(example, tiny_model_dir,
     probe = probe_reranking(source, load_sae(sae_dir), examples, query_kind=QUERY_PROMPT, document_kind=DOCUMENT_PROMPT)
     before, after = result["before"]["reranking"], result["after"]["reranking"]
     assert before["caps"]["full"]["ndcg@10"] == pytest.approx(probe["sparse"]["plain"]["ndcg@10"])
-    assert before["caps"]["full"]["query_active_dims"] == pytest.approx(probe["sparse"]["l0"]["query"])
-    assert before["caps"]["full"]["document_active_dims"] == pytest.approx(probe["sparse"]["l0"]["document"])
+    assert before["caps"]["full"]["query_active_dims"] == pytest.approx(probe["sparse"]["query_active_dims"])
+    assert before["caps"]["full"]["document_active_dims"] == pytest.approx(probe["sparse"]["document_active_dims"])
     assert (before["dimensions"], before["queries"], result["train_rows"]) == (96, 10, 24)
     assert after["per_query"] != before["per_query"] and after["caps"]["full"]["avg_flops"] > 0
     assert json.loads((tmp_path / "out" / "results.json").read_text(encoding="utf-8"))["head"] == "sae"

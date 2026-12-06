@@ -42,7 +42,7 @@ def test_the_head_report_counts_what_the_vectors_hold(model):
     assert report["document"]["dense_dimensions"] == int((share >= 0.5).sum())
     assert report["document"]["unused_dimensions"] == int((share == 0).sum())
     assert report["document"]["flops_regulariser"] == pytest.approx(float(documents.mean(dim=0).square().sum()))
-    assert report["flops"] == pytest.approx(float(((queries > 0).float().mean(dim=0) * share).sum()))
+    assert report["avg_flops"] == pytest.approx(float(((queries > 0).float().mean(dim=0) * share).sum()))
     with pytest.raises(ValueError, match="at least one"):
         head_report(model, [], DOCUMENTS)
 

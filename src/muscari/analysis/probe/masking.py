@@ -47,7 +47,7 @@ def flops(collection: PooledCollection) -> float:
 
 
 def masked_record(collection: PooledCollection, latents: Sequence[int]) -> list[dict[str, Any]]:
-    """For each latent about to be masked: how often it is active, and its share of ``flops``."""
+    """For each latent about to be masked: how often it is active, and its share of ``avg_flops``."""
     queries, documents = text_frequencies(collection)
 
     return [
@@ -55,7 +55,7 @@ def masked_record(collection: PooledCollection, latents: Sequence[int]) -> list[
             "latent": int(latent),
             "query_frequency": float(queries[latent]),
             "document_frequency": float(documents[latent]),
-            "flops": float(queries[latent] * documents[latent]),
+            "avg_flops": float(queries[latent] * documents[latent]),
         }
         for latent in sorted(set(latents))
     ]

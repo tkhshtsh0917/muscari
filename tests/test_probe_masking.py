@@ -74,7 +74,7 @@ def test_the_probe_reports_what_it_masked_and_keeps_the_dense_rankings(source, t
     assert record["latent"] == latent
     assert record["document_frequency"] == pytest.approx(float(documents[latent]))
     assert record["query_frequency"] == pytest.approx(float(queries[latent]))
-    assert masked["sparse"]["flops"] == pytest.approx(plain["sparse"]["flops"] - record["flops"])
+    assert masked["sparse"]["avg_flops"] == pytest.approx(plain["sparse"]["avg_flops"] - record["avg_flops"])
     assert masked["dense"] == plain["dense"] and plain["sparse"]["masked_latents"] == []
     assert masked["sparse"] == {
         **probe_collection(without(collection, [latent]), EXAMPLES)["sparse"],

@@ -39,8 +39,10 @@ def _sparse_result(tally: Tally, collection: PooledCollection, bm25: LatentTermB
             "majority_latents": bm25.majority_latents,
         },
         "sum_dot": tally.totals("sum_dot"),
-        "l0": collection.mean_l0(),
-        "flops": flops(collection),
+        # The keys of the sparse evaluators of Sentence Transformers, as in eval-retriever.
+        "query_active_dims": collection.mean_l0()["query"],
+        "document_active_dims": collection.mean_l0()["document"],
+        "avg_flops": flops(collection),
     }
 
 

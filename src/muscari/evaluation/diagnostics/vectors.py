@@ -52,7 +52,7 @@ def head_report(
 
     For each side: the number of non-zero dimensions per text, its share of all dimensions
     (``density``), the weights, how many dimensions are non-zero in at least ``dense_share`` of
-    the texts and how many in none, and the value a FLOPS regulariser would see. ``flops`` is
+    the texts and how many in none, and the value a FLOPS regulariser would see. ``avg_flops`` is
     the expected number of dimensions a query and a document share, the sum over dimensions of
     the two shares of texts in which the dimension is non-zero.
     """
@@ -68,7 +68,7 @@ def head_report(
         "dense_share": dense_share,
         "query": _side(query_vectors, dense_share),
         "document": _side(document_vectors, dense_share),
-        "flops": float((shares[0] * shares[1]).sum()),
+        "avg_flops": float((shares[0] * shares[1]).sum()),
     }
 
 

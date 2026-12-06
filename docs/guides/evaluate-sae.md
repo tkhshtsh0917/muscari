@@ -54,9 +54,9 @@ Reconstruction error does not say whether what the SAE loses matters. Two measur
 | `sparse.idf` | the same with each latent weighted by its inverse document frequency among the candidate documents |
 | `sparse.bm25` | ranking by BM25 over summed activations, as Latent Terms does: the activations of a text's tokens are summed and passed through `--bm25-transform` (the square root by default), a document's weights take the place of term frequencies, and `--bm25-k1` (8) and `--bm25-b` (0.7) are the paper's defaults |
 | `sparse.sum_dot` | ranking by the dot product of the same summed weights, without the statistics of BM25 |
-| `sparse.l0` | active latents per query and per document |
-| `sparse.flops` | the sum over latents of the share of queries times the share of documents in which the latent is active |
-| `sparse.masked_latents` | the latents left out with `--masked-latents`, each with those two shares and its part of `flops` before it was removed |
+| `sparse.query_active_dims`, `sparse.document_active_dims` | active latents per query and per document, under the names `eval-retriever` and Sentence Transformers use |
+| `sparse.avg_flops` | the sum over latents of the share of queries times the share of documents in which the latent is active |
+| `sparse.masked_latents` | the latents left out with `--masked-latents`, each with those two shares and its part of `avg_flops` before it was removed |
 | `hybrid.rrf` | ranking that fuses `dense.original` and `sparse.plain`, which come from the same pass through the encoder, by reciprocal rank fusion (constant 60, nothing to tune) |
 | `hybrid.weighted` | the same two rankings fused as a weighted sum of their scores, each standardised over the query's candidates, for dense weights from 0.1 to 0.9; choose the weight on one split and report it on another |
 
@@ -123,7 +123,7 @@ muscari probe-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k --benchmark jqar
   --max-queries 100 --masked-latents 43688
 ```
 
-`sparse.flops` is the FLOPS of the pooled queries and documents, and `sparse.masked_latents` holds, for each latent left out, the share of queries and of documents it was active in and its part of the FLOPS. The dense rankings do not change. To choose the latents by how often they are active, and to compare several choices after pooling once:
+`sparse.avg_flops` is the FLOPS of the pooled queries and documents, and `sparse.masked_latents` holds, for each latent left out, the share of queries and of documents it was active in and its part of the FLOPS. The dense rankings do not change. To choose the latents by how often they are active, and to compare several choices after pooling once:
 
 ```python
 from muscari.analysis.probe import pool_collection, probe_collection, text_frequencies, without

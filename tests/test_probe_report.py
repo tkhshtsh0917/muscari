@@ -52,7 +52,7 @@ def test_a_perfect_sae_recovers_the_dense_ranking(source, tmp_path):
     assert result["dense"]["cosine"]["document"]["min"] == pytest.approx(1.0, abs=1e-5)
     assert set(result["sparse"]["plain"]) == {"ndcg@10", "mrr@10", "ndcg@10_stderr", "mrr@10_stderr"}
     assert set(result["dense"]["recovered"]) == {"ndcg@10", "mrr@10"}
-    assert 0 < result["sparse"]["l0"]["query"] <= result["sparse"]["l0"]["document"] <= 2 * HIDDEN_SIZE
+    assert 0 < result["sparse"]["query_active_dims"] <= result["sparse"]["document_active_dims"] <= 2 * HIDDEN_SIZE
     assert all(0 <= result["sparse"][name]["ndcg@10"] <= 1 for name in ("plain", "idf", "bm25", "sum_dot"))
     assert (result["sparse"]["bm25"]["k1"], result["sparse"]["bm25"]["b"]) == (8.0, 0.7)
     assert result["sparse"]["bm25"]["transform"] == "sqrt"
@@ -85,7 +85,7 @@ def test_ties_are_not_broken_by_the_order_of_the_dataset(source, tmp_path):
     # Every sparse score is zero. Ranking in dataset order would put the relevant document first.
     assert 0.1 < result["sparse"]["plain"]["mrr@10"] < 0.5
     assert 0.01 < result["sparse"]["plain"]["mrr@10_stderr"] < 0.1
-    assert result["sparse"]["l0"] == {"query": 0.0, "document": 0.0}
+    assert result["sparse"]["query_active_dims"] == result["sparse"]["document_active_dims"] == 0.0
 
 
 def test_an_empty_list_of_examples_is_rejected(source, tmp_path):
