@@ -2,9 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
-## Unreleased
+## 0.2.0 (2026-12-06)
 
-Changed (names follow Sentence Transformers; models saved by 0.1 still load):
+Names follow Sentence Transformers, with no aliases: code, options and recipe files written for 0.1 stop at an old name. Models saved by 0.1, the four published ones included, still load. [Upgrading from 0.1](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/) lists every rename.
+
+Changed:
 
 - `SAEPooling(token_chunk=...)` is `chunk_size`, as in `SpladePooling`; `muscari.analysis.probe`'s `pool_texts` takes `chunk_size` too.
 - `VocabularyPooling(vocabulary_size=...)` is `embedding_dimension`, as in `SpladePooling`, and `saturate: bool` is `saturation: "log1p" | "none"`, as in `SAEPooling`; `build_vocabulary_encoder(saturate=...)` is `saturation`. A saved head with the old names is read with the new ones (`config_key_renames`, and `saturate` turned into `saturation`).
