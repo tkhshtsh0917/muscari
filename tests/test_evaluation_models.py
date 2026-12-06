@@ -156,3 +156,20 @@ def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranki
     assert saved["reranking"]["per_query"]["full"] == untrained["reranking"]["per_query"]["full"]
     with pytest.raises(SystemExit, match="Nothing to evaluate"):
         sparse_eval.run(sparse_eval.build_parser().parse_args(["--model", str(tmp_path / "model"), "--out", str(out)]))
+
+
+def test_an_empty_prompt_removes_the_models_prompt_and_none_keeps_it(tiny_model_dir, tmp_path):
+    from muscari.heads import build_sparse_encoder
+
+    torch.manual_seed(42)
+    sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 48, 4), {"max_seq_length": 32})
+    prompts = {"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}
+    build_sparse_encoder(sae_dir, str(tiny_model_dir), prompts=prompts, device="cpu").save(str(tmp_path / "model"))
+
+    loaded = models.load_model(str(tmp_path / "model"), prompts={"query": "", "document": None}, device="cpu")
+    assert loaded.prompts.get("query", "") == "" and loaded.prompts["document"] == DOCUMENT_PROMPT
+
+    text = ["名古屋の名物料理は？"]
+    without_prompt = loaded.encode(text, convert_to_tensor=True).to_dense()
+    assert torch.equal(loaded.encode_query(text, convert_to_tensor=True).to_dense(), without_prompt)
+    assert not torch.equal(loaded.encode_document(text, convert_to_tensor=True).to_dense(), without_prompt)
