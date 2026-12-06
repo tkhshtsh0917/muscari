@@ -10,7 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from muscari.cli.main import COMMANDS, overview_parser
+# Building the parser of every command and example imports the parts for retrieval, which the core
+# install (the compatibility job without extras) does not have.
+pytest.importorskip("sentence_transformers")
+
+from muscari.cli.main import COMMANDS, overview_parser  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 EXAMPLE_SCRIPTS = (
