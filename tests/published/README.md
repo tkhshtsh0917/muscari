@@ -1,5 +1,6 @@
 Configuration files of the models published with muscari, as the Hugging Face Hub served them on
-2026-12-06 (muscari 0.1.x wrote them). `test_published_configs.py` checks that the present code still reads
+2026-12-06 (muscari 0.1.x wrote them), before the head configs of the two retrievers were saved again with
+the names of 0.2; on the Hub that earlier state is the tag `muscari-0.1`. `test_published_configs.py` checks that the present code still reads
 them; the weights are not needed for that. Do not edit these files: they stand for what is on the Hub.
 
 Each file's git blob id, which the Hub reports for it (`HfApi().model_info(repo, files_metadata=True)`, `blob_id`), so the copies can be checked against the Hub:
