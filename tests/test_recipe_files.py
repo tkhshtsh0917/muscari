@@ -24,6 +24,8 @@ RECIPES = sorted(RECIPE_DIR.glob("*.args"))
 @pytest.mark.parametrize("recipe", RECIPES, ids=lambda path: path.stem)
 def test_every_recipe_runs_on_the_test_model(example, tiny_mlm_dir, data, tmp_path, recipe):
     """A recipe is a file of options with its sources; it must parse and train end to end."""
+    if "--lora-rank" in recipe.read_text(encoding="utf-8"):
+        pytest.importorskip("peft", reason="the recipe trains low-rank adapters (the llm extra)")
     rows = [json.loads(line) for line in data[0].read_text(encoding="utf-8").splitlines()]
     scored = [{**row, "score.pos": 4.0, "score.neg": [1.0 - index for index in range(len(row["neg"]))]} for row in rows]
     train = tmp_path / "scored.jsonl"
