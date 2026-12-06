@@ -77,14 +77,14 @@ def rerank(
     *,
     caps: Sequence[Cap] = (FULL,),
     batch_size: int = 32,
-    chunk: int = 256,
+    chunk_size: int = 256,
     seed: int = 42,
     k: int = 10,
 ) -> dict[str, Any]:
     """nDCG@k and MRR@k of ranking each query's candidates, for each pair of caps.
 
     Each distinct document is encoded once. The query vectors stay on the model's device and the
-    documents are encoded ``chunk`` at a time; only the (query, candidate) pairs that are ranked
+    documents are encoded ``chunk_size`` at a time; only the (query, candidate) pairs that are ranked
     are scored, so a vocabulary-sized output, which can be nearly dense before training, is
     never held for the whole collection and no sparse tensor is built on the accelerator, whose
     sparse support varies (Apple MPS).
@@ -99,7 +99,7 @@ def rerank(
 
     capped = CappedVectors(encode(model.encode_query, queries, batch_size), caps)
     scores = torch.empty(len(caps), pairs.query.shape[0], dtype=torch.float64)
-    for start, end in chunks(len(documents), chunk, "documents"):
+    for start, end in chunks(len(documents), chunk_size, "documents"):
         vectors = encode(model.encode_document, documents[start:end], batch_size)
         _score_chunk(scores, pairs, capped, vectors, start)
 

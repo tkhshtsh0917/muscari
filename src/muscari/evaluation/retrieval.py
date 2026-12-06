@@ -51,12 +51,12 @@ def retrieve(
     caps: Sequence[Cap] = (FULL,),
     top_k: int = 100,
     batch_size: int = 32,
-    chunk: int = 1024,
+    chunk_size: int = 1024,
     k: int = METRIC_DEPTH,
 ) -> dict[str, Any]:
     """Rank the whole ``corpus`` for every query that has a relevant document in ``qrels``.
 
-    The corpus is encoded ``chunk`` documents at a time and merged into a running top-``top_k``
+    The corpus is encoded ``chunk_size`` documents at a time and merged into a running top-``top_k``
     per query on the model's device, so neither the corpus vectors nor the full score matrix
     are kept.
 
@@ -77,7 +77,7 @@ def retrieve(
     capped = CappedVectors(query_vectors, caps)
     best = [_TopK(len(query_ids), min(top_k, len(document_ids)), device) for _ in caps]
 
-    for start, end in chunks(len(document_ids), chunk, "documents"):
+    for start, end in chunks(len(document_ids), chunk_size, "documents"):
         vectors = encode(model.encode_document, [corpus[doc] for doc in document_ids[start:end]], batch_size)
         rows = torch.arange(start, end, device=device).expand(len(query_ids), -1)
 

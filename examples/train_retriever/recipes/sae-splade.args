@@ -23,7 +23,7 @@
 --margin-mse-weight 0.05                # MSE on score differences, weight 0.05
 --document-regularizer-weight 0.04      # d_flops
 --query-regularizer-weight 0.06         # q_flops
---regularizer-warmup 0.025              # flops_lambda_warmup 6000 of 240000 steps
+--regularizer-warmup-ratio 0.025              # flops_lambda_warmup 6000 of 240000 steps
 
 --learning-rate 2e-5                    # lr
 --warmup-ratio 0.0417                   # num_warmup_steps 10000 of 240000

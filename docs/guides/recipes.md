@@ -10,7 +10,7 @@ python examples/train_retriever @examples/train_retriever/recipes/slideon.args \
   --dataset your/dataset \
   --query-column query --positive-column positive --negative-column negatives \
   --positive-score-column positive_score --negative-score-column negative_scores \
-  --max-steps 2000 --regularizer-warmup 0.3
+  --max-steps 2000 --regularizer-warmup-ratio 0.3
 ```
 
 The scores must be a teacher's logits; `--teacher-probabilities` converts scores between 0 and 1. A file may hold several options per line, and `#` starts a comment.

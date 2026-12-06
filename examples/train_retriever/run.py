@@ -108,7 +108,7 @@ def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out
         train_dataset=dataset,
         loss=loss,
         callbacks=[
-            SpladeRegularizerWeightSchedulerCallback(loss, "quadratic", warmup_ratio=args.regularizer_warmup),
+            SpladeRegularizerWeightSchedulerCallback(loss, "quadratic", warmup_ratio=args.regularizer_warmup_ratio),
             *callbacks,
         ],
     )

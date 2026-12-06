@@ -20,7 +20,7 @@
 --query-regularizer-weight 0.0025       # sparsity_weight_query
 --document-regularizer l1               # regularizer_doc: L1
 --document-regularizer-weight 0.001     # sparsity_weight_doc
---regularizer-warmup 0.1                # sparsity_warmup_steps 0.1, quadratic; also raises the noise penalty
+--regularizer-warmup-ratio 0.1                # sparsity_warmup_steps 0.1, quadratic; also raises the noise penalty
 --learning-rate 2e-5                    # learning_rate
 --lr-scheduler cosine                   # lr_scheduler_type
 --warmup-ratio 0.05                     # warmup_ratio

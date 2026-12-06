@@ -29,7 +29,7 @@ RECORDED = (
     "learning_rate",
     "loss_scale",
     "loss_scale_end",
-    "loss_scale_share",
+    "loss_scale_warmup_ratio",
     "distill_weight",
     "margin_mse_weight",
     "soft_label_weight",

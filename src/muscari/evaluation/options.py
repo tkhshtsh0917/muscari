@@ -50,7 +50,7 @@ def add_evaluation_arguments(parser: argparse.ArgumentParser, *, prefix: str = "
         help="inference-time caps QUERY/DOCUMENT on the active dimensions, or full",
     )
     group.add_argument(f"--{prefix}batch-size", type=int, default=32)
-    group.add_argument(f"--{prefix}chunk", type=int, default=1024, help="texts encoded between two scorings")
+    group.add_argument(f"--{prefix}chunk-size", type=int, default=1024, help="texts encoded between two scorings")
 
 
 def plan_from_args(args: argparse.Namespace, *, prefix: str = "") -> EvaluationPlan:

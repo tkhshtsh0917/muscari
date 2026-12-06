@@ -51,7 +51,7 @@ def test_rerank_matches_a_direct_computation_for_every_cap(sparse_eval, mlm_mode
     examples = sparse_eval.reranking_examples(data_files=[str(reranking_file)], group_column="q_id")
     caps = [(None, None), (3, 5), (None, 2)]
 
-    result = sparse_eval.rerank(mlm_model, examples, caps=caps, chunk=3, seed=42)
+    result = sparse_eval.rerank(mlm_model, examples, caps=caps, chunk_size=3, seed=42)
 
     queries = list(dict.fromkeys(item.query for item in examples))
     documents = list(dict.fromkeys(document for item in examples for document in item.documents))
@@ -79,7 +79,9 @@ def test_rerank_matches_a_direct_computation_for_every_cap(sparse_eval, mlm_mode
         )
         assert result["caps"][label]["avg_flops"] == pytest.approx((query_share * document_share).sum().item())
     assert result["caps"]["3/5"]["query_active_dims"] <= 3 and result["caps"]["full/2"]["document_active_dims"] <= 2
-    assert result == sparse_eval.rerank(mlm_model, examples, caps=caps, chunk=1000, seed=42)  # chunks change nothing
+    assert result == sparse_eval.rerank(
+        mlm_model, examples, caps=caps, chunk_size=1000, seed=42
+    )  # chunks change nothing
 
 
 def test_reranking_examples_take_titles_and_samples(sparse_eval, reranking_file):
@@ -112,7 +114,7 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
     queries, corpus, qrels = sparse_eval.retrieval_data(str(retrieval_dir))
     caps = [(None, None), (4, 6)]
 
-    result = sparse_eval.retrieve(mlm_model, queries, corpus, qrels, caps=caps, top_k=12, chunk=7)
+    result = sparse_eval.retrieve(mlm_model, queries, corpus, qrels, caps=caps, top_k=12, chunk_size=7)
 
     evaluated = [query_id for query_id in queries if query_id in qrels and max(qrels[query_id].values()) > 0]
     assert (result["queries"], result["documents"]) == (10, 24) and set(result["per_query"]["full"]) == set(evaluated)

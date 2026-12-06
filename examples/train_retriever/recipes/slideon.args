@@ -22,7 +22,7 @@
 --load-balance-weight 0.01              # balance_weight
 --query-regularizer-weight 0.01         # query_flops
 --document-regularizer-weight 0.01      # document_flops
---regularizer-warmup 0.1222             # flops_ramp_steps 3000 of 24544 steps, quadratic
+--regularizer-warmup-ratio 0.1222             # flops_ramp_steps 3000 of 24544 steps, quadratic
 --train-caps 32/512 32/1024 64/512 64/1024 128/512 128/1024   # query_budgets x document_budgets, mean
 
 --learning-rate 4e-5                    # learning_rate

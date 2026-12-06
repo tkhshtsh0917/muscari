@@ -64,7 +64,7 @@ def add_training_arguments(parser: argparse.ArgumentParser) -> None:
     )
     group.add_argument("--query-regularizer-weight", type=float, help="default: --regularizer-weight")
     group.add_argument("--document-regularizer-weight", type=float, help="default: --regularizer-weight")
-    group.add_argument("--regularizer-warmup", type=float, default=0.3, help="share of steps over which it rises")
+    group.add_argument("--regularizer-warmup-ratio", type=float, default=0.3, help="share of steps over which it rises")
     group.add_argument("--loss-scale", type=float, default=1.0, help="factor on the scores inside the contrastive loss")
     group.add_argument(
         "--loss-scale-end",
@@ -72,7 +72,7 @@ def add_training_arguments(parser: argparse.ArgumentParser) -> None:
         help="move the factor from --loss-scale to this value during training, geometrically; default: constant",
     )
     group.add_argument(
-        "--loss-scale-share", type=float, default=1.0, help="share of the steps over which the factor moves"
+        "--loss-scale-warmup-ratio", type=float, default=1.0, help="share of the steps over which the factor moves"
     )
     group.add_argument(
         "--distill-weight",

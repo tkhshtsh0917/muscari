@@ -124,3 +124,90 @@ def test_recipes_and_messages_name_only_options_that_exist():
     }
 
     assert not unknown
+
+
+def retriever_recipe_parser():
+    sys.path.insert(0, str(EXAMPLES))
+    try:
+        from train_retriever.options import build_parser
+    finally:
+        sys.path.remove(str(EXAMPLES))
+
+    return build_parser()
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("--regularizer-warmup", "--regularizer-warmup-ratio"),
+        ("--loss-scale-share", "--loss-scale-warmup-ratio"),
+        ("--eval-chunk", "--eval-chunk-size"),
+    ],
+)
+def test_the_retriever_recipe_refuses_its_renamed_options(capsys, old, new):
+    base = ["--head", "sae", "--model", "m", "--dataset", "d", "--out-dir", "o"]
+    parser = retriever_recipe_parser()
+
+    with pytest.raises(SystemExit):
+        parser.parse_args([*base, old, "0.5"])
+    assert old in capsys.readouterr().err
+    assert parser.parse_args([*base, new, "1"]) is not None
+
+
+EVAL = ["--model", "m", "--benchmark", "jqara", "--out", "r.json"]
+
+
+def test_eval_retriever_refuses_chunk(capsys):
+    with pytest.raises(SystemExit):
+        command_parser("eval-retriever").parse_args([*EVAL, "--chunk", "8"])
+
+    assert "--chunk" in capsys.readouterr().err
+    args = command_parser("eval-retriever").parse_args([*EVAL, "--chunk-size", "8"])
+    assert args.chunk_size == 8
+
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+# Pages that quote other versions on purpose: the move from 0.1 and the records of past runs.
+QUOTING_PAGES = ("getting-started/upgrade.md", "about/changelog.md")
+
+
+def documented_commands() -> list[tuple[str, str, str]]:
+    """``(page, program, command line)`` for each command of muscari or of an example in the docs' shell blocks."""
+    found = []
+    for page in sorted(DOCS.rglob("*.md")):
+        name = page.relative_to(DOCS).as_posix()
+        if name.startswith("measurements/") or name in QUOTING_PAGES:
+            continue
+
+        for block in re.findall(r"```(?:bash|shell|sh)\n(.*?)```", page.read_text(encoding="utf-8"), flags=re.S):
+            for line in block.replace("\\\n", " ").splitlines():
+                match = re.match(r"\s*(?:muscari ([a-z-]+)|python (examples/[\w/]+?)(?:\.py)?)(?:\s|$)", line)
+                program = match and (match.group(1) or match.group(2))
+                if program and (
+                    match.group(1) or program == "examples/train_retriever" or program[9:] in EXAMPLE_SCRIPTS
+                ):
+                    found.append((name, program, line))
+    return found
+
+
+def program_parser(program: str):
+    if not program.startswith("examples/"):
+        return command_parser(program)
+    if program == "examples/train_retriever":
+        return retriever_recipe_parser()
+
+    spec = importlib.util.spec_from_file_location("muscari_example_doc", EXAMPLES / f"{program[9:]}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build_parser()
+
+
+def test_every_documented_command_uses_options_of_its_own():
+    # An option that exists in another command (``--out`` of eval-retriever) must not pass for train-sae.
+    commands = documented_commands()
+    unknown = []
+    for page, program, line in commands:
+        own = {option for action in program_parser(program)._actions for option in action.option_strings}
+        unknown += [f"{page}: {program} {option}" for option in mentioned_options(line) if option not in own]
+
+    assert len(commands) > 20 and not unknown

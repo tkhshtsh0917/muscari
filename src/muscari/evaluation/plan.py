@@ -41,7 +41,7 @@ class EvaluationPlan:
     top_k: int = 100
     caps: Sequence[Cap] = field(default_factory=lambda: [FULL])
     batch_size: int = 32
-    chunk: int = 1024
+    chunk_size: int = 1024
 
     def benchmark_preset(self) -> dict[str, str]:
         return BENCHMARKS.get(self.benchmark or "", {})
@@ -63,7 +63,7 @@ def _reranking(model: SparseEncoder, plan: EvaluationPlan, caps: list[Cap], seed
     )
 
     started = time.perf_counter()
-    result = rerank(model, examples, caps=caps, batch_size=plan.batch_size, chunk=plan.chunk, seed=seed)
+    result = rerank(model, examples, caps=caps, batch_size=plan.batch_size, chunk_size=plan.chunk_size, seed=seed)
     preset = plan.benchmark_preset()
 
     result["seconds"] = time.perf_counter() - started
@@ -91,7 +91,7 @@ def _retrieval(model: SparseEncoder, plan: EvaluationPlan, source: str, caps: li
         caps=caps,
         top_k=plan.top_k,
         batch_size=plan.batch_size,
-        chunk=plan.chunk,
+        chunk_size=plan.chunk_size,
     )
     result["seconds"] = time.perf_counter() - started
     return result

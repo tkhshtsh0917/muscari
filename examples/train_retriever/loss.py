@@ -100,12 +100,12 @@ def build_loss(model: SparseEncoder, args: argparse.Namespace) -> tuple[SpladeLo
         if args.head == "sae":
             raise SystemExit("--noise-tokens needs --head vocab or mlm.")
         base = TokenPenalty(base, noise_dimensions(model, args), args.noise_penalty_weight)
-        if args.regularizer_warmup > 0:
-            callbacks.append(WeightWarmup(base, "factor", args.regularizer_warmup))
+        if args.regularizer_warmup_ratio > 0:
+            callbacks.append(WeightWarmup(base, "factor", args.regularizer_warmup_ratio))
 
     if args.train_caps:
         base = MatryoshkaCaps(base, args.train_caps, args.train_cap_weights)
     if args.loss_scale_end is not None:
-        callbacks.append(LossScaleSchedule(scaled, args.loss_scale, args.loss_scale_end, args.loss_scale_share))
+        callbacks.append(LossScaleSchedule(scaled, args.loss_scale, args.loss_scale_end, args.loss_scale_warmup_ratio))
 
     return _splade_loss(model, base, args), callbacks
