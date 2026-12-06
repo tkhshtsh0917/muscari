@@ -1,3 +1,5 @@
+![muscari: learned sparse retrieval, built on Sentence Transformers](https://raw.githubusercontent.com/tkhshtsh0917/muscari/main/assets/social-preview.png)
+
 # muscari
 
 [![checks](https://github.com/tkhshtsh0917/muscari/actions/workflows/ci.yml/badge.svg)](https://github.com/tkhshtsh0917/muscari/actions/workflows/ci.yml)

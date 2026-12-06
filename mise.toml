@@ -13,13 +13,13 @@ description = "Install the exact development environment: the SAELens backend, t
 run = "uv sync --locked --extra saelens --extra retrieval --extra llm --group dev --group docs"
 
 [tasks.format]
-run = "uv run --frozen --no-sync ruff format src tests examples benchmarks scripts"
+run = "uv run --frozen --no-sync ruff format src tests examples benchmarks scripts assets/scripts"
 
 [tasks.format-check]
-run = "uv run --frozen --no-sync ruff format --check src tests examples benchmarks scripts"
+run = "uv run --frozen --no-sync ruff format --check src tests examples benchmarks scripts assets/scripts"
 
 [tasks.lint]
-run = "uv run --frozen --no-sync ruff check src tests examples benchmarks scripts"
+run = "uv run --frozen --no-sync ruff check src tests examples benchmarks scripts assets/scripts"
 
 [tasks.typecheck]
 run = "uv run --frozen --no-sync mypy"
