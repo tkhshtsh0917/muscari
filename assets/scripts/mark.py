@@ -9,6 +9,7 @@ from __future__ import annotations
 
 ROWS = (1, 2, 3, 4, 3)
 COLOURS = ("#c9bcff", "#a1a8ff", "#7681ff", "#4f5cf0", "#3b42c9")  # one per row, pale at the top
+WHITE = ("#ffffff",) * len(ROWS)  # for a coloured ground, such as the header of the documentation
 HOLLOW = frozenset({(1, 0), (2, 2), (3, 1)})  # (row, index) of the bells drawn as outlines
 GREEN = "#2fb67c"
 RADIUS, STEP_X, STEP_Y = 17.0, 38.0, 33.0
@@ -23,8 +24,8 @@ def bell(x: float, y: float, colour: str, hollow: bool) -> str:
     return f'<circle cx="{x:g}" cy="{y:g}" r="{RADIUS:g}" fill="{colour}"/>'
 
 
-def mark(x0: float = 0.0, y0: float = 0.0, scale: float = 1.0) -> str:
-    """The mark as an SVG group, in a ``SIZE`` x ``SIZE`` box placed at (x0, y0) and scaled."""
+def mark(x0: float = 0.0, y0: float = 0.0, scale: float = 1.0, colours: tuple[str, ...] = COLOURS) -> str:
+    """The mark as an SVG group, in a ``SIZE`` x ``SIZE`` box placed at (x0, y0) and scaled; ``colours`` has one per row."""
     parts = [
         f'<g transform="translate({x0:g} {y0:g}) scale({scale:g})">',
         f'<path d="M128 178 L 128 246" stroke="{GREEN}" stroke-width="10" stroke-linecap="round" fill="none"/>',
@@ -35,7 +36,7 @@ def mark(x0: float = 0.0, y0: float = 0.0, scale: float = 1.0) -> str:
         y = 30 + row * STEP_Y
         for index in range(count):
             x = SIZE / 2 + (index - (count - 1) / 2) * STEP_X
-            parts.append(bell(x, y, COLOURS[row], (row, index) in HOLLOW))
+            parts.append(bell(x, y, colours[row], (row, index) in HOLLOW))
 
     parts.append("</g>")
     return "\n".join(parts)
