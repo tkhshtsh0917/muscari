@@ -7,6 +7,7 @@ import shlex
 
 from muscari.evaluation.options import add_evaluation_arguments
 
+from .guard import add_guard_arguments
 from .options_training import add_data_arguments, add_training_arguments
 
 
@@ -125,5 +126,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_data_arguments(parser)
     add_training_arguments(parser)
+    add_guard_arguments(parser)
     add_evaluation_arguments(parser, prefix="eval-")
     return parser

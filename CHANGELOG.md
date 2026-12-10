@@ -4,6 +4,15 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 ## Unreleased
 
+Added:
+
+- `muscari.training.guard.DivergenceGuard`, a trainer callback that warns, or stops training, when the windowed training loss reaches a multiple of its lowest earlier window. The defaults are those that caught the five broken runs among this project's 64 recipe runs, with one false alarm.
+- `examples/train_retriever`: `--divergence-guard {off,warn,stop}` (default `warn`), `--guard-window`, `--guard-ratio`, `--guard-min-gap` and `--guard-keep`; `results.json` gets the field `divergence_guard`. [A run that diverges](https://tkhshtsh0917.github.io/muscari/guides/train-retriever/#a-run-that-diverges) says how often the SAE head broke with the contrastive loss alone.
+
+Changed:
+
+- `examples/train_retriever` logs the loss at least once per guard window (100 steps) while the guard watches, so `train_log` has more entries in runs longer than 2,000 steps. Training is unchanged.
+
 Documentation:
 
 - The README and the quickstart begin with a search over three documents with the published `muscari-ja-310m-sae`, under the caps 64/256, and its output.

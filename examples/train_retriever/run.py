@@ -23,6 +23,7 @@ from muscari.evaluation.options import evaluate_from_args as evaluate
 from muscari.evaluation.plan import summary
 
 from .diagnose import diagnose
+from .guard import build_guard, checkpoints_kept, logging_steps
 from .loss import build_loss
 from .model import add_lora, build_model
 from .options import build_parser
@@ -89,10 +90,10 @@ def _training_arguments(args: argparse.Namespace, dataset: Dataset, out: Path) -
         batch_sampler=BatchSamplers.NO_DUPLICATES,
         prompts={column: prompt for column, prompt in prompts.items() if prompt} or None,
         dataloader_drop_last=True,
-        logging_steps=max(1, args.max_steps // 20),
+        logging_steps=logging_steps(args),
         save_strategy="steps",
         save_steps=max(1, args.max_steps // 10),
-        save_total_limit=1,
+        save_total_limit=checkpoints_kept(args),
         report_to="none",
         seed=args.seed,
         use_cpu=args.device == "cpu",
@@ -102,6 +103,7 @@ def _training_arguments(args: argparse.Namespace, dataset: Dataset, out: Path) -
 def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out: Path) -> dict[str, Any]:
     """Train, resuming from the last checkpoint in ``out`` if there is one, and report how it went."""
     loss, callbacks = build_loss(model, args)
+    guard = build_guard(args)
     trainer = SparseEncoderTrainer(
         model=model,
         args=_training_arguments(args, dataset, out),
@@ -110,6 +112,7 @@ def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out
         callbacks=[
             SpladeRegularizerWeightSchedulerCallback(loss, "quadratic", warmup_ratio=args.regularizer_warmup_ratio),
             *callbacks,
+            *([guard] if guard else []),
         ],
     )
 
@@ -123,6 +126,7 @@ def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out
         "train_seconds": time.perf_counter() - started,
         "train_rows": len(dataset),
         "train_log": [entry for entry in trainer.state.log_history if "loss" in entry],
+        "divergence_guard": guard.report() if guard else None,
     }
 
 

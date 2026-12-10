@@ -1,6 +1,6 @@
 # muscari.training
 
-Losses, schedules and caps for training sparse retrievers. The losses and schedules require the `retrieval` extra.
+Losses, schedules, a divergence guard and caps for training sparse retrievers. The losses, schedules and the guard require the `retrieval` extra.
 
 ## Losses
 
@@ -31,6 +31,12 @@ Losses, schedules and caps for training sparse retrievers. The losses and schedu
       heading_level: 3
 
 ::: muscari.training.schedules.LossScaleSchedule
+    options:
+      heading_level: 3
+
+## Divergence guard
+
+::: muscari.training.guard.DivergenceGuard
     options:
       heading_level: 3
 
