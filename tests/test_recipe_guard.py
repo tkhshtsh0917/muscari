@@ -62,7 +62,7 @@ def test_watching_leaves_training_as_it_was_and_records_the_windows(example, tin
     )
     on = example.run(arguments(example, "sae", tiny_model_dir, data, tmp_path / "on", *common))
 
-    assert off["divergence_guard"] is None
+    assert off["divergence_guard"] is None and off["divergence_alarm"] is None and on["divergence_alarm"] is None
     assert [entry["step"] for entry in off["train_log"]] == list(range(2, 41, 2))
     report = on["divergence_guard"]
     assert report["action"] == "warn" and report["start_step"] == 2 and report["window"] == 1
@@ -79,6 +79,7 @@ def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, 
     result = _run(example, tiny_model_dir, data, sae_dir, tmp_path / "out")
 
     assert result["divergence_guard"]["alarm"]["step"] == 5
+    assert result["divergence_alarm"]["step"] == 5
     assert max(entry["step"] for entry in result["train_log"]) == 20
     # Checkpoints every 2 steps (a tenth of 20) and at the alarm; one kept until the alarm, none deleted after it.
     assert _kept(tmp_path / "out") == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
@@ -103,6 +104,25 @@ def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
     other = (*then, "--guard-ratio", "3", "--guard-window", "2", "--guard-keep", "2")
     continued = _run(example, tiny_model_dir, data, sae_dir, out, *other)
     assert continued["resumed"] and max(entry["step"] for entry in continued["train_log"]) == 20
+    assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
+
+    assert continued["divergence_alarm"]["step"] == 5
+
+
+def test_results_keep_the_recorded_alarm_when_the_guard_does_not_raise_it_again(
+    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five, monkeypatch
+):
+    out = tmp_path / "out"
+    _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
+
+    # On the second start nothing raises the alarm again: the guard's report has none, results.json still does.
+    monkeypatch.undo()
+    continued = _run(example, tiny_model_dir, data, sae_dir, out)
+
+    assert continued["divergence_guard"]["alarm"] is None
+    assert continued["divergence_alarm"]["step"] == 5 and continued["divergence_alarm"]["action"] == "stop"
+    written = json.loads((out / "results.json").read_text(encoding="utf-8"))
+    assert written["divergence_alarm"] == continued["divergence_alarm"]
     assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
 
 

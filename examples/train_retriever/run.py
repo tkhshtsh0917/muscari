@@ -128,7 +128,11 @@ def _train(
     out: Path,
     alarm: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """Train, resuming from the last checkpoint in ``out`` if there is one, and report how it went."""
+    """Train, resuming from the last checkpoint in ``out`` if there is one, and report how it went.
+
+    ``divergence_alarm`` is the alarm recorded in ``out`` at the end, from this start or an earlier one; the
+    guard's own report finds an earlier alarm only if its present settings raise it again from the log.
+    """
     loss, callbacks = build_loss(model, args)
     guard = build_guard(args, out)
     trainer = SparseEncoderTrainer(
@@ -154,6 +158,7 @@ def _train(
         "train_rows": len(dataset),
         "train_log": [entry for entry in trainer.state.log_history if "loss" in entry],
         "divergence_guard": guard.report() if guard else None,
+        "divergence_alarm": earlier_alarm(out),
     }
 
 
