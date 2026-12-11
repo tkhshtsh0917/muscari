@@ -72,6 +72,7 @@ nav = [
     { "A dense retriever next to the sparse heads" = "measurements/dense.md" },
     { "Recipes" = "measurements/recipes.md" },
     { "The muscari-ja models" = "measurements/muscari-ja.md" },
+    { "Variants after the muscari-ja models" = "measurements/variants.md" },
     { "Runs that diverged" = "measurements/divergence.md" },
   ] },
   { "About" = [

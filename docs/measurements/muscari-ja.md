@@ -181,12 +181,55 @@ JQaRA, split by whether this project's earlier measurements had used a question 
 | BM25 | 0.527 | 0.524 | 0.530 |
 
 - **Without a cap the two heads are level** on five of the seven sets; the vocabulary head is ahead on MIRACL (0.020) and JaCWIR (0.008). **At 64 / 256 the SAE head is ahead** on JQaRA (0.025), JaGovFaqs (0.015) and MIRACL (0.034), because the SAE model loses at most 0.005 to the cap on any set and the vocabulary model up to 0.054. This is the shape the selection sets showed.
-- **Against the dense ruri-v3-310m**, which its authors fine-tuned with their own recipe, both models are level on JQaRA and MIRACL, ahead on JaCWIR by 0.07 to 0.08 and on two of the NLP Journal sets by 0.01 to 0.03 (for the SAE model on title to introduction the interval reaches 0), and behind on JaGovFaqs by about 0.04. JaGovFaqs is not in the fine-tuning rows; ruri-v3-310m was not measured on its selection set, so whether the gap was visible before the test is not known.
+- **Against the dense ruri-v3-310m**, which its authors fine-tuned with their own recipe, both models are level on JQaRA and MIRACL, ahead on JaCWIR by 0.07 to 0.08 and on two of the NLP Journal sets by 0.01 to 0.03 (for the SAE model on title to introduction the interval reaches 0), and behind on JaGovFaqs by about 0.04. JaGovFaqs is not in the fine-tuning rows. ruri-v3-310m was not measured on its selection set before the test; measured later, it is 0.037 ahead there too, two thirds of it on the questions BM25 misses ([Variants after the muscari-ja models](variants.md#where-the-sparse-models-lose)).
 - **Against japanese-splade-v2** both models are ahead on JQaRA and two NLP Journal sets by 0.06 to 0.09 and behind on MIRACL by 0.03 to 0.05.
 - **The questions looked at before do not stand out**: no model scores lower on the 867 than on the 800 by more than 0.001.
 - At 8,192 tokens the two models, trained at 256, are level with ruri-v3-310m on these three sets: the six paired differences lie between −0.001 and +0.007, and every interval spans 0.
 - The intervals are read one by one, without a correction for the 42 comparisons in the table; a lower bound near 0, as for the SAE model against ruri-v3-310m on title to introduction, is weak evidence.
 - The published models state 512 tokens, the length of these measurements, as their default input length (`model_max_length` of the tokenizer configuration); they were saved with the training length, 256.
+
+## JMTEB-lite
+
+The 16 retrieval and reranking tasks of JMTEB-lite (v1), run with the MTEB library (2.27.37, `mteb.evaluate`) after the models were published, in float32 on an RTX 4090. The values are MTEB's main score, nDCG@10, on the test splits (the development split for MIRACL reranking). For the reranking tasks the sparse vectors were scored as they are, without converting them to dense arrays; on JQaRA this gave the same score as MTEB's standard path to six decimals. The lite sets are smaller than the sets of the table above, so the values differ from it. One value per model, without intervals.
+
+| Task | SAE, 512 | Vocabulary, 512 | japanese-splade-v2, 512 | SAE, 8,192 | Vocabulary, 8,192 | ruri-v3-310m, 8,192 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Jaqket (lite) | 0.749 | 0.743 | 0.703 | 0.765 | 0.718 | 0.733 |
+| Mr. TyDi (lite) | 0.609 | 0.623 | 0.650 | 0.611 | 0.622 | 0.622 |
+| JaGovFaqs | 0.730 | 0.733 | 0.725 | 0.729 | 0.732 | 0.773 |
+| NLP Journal title-abs | 0.978 | 0.980 | 0.980 | 0.978 | 0.980 | 0.979 |
+| NLP Journal title-intro | 0.892 | 0.898 | 0.804 | 0.971 | 0.973 | 0.965 |
+| NLP Journal abs-intro | 0.961 | 0.963 | 0.901 | 0.992 | 0.990 | 0.990 |
+| NLP Journal abs-article | 0.963 | 0.966 | 0.892 | 0.996 | 0.997 | 0.996 |
+| JaCWIR (lite) | 0.910 | 0.917 | 0.907 | 0.909 | 0.917 | 0.840 |
+| MIRACL (lite) | 0.692 | 0.711 | 0.744 | 0.691 | 0.711 | 0.706 |
+| Mintaka | 0.234 | 0.191 | 0.210 | 0.234 | 0.191 | 0.336 |
+| MLDR | 0.383 | 0.351 | 0.347 | 0.562 | 0.538 | 0.440 |
+| ESCI, reranking | 0.824 | 0.825 | 0.818 | 0.824 | 0.825 | 0.839 |
+| JQaRA (lite), reranking | 0.715 | 0.717 | 0.628 | 0.715 | 0.717 | 0.699 |
+| JaCWIR (lite), reranking | 0.931 | 0.936 | 0.930 | 0.930 | 0.935 | 0.876 |
+| MIRACL, reranking | 0.669 | 0.687 | 0.696 | 0.669 | 0.687 | 0.684 |
+| MLDR, reranking | 0.918 | 0.924 | 0.905 | 0.980 | 0.984 | 0.935 |
+| Mean of the 16 | 0.760 | 0.760 | 0.740 | 0.785 | 0.782 | 0.776 |
+| Mean of the 11 retrieval tasks | 0.737 | 0.734 | 0.715 | 0.767 | 0.761 | 0.762 |
+| Mean of the 5 reranking tasks | 0.811 | 0.818 | 0.795 | 0.824 | 0.830 | 0.807 |
+
+- Read at 8,192 tokens, as ruri-v3-310m was, both models are level with it or above on average. They are ahead on JaCWIR (0.07), MLDR (0.10 to 0.12) and JQaRA, and behind on JaGovFaqs (0.04), ESCI (0.015) and, by the widest margin, Mintaka (0.10 to 0.15).
+- Reading 8,192 tokens instead of 512 raised the means by 0.02 to 0.03, almost all of it on the sets with long documents (the NLP Journal introductions and articles, MLDR). The models were trained at 256 tokens.
+- japanese-splade-v2 reads at most 512 tokens. It is the highest of the three at 512 on Mr. TyDi and MIRACL.
+
+Mintaka, split by question (2,312 questions over 1,592 documents, each with one relevant document, at 512 tokens with this toolkit's evaluation code, within 0.005 of the values above; BM25 as in the test table scores 0.149):
+
+| Questions | Count | ruri-v3-310m | SAE | Vocabulary |
+| --- | ---: | ---: | ---: | ---: |
+| All | 2,312 | 0.336 | 0.234 | 0.191 |
+| BM25 finds no relevant document in its first 10 | 1,840 | 0.230 | 0.116 | 0.095 |
+| The others | 472 | 0.747 | 0.696 | 0.566 |
+| Relevant document of 1 to 7 characters | 770 | 0.355 | 0.188 | 0.116 |
+| 7 to 10 characters | 770 | 0.303 | 0.203 | 0.164 |
+| 10 to 71 characters | 772 | 0.349 | 0.312 | 0.294 |
+
+The documents of Mintaka are the names of the answers. The shorter they are, the further the sparse models fall behind the dense one: by 0.17 and 0.24 on the shortest third, and by 0.04 and 0.06 on the longest. A document of a few tokens has few non-zero weights to match.
 
 ## Search time
 

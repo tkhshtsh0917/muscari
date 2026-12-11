@@ -8,7 +8,7 @@ Added:
 
 - `muscari.training.guard.DivergenceGuard`, a trainer callback that warns, or stops training, when the windowed training loss reaches a multiple of its lowest earlier window or is not finite. The defaults caught the five broken runs among 62 of this project's retrieval training runs, with one false alarm.
 - `examples/train_retriever`: `--divergence-guard {off,warn,stop}` (default `warn`), `--guard-window`, `--guard-ratio`, `--guard-min-gap` and `--guard-keep`; `results.json` gets the field `divergence_guard`. At an alarm a checkpoint is saved and the alarm written to `divergence-alarm.json`; from then on every checkpoint is kept, also when the run is started again, and a run with an alarm is not trained on under `stop`. [A run that diverges](https://tkhshtsh0917.github.io/muscari/guides/train-retriever/#a-run-that-diverges) says how to use it.
-- [Runs that diverged](https://tkhshtsh0917.github.io/muscari/measurements/divergence/): how often this project's runs broke, the five that did, and how the guard's rule was chosen.
+- [Runs that diverged](https://tkhshtsh0917.github.io/muscari/measurements/divergence/): how often this project's runs broke, the five that did, how the guard's rule was chosen, seven runs since, and what a broken model does inside: one neuron of one feed-forward block writes a very large value into one dimension of nearly every token, and the final normalisation makes all tokens alike.
 
 Changed:
 
@@ -17,6 +17,8 @@ Changed:
 Documentation:
 
 - The README and the quickstart begin with a search over three documents with the published `muscari-ja-310m-sae`, under the caps 64/256, and its output.
+- [Variants after the muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/variants/): four changes tried in 25 short runs (the dropped FAQ rows put back, a scale per SAE latent, the SAE trained, a smaller query encoder), none of which met its rule, and where the sparse models lose to the dense ruri-v3-310m on the selection sets.
+- [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#jmteb-lite): the 16 retrieval and reranking tasks of JMTEB-lite at 512 and 8,192 tokens, and Mintaka split by question.
 
 ## 0.2.0 (2026-12-06)
 
