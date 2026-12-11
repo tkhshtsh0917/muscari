@@ -4,7 +4,7 @@ Some runs of the retrieval example break partway through: the contrastive loss j
 
 ## The runs
 
-The 68 runs whose training logs were at hand when the guard was set, each of at least 800 steps, with the contrastive loss logged every 100 steps (every 550 steps in the two final runs of the muscari-ja models). Runs on the 30M encoders and shorter runs are not among them.
+The 68 runs whose training logs were at hand when the guard was set, each of at least 800 steps, with the contrastive loss logged every 100 steps, at every step in the runs that watched for a break (averaged here over 100 steps) and every 550 steps in the two final runs of the muscari-ja models. Runs on the 30M encoders and shorter runs are not among them.
 
 | Runs | Encoder | SAE, contrastive | SAE, with KL | Vocabulary, contrastive | Vocabulary, with KL | Broken |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ A run counts as broken when its nDCG@10 after training, on the development set i
 
 ## The five broken runs
 
-All five used the SAE head of ruri-v3-pt-310m with the contrastive loss alone: 5 of the 28 such runs on that encoder. None of the 6 such runs on modernbert-ja-310m broke, nor any of the 7 SAE runs with KL or the 27 vocabulary runs.
+All five used the SAE head of ruri-v3-pt-310m with the contrastive loss alone: 5 of the 28 such runs on that encoder (the 4 of the muscari-ja models, 16 of the later comparison and 8 logged at every step). None of the 6 such runs on modernbert-ja-310m broke, nor any of the 7 SAE runs with KL or the 27 vocabulary runs.
 
 Means of the contrastive loss over windows of 100 steps:
 

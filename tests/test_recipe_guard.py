@@ -49,7 +49,7 @@ def _kept(out):
 
 
 def _run(example, tiny_model_dir, data, sae_dir, out, *extra):
-    # A ratio no tiny run reaches, so that the alarm comes only at step 6.
+    # A ratio no tiny run reaches, so that the alarm comes only at step 5.
     common = ("--sae", str(sae_dir), "--max-steps", "20", "--guard-window", "1", "--guard-ratio", "1e6")
     return example.run(arguments(example, "sae", tiny_model_dir, data, out, *common, *extra))
 
@@ -86,8 +86,9 @@ def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, 
     assert recorded["step"] == 5 and recorded["action"] == "warn"
 
 
+@pytest.mark.parametrize("then", [("--divergence-guard", "off"), ()], ids=["off", "default"])
 def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
-    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five
+    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five, then
 ):
     out = tmp_path / "out"
     stopped = _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
@@ -99,10 +100,35 @@ def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
     assert _kept(out) == [4, 5]
 
     # The guard's options may change on a second start; the recorded alarm still keeps every checkpoint.
-    other = ("--divergence-guard", "off", "--guard-ratio", "3", "--guard-window", "2", "--guard-keep", "2")
+    other = (*then, "--guard-ratio", "3", "--guard-window", "2", "--guard-keep", "2")
     continued = _run(example, tiny_model_dir, data, sae_dir, out, *other)
     assert continued["resumed"] and max(entry["step"] for entry in continued["train_log"]) == 20
     assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
+
+
+def test_an_alarm_found_in_the_log_is_recorded_again_and_warn_trains_on(
+    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five
+):
+    out = tmp_path / "out"
+    _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
+    recorded = out / "divergence-alarm.json"
+    first = json.loads(recorded.read_text(encoding="utf-8"))
+    recorded.unlink()
+
+    # The default action: the alarm is rebuilt from the checkpoint's log and written again.
+    continued = _run(example, tiny_model_dir, data, sae_dir, out)
+    assert continued["divergence_guard"]["action"] == "warn" and continued["divergence_guard"]["alarm"]["step"] == 5
+    assert json.loads(recorded.read_text(encoding="utf-8")) == {**first, "action": "warn"}
+    assert max(entry["step"] for entry in continued["train_log"]) == 20
+    assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
+
+
+def test_an_unreadable_alarm_file_is_refused_with_its_name(example, tiny_model_dir, data, sae_dir, tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "divergence-alarm.json").write_text("{", encoding="utf-8")
+    with pytest.raises(SystemExit, match="divergence-alarm.json cannot be read"):
+        _run(example, tiny_model_dir, data, sae_dir, out)
 
 
 def test_a_loss_that_is_not_finite_is_logged_and_written_as_null(example, tiny_model_dir, data, tmp_path):

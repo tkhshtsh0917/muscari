@@ -47,7 +47,7 @@ def add_guard_arguments(parser: argparse.ArgumentParser) -> None:
         "--divergence-guard",
         choices=("off", *ACTIONS),
         default=None,
-        help="watch the contrastive loss in windows and warn (default, where there is one) or stop when it jumps",
+        help="watch the contrastive loss in windows and warn or stop when it jumps (default: warn if there is one)",
     )
     group.add_argument("--guard-window", type=_positive_int, default=100, help="steps per window of the guard")
     group.add_argument(
@@ -85,30 +85,36 @@ def logging_steps(args: argparse.Namespace) -> int:
     return min(steps, args.guard_window) if watches(args) else steps
 
 
-def _text_if_not_finite(value: Any) -> Any:
-    """A number that is not finite as text, anything else as it is."""
-    return str(value) if isinstance(value, float) and not math.isfinite(value) else value
-
-
 class RecordedGuard(DivergenceGuard):
-    """The guard of a run, which also writes its alarm to ``path`` so that a second start finds it."""
+    """The guard of a run, which also writes its alarm to ``path`` so that a second start finds it.
+
+    The file holds the alarm (step, steps, value, best, reason) and the action; a value that is
+    not finite is written as null, as in ``results.json``. An existing file is not overwritten.
+    """
 
     def __init__(self, path: Path, **settings: Any) -> None:
         super().__init__(**settings)
         self.path = path
 
     def _record(self) -> None:
-        if self.alarm is not None and not self.path.exists():
-            # A value that is not finite is written as text, so that the file is strict JSON.
-            alarm = {**self.alarm, "action": self.action}
-            alarm = {key: _text_if_not_finite(value) for key, value in alarm.items()}
-            self.path.write_text(json.dumps(alarm, indent=2) + "\n", encoding="utf-8")
+        """Write the alarm, once, if there is one and no file yet."""
+        if self.alarm is None or self.path.exists():
+            return
+
+        alarm = {**self.alarm, "action": self.action}
+        alarm = {
+            key: None if isinstance(value, float) and not math.isfinite(value) else value
+            for key, value in alarm.items()
+        }
+        self.path.write_text(json.dumps(alarm, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> None:
+        """Rebuild the windows from the log history, and record an alarm found there."""
         super().on_train_begin(args, state, control, **kwargs)
         self._record()
 
     def on_log(self, args: Any, state: Any, control: Any, logs: dict[str, Any] | None = None, **kwargs: Any) -> None:
+        """Take a training log, and record an alarm it raises before the trainer saves."""
         super().on_log(args, state, control, logs=logs, **kwargs)
         self._record()
 
@@ -134,9 +140,20 @@ def build_guard(args: argparse.Namespace, out: Path) -> DivergenceGuard | None:
 
 
 def earlier_alarm(out: Path) -> dict[str, Any] | None:
-    """The alarm an earlier start of the run in ``out`` recorded, whatever the guard's settings now."""
+    """The alarm an earlier start of the run in ``out`` recorded, whatever the guard's settings now.
+
+    Raises:
+        SystemExit: the file is not the JSON the guard writes.
+    """
     path = out / ALARM_FILE
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    if not path.exists():
+        return None
+
+    try:
+        alarm = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"{path} cannot be read ({error}); delete it to start the run without an alarm.") from error
+    return alarm
 
 
 def checkpoints_kept(args: argparse.Namespace, alarm: dict[str, Any] | None) -> int | None:
@@ -152,6 +169,6 @@ def refuse_stopped(args: argparse.Namespace, out: Path, alarm: dict[str, Any] | 
     """
     if alarm and args.divergence_guard == "stop":
         raise SystemExit(
-            f"{out} holds an alarm of the divergence guard at step {alarm['step']}; its checkpoints are kept. "
-            "Start it again with --divergence-guard warn to train on, or use another --out-dir."
+            f"{out} holds an alarm of the divergence guard at step {alarm['step']} ({ALARM_FILE}); its checkpoints "
+            "are kept. Start it again with --divergence-guard warn to train on, or use another --out-dir."
         )

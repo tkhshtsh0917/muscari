@@ -27,7 +27,8 @@ class DivergenceGuard(TrainerCallback):
     The alarm is raised once: it is logged as a warning, recorded in ``alarm``, and with
     ``action="stop"`` ends training. Any limit on the number of saved checkpoints is lifted then
     (``save_total_limit = None``), so the checkpoints from before the jump stay on disk, and a
-    checkpoint is saved at the step of the alarm, whose log history holds it.
+    checkpoint is saved at the step of the alarm, whose log history holds it. That save is asked
+    for whatever ``save_strategy`` says, also when it is ``"no"``.
 
     At the start of training the windows are rebuilt from the trainer's log history, so a resumed
     run continues where it was. If that history already holds the alarm, the warning is logged
@@ -74,6 +75,7 @@ class DivergenceGuard(TrainerCallback):
             return False
 
         covered, start, self._last_step = step - self._last_step, self._last_step, step
+
         if not math.isfinite(value):
             return self._raise(step, step - start, value, "not finite")
 
@@ -109,6 +111,7 @@ class DivergenceGuard(TrainerCallback):
     def rebuild(self, log_history: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
         """Start afresh and replay a trainer's log history; the alarm it holds, if any."""
         self.reset()
+
         for entry in log_history:
             if self.key in entry and "step" in entry:
                 self.observe(int(entry["step"]), float(entry[self.key]))
