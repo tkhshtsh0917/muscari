@@ -26,7 +26,7 @@ Python 3.11 or later. Without `[retrieval]` you get SAE training and analysis on
 
 ### Search with a published retriever
 
-[muscari-ja-310m-sae](https://huggingface.co/tkhshtsh0917/muscari-ja-310m-sae) is a Japanese retriever trained with muscari. It loads without `trust_remote_code`; the model cards pin the install to the tag `v0.2.0`.
+[muscari-ja-310m-sae](https://huggingface.co/tkhshtsh0917/muscari-ja-310m-sae) is a Japanese retriever trained with muscari. It loads without `trust_remote_code`; the model cards name the release to install.
 
 ```python
 from muscari.evaluation.models import load_model

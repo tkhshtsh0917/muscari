@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
+## Unreleased
+
+Documentation:
+
+- [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/): the published models' `tokenizer.json` no longer cuts texts at 256 tokens for programs that read it directly; loading with muscari or Sentence Transformers gives the same token ids and vectors as before.
+- The README no longer names the tag the model cards install; the cards name it.
+
 ## 0.2.1 (2026-12-11)
 
 A guard against retrieval runs that diverge, and measurements made after the muscari-ja models. Code written for 0.2.0 runs unchanged; the retrieval example now watches for a diverging run by default and logs the loss more often while it does.

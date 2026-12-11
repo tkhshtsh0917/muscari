@@ -186,7 +186,7 @@ JQaRA, split by whether this project's earlier measurements had used a question 
 - **The questions looked at before do not stand out**: no model scores lower on the 867 than on the 800 by more than 0.001.
 - At 8,192 tokens the two models, trained at 256, are level with ruri-v3-310m on these three sets: the six paired differences lie between −0.001 and +0.007, and every interval spans 0.
 - The intervals are read one by one, without a correction for the 42 comparisons in the table; a lower bound near 0, as for the SAE model against ruri-v3-310m on title to introduction, is weak evidence.
-- The published models state 512 tokens, the length of these measurements, as their default input length (`model_max_length` of the tokenizer configuration); they were saved with the training length, 256.
+- The published models state 512 tokens, the length of these measurements, as their default input length (`model_max_length` of the tokenizer configuration); they were saved with the training length, 256. Until the repositories were updated with the cards for 0.2.1, their `tokenizer.json` also cut a text at 256 tokens for a program that reads that file directly with the `tokenizers` library; the setting has been removed. Loading with muscari or Sentence Transformers was not affected: for both models the token ids and the vectors of a long text are the same before and after.
 
 ## JMTEB-lite
 
