@@ -75,7 +75,7 @@ With vectors capped at 64 weights per query and 256 per document, only the three
 
 The SAE head with the contrastive loss and seed 42 trained normally to step 500 (contrastive loss 0.44 at step 100, 0.31 at step 500) and then broke down: 0.51 at step 600 with a gradient norm of 107, 1.65 at step 1,000, 3.50 at step 1,100, and between 2.8 and 4.0 afterwards, near the 4.4 of a model that cannot tell its 80 candidates apart. Its final vectors had 29 weights per query and 48 per document, with FLOPS 17: the weights gathered in a few shared latents.
 
-The break came between steps 500 and 600, as the FLOPS weight approached its full value (reached at step 600). The two other seeds of the same setting, the seven SAE runs with KL and the eight vocabulary runs did not diverge. The cause was not examined. The final SAE run uses this setting, so it was trained with a guard that stops it when the logged contrastive loss exceeds 1.0.
+The break came between steps 500 and 600, as the FLOPS weight approached its full value (reached at step 600). The two other seeds of the same setting, the seven SAE runs with KL and the eight vocabulary runs did not diverge. The cause was not examined. The final SAE run uses this setting, so it was trained with a guard that stops it when the logged contrastive loss exceeds 1.0. Later runs of the same head that broke, and the guard the retrieval example now has, are under [Runs that diverged](divergence.md).
 
 ## Final runs
 

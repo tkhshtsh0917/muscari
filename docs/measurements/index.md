@@ -13,6 +13,7 @@ Everything here was run by this project and says what happened under the stated 
 | [A dense retriever next to the sparse heads](dense.md) | one encoder, ruri-v3-pt-310m, trained as a dense retriever, with a frozen SAE head and with a grafted vocabulary head, next to the published ruri-v3-310m |
 | [Recipes](recipes.md) | one small run of seven of the nine recipes |
 | [The muscari-ja models](muscari-ja.md) | the 18 pilot runs and the two final runs behind the published retrievers muscari-ja-310m-sae and muscari-ja-310m-vocab, their test sets and search times |
+| [Runs that diverged](divergence.md) | how often 68 retrieval runs broke partway through, the five that did, and the rule of the divergence guard |
 | [Sparse backward pass](../design/pipeline.md#5-sparse-backward-pass) | step time and memory against dense autograd on CPU, MPS and CUDA |
 
 ## In short

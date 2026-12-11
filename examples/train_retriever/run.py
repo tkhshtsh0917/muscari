@@ -23,7 +23,7 @@ from muscari.evaluation.options import evaluate_from_args as evaluate
 from muscari.evaluation.plan import summary
 
 from .diagnose import diagnose
-from .guard import build_guard, checkpoints_kept, logging_steps
+from .guard import build_guard, checkpoints_kept, earlier_alarm, logging_steps, refuse_stopped, watches
 from .loss import build_loss
 from .model import add_lora, build_model
 from .options import build_parser
@@ -67,7 +67,13 @@ def _before(model: SparseEncoder, args: argparse.Namespace, out: Path) -> Any:
     return result
 
 
-def _training_arguments(args: argparse.Namespace, dataset: Dataset, out: Path) -> SparseEncoderTrainingArguments:
+def _training_arguments(
+    args: argparse.Namespace,
+    dataset: Dataset,
+    out: Path,
+    alarm: dict[str, Any] | None,
+) -> SparseEncoderTrainingArguments:
+    """The trainer's arguments; an earlier alarm of the guard keeps every checkpoint."""
     prompts = {
         column: args.query_prompt if column == "anchor" else args.document_prompt
         for column in dataset.column_names
@@ -91,22 +97,30 @@ def _training_arguments(args: argparse.Namespace, dataset: Dataset, out: Path) -
         prompts={column: prompt for column, prompt in prompts.items() if prompt} or None,
         dataloader_drop_last=True,
         logging_steps=logging_steps(args),
+        # Let a loss that is not finite reach the log, where the guard sees it; training is the same.
+        logging_nan_inf_filter=not watches(args),
         save_strategy="steps",
         save_steps=max(1, args.max_steps // 10),
-        save_total_limit=checkpoints_kept(args),
+        save_total_limit=checkpoints_kept(args, alarm),
         report_to="none",
         seed=args.seed,
         use_cpu=args.device == "cpu",
     )
 
 
-def _train(model: SparseEncoder, dataset: Dataset, args: argparse.Namespace, out: Path) -> dict[str, Any]:
+def _train(
+    model: SparseEncoder,
+    dataset: Dataset,
+    args: argparse.Namespace,
+    out: Path,
+    alarm: dict[str, Any] | None,
+) -> dict[str, Any]:
     """Train, resuming from the last checkpoint in ``out`` if there is one, and report how it went."""
     loss, callbacks = build_loss(model, args)
     guard = build_guard(args)
     trainer = SparseEncoderTrainer(
         model=model,
-        args=_training_arguments(args, dataset, out),
+        args=_training_arguments(args, dataset, out, alarm),
         train_dataset=dataset,
         loss=loss,
         callbacks=[
@@ -135,6 +149,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     check_options(args, out)
+    alarm = earlier_alarm(args, out)
+    refuse_stopped(args, out, alarm)
     dataset = _training_dataset(args)
     model = build_model(args, documents=dataset["positive"], queries=dataset["anchor"])
     record_options(args, out)
@@ -153,7 +169,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     result = settings(model, args)
     result["before"] = _before(model, args, out)
-    result |= _train(model, dataset, args, out)
+    result |= _train(model, dataset, args, out, alarm)
 
     model.eval()
     result["after"] = evaluate(model, args, prefix="eval-", seed=args.seed)

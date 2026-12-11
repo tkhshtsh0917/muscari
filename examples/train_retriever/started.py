@@ -14,9 +14,21 @@ from typing import Any
 
 from muscari.data import public_name
 
-# What a second start may change: where it writes, what it runs on, what it prints first, and how
-# the batch is split to fit the memory (the gradients are the same).
-NOT_COMPARED = ("out_dir", "device", "diagnose", "diagnose_only", "mini_batch_size")
+# What a second start may change: where it writes, what it runs on, what it prints first, how the
+# batch is split to fit the memory (the gradients are the same), and how the divergence guard
+# watches and which checkpoints it keeps (training is the same).
+NOT_COMPARED = (
+    "out_dir",
+    "device",
+    "diagnose",
+    "diagnose_only",
+    "mini_batch_size",
+    "divergence_guard",
+    "guard_window",
+    "guard_ratio",
+    "guard_min_gap",
+    "guard_keep",
+)
 
 
 def _recorded(value: Any) -> Any:
