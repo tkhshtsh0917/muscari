@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 
 import pytest
 import torch
@@ -23,14 +24,14 @@ def sae_dir(tmp_path):
 
 
 @pytest.fixture
-def alarm_at_six(monkeypatch):
-    """A tiny encoder does not diverge on cue: the alarm is raised at step 6 by hand, also when a log is replayed."""
+def alarm_at_five(monkeypatch):
+    """A tiny encoder does not diverge on cue: the alarm is raised at step 5, not a step that saves, by hand."""
     original = DivergenceGuard.observe
 
     def observe(self, step, value):
         raised = original(self, step, value)
-        if step == 6 and self.alarm is None:
-            self.alarm = {"step": 6, "steps": 1, "value": value, "best": value, "reason": "ratio"}
+        if step == 5 and self.alarm is None:
+            self.alarm = {"step": 5, "steps": 1, "value": value, "best": value, "reason": "ratio"}
             return True
         return raised
 
@@ -74,31 +75,51 @@ def test_watching_leaves_training_as_it_was_and_records_the_windows(example, tin
     assert json.loads((tmp_path / "on" / "results.json").read_text(encoding="utf-8"))["divergence_guard"] == report
 
 
-def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_six):
+def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five):
     result = _run(example, tiny_model_dir, data, sae_dir, tmp_path / "out")
 
-    assert result["divergence_guard"]["alarm"]["step"] == 6
+    assert result["divergence_guard"]["alarm"]["step"] == 5
     assert max(entry["step"] for entry in result["train_log"]) == 20
-    # Checkpoints every 2 steps (a tenth of 20); one kept until the alarm, none deleted after it.
-    assert _kept(tmp_path / "out") == [4, 6, 8, 10, 12, 14, 16, 18, 20]
+    # Checkpoints every 2 steps (a tenth of 20) and at the alarm; one kept until the alarm, none deleted after it.
+    assert _kept(tmp_path / "out") == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
+    recorded = json.loads((tmp_path / "out" / "divergence-alarm.json").read_text(encoding="utf-8"))
+    assert recorded["step"] == 5 and recorded["action"] == "warn"
 
 
-def test_a_stopped_run_stays_stopped_and_continues_with_warn(
-    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_six
+def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
+    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five
 ):
     out = tmp_path / "out"
     stopped = _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
-    assert max(entry["step"] for entry in stopped["train_log"]) == 6
-    assert _kept(out) == [4, 6]
+    assert max(entry["step"] for entry in stopped["train_log"]) == 5
+    assert _kept(out) == [4, 5]
 
-    with pytest.raises(SystemExit, match="stopped by the divergence guard at step 6"):
+    with pytest.raises(SystemExit, match="alarm of the divergence guard at step 5"):
         _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
-    assert _kept(out) == [4, 6]
+    assert _kept(out) == [4, 5]
 
-    # The guard's options may change on a second start; the earlier alarm still keeps every checkpoint.
-    continued = _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "off")
+    # The guard's options may change on a second start; the recorded alarm still keeps every checkpoint.
+    other = ("--divergence-guard", "off", "--guard-ratio", "3", "--guard-window", "2", "--guard-keep", "2")
+    continued = _run(example, tiny_model_dir, data, sae_dir, out, *other)
     assert continued["resumed"] and max(entry["step"] for entry in continued["train_log"]) == 20
-    assert _kept(out) == [4, 6, 8, 10, 12, 14, 16, 18, 20]
+    assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
+
+
+def test_a_loss_that_is_not_finite_is_logged_and_written_as_null(example, tiny_model_dir, data, tmp_path):
+    from datasets import Dataset
+    from train_retriever.run import _training_arguments, _write_json
+
+    args = arguments(example, "vocab", tiny_model_dir, data, tmp_path / "out")
+    rows = Dataset.from_dict({"anchor": ["q"], "positive": ["d"]})
+    assert _training_arguments(args, rows, tmp_path, None).logging_nan_inf_filter is False
+    args.divergence_guard = "off"
+    assert _training_arguments(args, rows, tmp_path, None).logging_nan_inf_filter is True
+
+    _write_json(tmp_path / "r.json", {"train_log": [{"loss": float("nan")}], "alarm": {"value": float("inf")}})
+    assert json.loads((tmp_path / "r.json").read_text(encoding="utf-8")) == {
+        "train_log": [{"loss": None}],
+        "alarm": {"value": None},
+    }
 
 
 @pytest.mark.parametrize(
@@ -122,9 +143,14 @@ def test_a_teacher_without_the_contrastive_loss_leaves_nothing_to_watch(example,
 
     extra = ("--max-steps", "400", "--guard-window", "5", "--distill-weight", "1", "--contrastive-weight", "0")
     args = arguments(example, "sae", tiny_model_dir, data, tmp_path / "out", *extra)
-    with pytest.warns(UserWarning, match="no contrastive loss to watch"):
-        assert build_guard(args) is None
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # not asked for: off without a word, as in the published recipes
+        assert build_guard(args, tmp_path) is None
     assert logging_steps(args) == 20  # a twentieth of the run, not one window
 
+    args.divergence_guard = "warn"
+    with pytest.warns(UserWarning, match="no contrastive loss to watch"):
+        assert build_guard(args, tmp_path) is None
+
     args.contrastive_weight = 0.5
-    assert build_guard(args) is not None and logging_steps(args) == 5
+    assert build_guard(args, tmp_path) is not None and logging_steps(args) == 5

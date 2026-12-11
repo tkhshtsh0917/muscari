@@ -26,14 +26,15 @@ class DivergenceGuard(TrainerCallback):
 
     The alarm is raised once: it is logged as a warning, recorded in ``alarm``, and with
     ``action="stop"`` ends training. Any limit on the number of saved checkpoints is lifted then
-    (``save_total_limit = None``), so the checkpoints from before the jump stay on disk.
+    (``save_total_limit = None``), so the checkpoints from before the jump stay on disk, and a
+    checkpoint is saved at the step of the alarm, whose log history holds it.
 
     At the start of training the windows are rebuilt from the trainer's log history, so a resumed
     run continues where it was. If that history already holds the alarm, the warning is logged
     again and the limit lifted again; with ``action="stop"`` training is asked to stop, which the
-    trainer checks after its first step. Transformers' trainer replaces a loss that is not finite
-    by the mean of its logging interval, or by 0, unless ``logging_nan_inf_filter=False``; set
-    that for the guard to see such a loss.
+    trainer checks after its first step. The trainers of Transformers and Sentence Transformers
+    replace a loss that is not finite by the mean of its logging interval so far, or by 0, unless
+    ``logging_nan_inf_filter=False``; set that for the guard to see such a loss.
 
     Raises:
         ValueError: if ``window`` is not positive, ``ratio`` is not a finite number above 1,
@@ -98,6 +99,7 @@ class DivergenceGuard(TrainerCallback):
         return False
 
     def _raise(self, step: int, steps: int, value: float, reason: str) -> bool:
+        """Record the alarm unless one was raised before; True if this one is new."""
         if self.alarm is not None:
             return False
 
@@ -130,6 +132,7 @@ class DivergenceGuard(TrainerCallback):
 
         if self.observe(state.global_step, float(logs[self.key])):
             self._act(args, control, "now")
+            control.should_save = True
 
     def _act(self, args: Any, control: Any, when: str) -> None:
         """Log the alarm, keep every checkpoint from here on and, with ``stop``, end training."""
@@ -139,8 +142,7 @@ class DivergenceGuard(TrainerCallback):
             logger.warning("The %s logged at step %d is %s (%s).", self.key, alarm["step"], alarm["value"], when)
         else:
             logger.warning(
-                "The %s of the %d steps up to step %d (%.4f) is at least %.1f times "
-                "its lowest earlier mean (%.4f) (%s).",
+                "The %s of the %d steps up to step %d (%.4f) is at least %g times its lowest earlier mean (%.4f) (%s).",
                 self.key,
                 alarm["steps"],
                 alarm["step"],

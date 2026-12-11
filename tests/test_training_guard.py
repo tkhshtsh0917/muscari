@@ -7,8 +7,6 @@ import math
 from types import SimpleNamespace
 
 import pytest
-
-pytest.importorskip("transformers")
 from transformers import TrainerControl
 
 from muscari.training.guard import DivergenceGuard
@@ -20,7 +18,10 @@ def fed(guard: DivergenceGuard, values: list[float], every: int = 100) -> list[i
 
 
 def logged(
-    guard: DivergenceGuard, step: int, value: float, limit: int | None = 3
+    guard: DivergenceGuard,
+    step: int,
+    value: float,
+    limit: int | None = 3,
 ) -> tuple[SimpleNamespace, TrainerControl]:
     """Pass one training log through ``on_log``; the trainer's arguments and control afterwards."""
     args, control = SimpleNamespace(save_total_limit=limit), TrainerControl()
@@ -86,7 +87,7 @@ def test_an_alarm_warns_or_stops_and_keeps_the_checkpoints(action, stops, caplog
 
     with caplog.at_level("WARNING"):
         args, control = logged(guard, 600, 0.45)
-    assert args.save_total_limit is None and control.should_training_stop is stops
+    assert args.save_total_limit is None and control.should_training_stop is stops and control.should_save
     assert "the 200 steps up to step 600" in caplog.text
 
     args, control = logged(guard, 800, 5.0)  # raised once

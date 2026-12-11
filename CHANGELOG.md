@@ -6,13 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 Added:
 
-- `muscari.training.guard.DivergenceGuard`, a trainer callback that warns, or stops training, when the windowed training loss reaches a multiple of its lowest earlier window or is not finite. The defaults caught the five broken runs among 62 of this project's recipe runs, with one false alarm.
-- `examples/train_retriever`: `--divergence-guard {off,warn,stop}` (default `warn`), `--guard-window`, `--guard-ratio`, `--guard-min-gap` and `--guard-keep`; `results.json` gets the field `divergence_guard`. After an alarm every checkpoint is kept, also when the run is started again, and a run the guard stopped is not trained on under `stop`. [A run that diverges](https://tkhshtsh0917.github.io/muscari/guides/train-retriever/#a-run-that-diverges) says how to use it.
+- `muscari.training.guard.DivergenceGuard`, a trainer callback that warns, or stops training, when the windowed training loss reaches a multiple of its lowest earlier window or is not finite. The defaults caught the five broken runs among 62 of this project's retrieval training runs, with one false alarm.
+- `examples/train_retriever`: `--divergence-guard {off,warn,stop}` (default `warn`), `--guard-window`, `--guard-ratio`, `--guard-min-gap` and `--guard-keep`; `results.json` gets the field `divergence_guard`. At an alarm a checkpoint is saved and the alarm written to `divergence-alarm.json`; from then on every checkpoint is kept, also when the run is started again, and a run with an alarm is not trained on under `stop`. [A run that diverges](https://tkhshtsh0917.github.io/muscari/guides/train-retriever/#a-run-that-diverges) says how to use it.
 - [Runs that diverged](https://tkhshtsh0917.github.io/muscari/measurements/divergence/): how often this project's runs broke, the five that did, and how the guard's rule was chosen.
 
 Changed:
 
-- `examples/train_retriever` logs the loss at least once per guard window (100 steps) while the guard watches, so `train_log` has more entries in runs longer than 2,000 steps, and leaves a loss that is not finite in the log instead of replacing it. Training is unchanged. The guard's options are not compared when a run is started again.
+- `examples/train_retriever` logs the loss at least once per guard window (100 steps) while the guard watches, so `train_log` has more entries in runs longer than 2,000 steps, and leaves a loss that is not finite in the log instead of replacing it; `results.json` holds such a value as `null`. Training is unchanged. The guard's options are not compared when a run is started again.
 
 Documentation:
 

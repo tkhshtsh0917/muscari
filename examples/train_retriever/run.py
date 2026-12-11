@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -51,8 +52,20 @@ def _training_dataset(args: argparse.Namespace) -> Dataset:
     return training_rows(rows, args)
 
 
+def _strict(value: Any) -> Any:
+    """``value`` with each number that is not finite (a diverged loss) as None, so that the file is strict JSON."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _strict(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [_strict(item) for item in value]
+
+    return value
+
+
 def _write_json(path: Path, value: Any) -> None:
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(_strict(value), ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def _before(model: SparseEncoder, args: argparse.Namespace, out: Path) -> Any:
@@ -117,7 +130,7 @@ def _train(
 ) -> dict[str, Any]:
     """Train, resuming from the last checkpoint in ``out`` if there is one, and report how it went."""
     loss, callbacks = build_loss(model, args)
-    guard = build_guard(args)
+    guard = build_guard(args, out)
     trainer = SparseEncoderTrainer(
         model=model,
         args=_training_arguments(args, dataset, out, alarm),
@@ -149,7 +162,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     check_options(args, out)
-    alarm = earlier_alarm(args, out)
+    alarm = earlier_alarm(out)
     refuse_stopped(args, out, alarm)
     dataset = _training_dataset(args)
     model = build_model(args, documents=dataset["positive"], queries=dataset["anchor"])
