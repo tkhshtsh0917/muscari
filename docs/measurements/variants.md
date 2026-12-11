@@ -18,7 +18,7 @@ Every model was evaluated on the two selection sets of the muscari-ja models, de
 
 ## The rules and the results
 
-Each variant is compared with the reference of the same head and seed. The interval resamples the seeds and, within each set, the queries (10,000 times, 95%). A seed in which either run broke partway through was left out of that comparison. The rule, fixed before the variants were read, was a contrastive loss of 0.40 or more in any logged value between steps 300 and 800; it marked the SAE reference with seed 42, the FAQ rows with seed 45 and the trained SAE with seed 43, the same three runs that the definition of [Runs that diverged](divergence.md) marks.
+Each variant is compared with the reference of the same head and seed. The interval resamples the seeds and, within each set, the queries (10,000 times, 95%). A seed in which either run broke partway through was left out of that comparison. The rule, fixed before the comparisons were read, was a contrastive loss of 0.40 or more in any logged value between steps 300 and 800; it marked the SAE reference with seed 42, the FAQ rows with seed 45 and the trained SAE with seed 43, the same three runs that the definition of [Runs that diverged](divergence.md) marks.
 
 | Variant | Rule, written before the runs were read | Seeds compared | Result without a cap | With 64 / 256 weights | Met |
 | --- | --- | --- | --- | --- | --- |

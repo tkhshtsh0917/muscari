@@ -214,7 +214,7 @@ The 16 retrieval and reranking tasks of JMTEB-lite (v1), run with the MTEB libra
 | Mean of the 11 retrieval tasks | 0.737 | 0.734 | 0.715 | 0.767 | 0.761 | 0.762 |
 | Mean of the 5 reranking tasks | 0.811 | 0.818 | 0.795 | 0.824 | 0.830 | 0.807 |
 
-- Read at 8,192 tokens, as ruri-v3-310m was, both models are at or above it on average (+0.009 and +0.006 over the 16 tasks). By more than 0.02 they are ahead on JaCWIR (0.05 to 0.08, retrieval and reranking) and MLDR (0.05 to 0.12), and the SAE model on Jaqket (0.03); they are behind on JaGovFaqs (0.04) and Mintaka (0.10 and 0.15). Every other difference, JQaRA and ESCI among them, is 0.02 or less.
+- Read at 8,192 tokens, as ruri-v3-310m was, both models are at or above it on average (+0.009 and +0.007 over the 16 tasks, from the unrounded scores). By more than 0.02 they are ahead on JaCWIR (0.05 to 0.08, retrieval and reranking) and MLDR (0.05 to 0.12), and the SAE model on Jaqket (0.03); they are behind on JaGovFaqs (0.04) and Mintaka (0.10 and 0.15). Every other difference, JQaRA and ESCI among them, is 0.02 or less.
 - Reading 8,192 tokens instead of 512 raised the means of the retrieval tasks by 0.03 and of the reranking tasks by 0.01, almost all of it on the sets with long documents (the NLP Journal introductions and articles, MLDR); the vocabulary model lost 0.025 on Jaqket. The models were trained at 256 tokens.
 - japanese-splade-v2 reads at most 512 tokens. It is the highest of the three at 512 on Mr. TyDi and MIRACL.
 
