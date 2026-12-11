@@ -162,7 +162,7 @@ muscari eval-retriever --model runs/retriever/model --benchmark jqara \
 
 ## Status
 
-Version `0.2.0`; the interfaces still move while the major version is 0 (from 0.1: [Upgrading](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/)). A recipe copies what its source states and does not promise the source's results. Three SAEs have been trained on one billion tokens each, two with 65,536 latents and one with 131,072, and the two with 65,536 are published; apart from the two published retrievers, the muscari-ja models, the retrieval training measured so far is small, and some parts have run on randomly initialised models only: see [Measurements](https://tkhshtsh0917.github.io/muscari/measurements/) and [What is verified](https://tkhshtsh0917.github.io/muscari/design/verification/).
+Version `0.2.1`; the interfaces still move while the major version is 0 (from 0.1: [Upgrading](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/)). A recipe copies what its source states and does not promise the source's results. Three SAEs have been trained on one billion tokens each, two with 65,536 latents and one with 131,072, and the two with 65,536 are published; apart from the two published retrievers, the muscari-ja models, the retrieval training measured so far is small, and some parts have run on randomly initialised models only: see [Measurements](https://tkhshtsh0917.github.io/muscari/measurements/) and [What is verified](https://tkhshtsh0917.github.io/muscari/design/verification/).
 
 ## Acknowledgements
 

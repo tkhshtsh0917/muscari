@@ -2,7 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
 
-## Unreleased
+## 0.2.1 (2026-12-11)
+
+A guard against retrieval runs that diverge, and measurements made after the muscari-ja models. Code written for 0.2.0 runs unchanged; the retrieval example now watches for a diverging run by default and logs the loss more often while it does.
 
 Added:
 
