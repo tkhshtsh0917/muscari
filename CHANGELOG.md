@@ -8,6 +8,8 @@ Documentation:
 
 - [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/): the published models' `tokenizer.json` no longer cuts texts at 256 tokens for programs that read it directly; loading with muscari or Sentence Transformers gives the same token ids and vectors as before.
 - The README no longer names the tag the model cards install; the cards name it.
+- [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#two-engines-and-the-whole-query-on-one-machine): a Qdrant server and Seismic on one machine, their index sizes, and the time of a whole query, encoding included.
+- [Search with an engine](https://tkhshtsh0917.github.io/muscari/guides/search-engine/): what the Qdrant server and Seismic gave with the published models, and how large a Seismic index of them is.
 
 ## 0.2.1 (2026-12-11)
 

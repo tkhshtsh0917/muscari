@@ -31,7 +31,7 @@ for score, text in sorted(zip(scores.tolist(), documents), reverse=True):
   1.35  富士山は静岡県と山梨県にまたがる日本一高い山である。
 ```
 
-The output is that of the SAE model. `max_active_dims` keeps the 64 largest weights of a query and the 256 largest of a document; with these caps the SAE model's nDCG@10 moved by 0.005 or less on [the test sets](../measurements/muscari-ja.md#test-sets), while the vocabulary model lost up to 0.053. [Use with a search engine](../guides/search-engine.md) puts the vectors in an index.
+The output is that of the SAE model. `max_active_dims` keeps the 64 largest weights of a query and the 256 largest of a document; with these caps the SAE model's nDCG@10 moved by 0.005 or less on [the test sets](../measurements/muscari-ja.md#test-sets), while the vocabulary model lost up to 0.054. [Use with a search engine](../guides/search-engine.md) puts the vectors in an index.
 
 ## 1. Search with an SAE, nothing trained
 

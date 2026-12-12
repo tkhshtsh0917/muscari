@@ -268,7 +268,7 @@ Milliseconds per query at k = 100 (mean / 95th percentile), with the time at k =
 - **Without a cap the vocabulary model takes about twice as long as the SAE model** in Lucene (4.4 against 2.4 ms on MIRACL, 10.4 against 5.4 on JaCWIR), while it reads 3.0 to 4.6 times as many postings; its index is 1.8 times as large. **With the cap the difference shrinks** to 2.8 against 2.0 and 4.5 against 3.8 ms.
 - **japanese-splade-v2 is faster than both without a cap** (1.9 and 4.2 ms), though it reads more postings than the SAE model: its queries have 19 to 29 non-zero weights against 72 to 124. In the exhaustive index too it is faster than the SAE model on MIRACL with 1.7 times the postings, so the number of query terms counts besides the postings read. This is a reading of these two sets, not a model of the cost.
 - **BM25 takes 0.8 to 1.1 ms**, its query analysis included.
-- The three learned sparse models search 105,000 to 300,000 documents in 1.9 to 10.4 milliseconds per query (mean, k = 100) on one thread. Encoding a query took 0.1 to 0.3 seconds on the processor of another machine (below), so on any processor of this class most of the time of a query is likely its encoding; the two were not measured on one machine.
+- The three learned sparse models search 105,000 to 300,000 documents in 1.9 to 10.4 milliseconds per query (mean, k = 100) on one thread. Encoding a query took 0.1 to 0.3 seconds on the processor of another machine (below), so on any processor of this class most of the time of a query is likely its encoding; a later measurement on one machine confirmed it ([below](#two-engines-and-the-whole-query-on-one-machine)).
 - The exhaustive index's 95th percentile of the SAE model at 64 / 256 on MIRACL (11.29 ms, against a mean of 2.14) means about one query in twenty was slow in at least two of the three timed passes; the cause was not examined.
 
 ### Encoding a query
@@ -283,6 +283,57 @@ The first 200 queries of MIRACL (Lite), with each model's query prompt, float32,
 - On this machine's processor, encoding a query takes 0.1 to 0.3 seconds, against 2 to 10 milliseconds for the search measured on another processor above.
 - The two heads cost about the same to encode; the vocabulary head's 102,400 logits per token add about 10% to 30% on the processor.
 - On the GPU most of the time of one query is fixed per call: the median batch of 32 takes about 27 milliseconds with the SAE model and 36 with the vocabulary model, against 18 and 19 for one query. The times are of `encode_query` of Sentence Transformers 6.3, called from Python, tokenisation and the conversion to a sparse tensor included. [The earlier measurement of a smaller query encoder](query-encoder.md#time-to-encode-a-query) gave about 6 milliseconds for one query of a 310M model on a GPU and 104 to 114 on four processor threads; the processor times are close to those here (76 ms per query in batches there, 64 to 79 here), the GPU times are not, and the reason was not examined. The tool of that measurement divided the time of the batches by the number of queries, so the correction above does not apply to it.
+
+### Two engines and the whole query, on one machine
+
+Measured after the models were published, with a protocol written down before any vector was timed: the same two sets with all their queries (860 for MIRACL, 4,000 for JaCWIR (Lite)), on one rented processor (an AMD Ryzen Threadripper 7960X, 8 virtual cores and 32 GB of memory given to the machine), one engine at a time. The figures marked † come from a second machine of the same kind.
+
+- The vectors were encoded beforehand on a GPU at 512 tokens with Sentence Transformers 6.3 (the muscari-ja models loaded with muscari 0.2.1), as they are and capped at 64 / 256.
+- [Qdrant](https://qdrant.tech/) 1.20.0 as a server, the sparse index in memory with float32 weights. One Python client sends one query at a time over gRPC, k = 100; the time is that of the whole call, the client and the round trip included, and the server's threads were not limited. 1.20.1 to 1.20.3 did not start on the machine's system libraries.
+- [Seismic](https://github.com/TusKANNy/seismic), an approximate engine, through its Python package `tuskanny` 0.1.0, inside the Python process on one thread, one query at a time, k = 100. Two indexes per row (`n_postings`, Seismic's budget of postings per list, set to a quarter of the mean length of the non-empty lists and to that mean; its log reports 34% to 58% of the budget kept per list on average; the other settings at their defaults) and 25 search settings (`query_cut` and `heap_factor`). Of the 50 combinations two are reported: the fastest whose top 10 shares on average at least 95% of the exact top 10, and the fastest at 99% or more; they were chosen on one timed pass, then timed again as below. The Seismic helper of Sentence Transformers uses another package, `pyseismic-lsr`, which was not run here.
+- Two untimed passes and three timed ones, the median per query, then mean and 95th percentile (in parentheses) in milliseconds. The index size is the storage folder for Qdrant, and for Seismic the size in memory that the package reports, of the index the 99% setting used.
+
+| Model | Set | Vectors | Exact nDCG@10 | Qdrant: nDCG@10 / ms | Qdrant storage, MB | Seismic, 95% of the top 10: ms | Seismic, 99%: nDCG@10 / ms | Seismic index, MB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| muscari-ja-310m-sae | MIRACL | no cap | 0.692 | 0.692 / 1.31 (1.42) | 676 | 0.22 (0.29) | 0.691 / 0.35 (0.46) | 948 |
+|  |  | 64 / 256 | 0.691 | 0.691 / 1.17 (1.22) | 638 | 0.13 (0.16) | 0.691 / 0.19 (0.23) | 633 |
+| muscari-ja-310m-vocab | MIRACL | no cap | 0.711 | 0.711 / 1.51 (1.86) | 1,033 | 0.52 (0.69) | 0.710 / 1.35 (1.84) | 2,967 |
+|  |  | 64 / 256 | 0.658 | 0.658 / 1.25 (1.38) | 644 | 0.25 (0.31) | 0.658 / 0.36 (0.48) | 2,557 |
+| japanese-splade-v2 | MIRACL | no cap | 0.744 | 0.744 / 1.03 (1.09) | 606 | 0.14 (0.20) | 0.742 / 0.14 (0.20) | 332 |
+|  |  | 64 / 256 | 0.744 | 0.744 / 1.01 (1.07) | 566 | 0.13 (0.17) | 0.744 / 0.18 (0.25) | 313 |
+| muscari-ja-310m-sae | JaCWIR | no cap | 0.910 | 0.910 / 1.79 (2.03) | 1,270 | 0.58 (0.77) | 0.911 / 1.17 (1.73) | 4,637 |
+|  |  | 64 / 256 | 0.909 | 0.909 / 2.07 (2.18) | 1,161 | 0.46 (0.60) | 0.909 / 0.89 (1.29) | 4,173 |
+| muscari-ja-310m-vocab | JaCWIR | no cap | 0.918 | 0.917 / 2.41 (3.32) | 1,961 | 1.18 (1.62)† | 0.918 / 3.02 (4.52)† | 15,694† |
+|  |  | 64 / 256 | 0.906 | 0.905 / 2.03 (2.29) | 1,264 | 0.65 (0.91) | 0.907 / 1.48 (2.03) | 6,643 |
+| japanese-splade-v2 | JaCWIR | no cap | 0.907 | 0.907 / 1.85 (2.14) | 943 | 0.37 (0.53) | 0.907 / 0.92 (1.44) | 1,546 |
+|  |  | 64 / 256 | 0.907 | 0.907 / 1.81 (2.09) | 940 | 0.38 (0.54) | 0.908 / 0.78 (1.22) | 1,499 |
+
+- **Qdrant's results are those of an exact search, nearly.** Its top 10 shares 99.3% to 100% of the exact top 10, and its nDCG@10 is within 0.002 of the exact one (slightly lower in all six JaCWIR rows; the cause was not examined). A call takes 1.0 to 2.4 ms.
+- **Seismic is faster than Qdrant in eleven of the twelve rows** at the setting that keeps 99% of the exact top 10, by 1.1 to 7.3 times (0.14 to 1.5 ms against 1.0 to 2.1 ms). The two times were not measured over the same path: Qdrant's include a client and a round trip, Seismic's are one thread inside the process.
+- **For the muscari-ja models, Seismic's index at the 99% setting is larger than Qdrant's storage in every row but one** (the SAE model on MIRACL with the cap, 633 against 638 MB): 0.9 against 0.7 GB for the SAE model on MIRACL and 4.6 against 1.3 GB on JaCWIR, without a cap. The 95% setting sometimes uses the smaller index of the two (1.7 instead of 4.6 GB for the SAE model on JaCWIR). japanese-splade-v2 has the smallest Seismic index on both sets (0.3 and 1.5 GB) and the fastest Seismic search on both sets.
+- **The vocabulary model on JaCWIR without a cap has the largest index, and there Seismic is slower than Qdrant**: 15.7 GB at the 99% setting (5.6 GB for the other index) and 3.0 against 2.4 ms. The first run of the measuring tool was stopped while it timed this row's settings again, with both indexes in memory at once on the 32 GB machine. The figures marked † come from a second run with a tool that loads one index at a time, on another machine of the same kind, which went through the same 50 combinations 7% to 11% faster than the first. Qdrant's 2.4 ms is from the first machine, where the one-pass time of the same Seismic setting was 3.3 ms.
+- **On MIRACL the cap speeds up Seismic without a loss for the SAE model** (0.35 to 0.19 ms at the same accuracy; on JaCWIR 1.17 to 0.89 ms, and 0.911 to 0.909 nDCG@10); for the vocabulary model it costs 0.054 nDCG@10 on MIRACL, as in the Lucene table above.
+- These times come from another machine than the Lucene ones above; compare within this table.
+
+The whole query: the first 200 queries of each set, encoded on the processor with each model's query prompt (PyTorch 2.8, float32, at most 512 tokens, one query per call), capped where the row says so, and searched. Milliseconds per query, mean:
+
+| Model | Set | Vectors | Encoding, 1 thread | Encoding, 4 threads | Whole query, 4 threads: Qdrant / Seismic 95% / Seismic 99% |
+| --- | --- | --- | --- | --- | --- |
+| muscari-ja-310m-sae | MIRACL | no cap | 170 | 70 | 75 / 73 / 73 |
+|  |  | 64 / 256 | 170 | 74 | 76 / 74 / 74 |
+| muscari-ja-310m-vocab | MIRACL | no cap | 198 | 87 | 89 / 87 / 88 |
+|  |  | 64 / 256 | 199 | 87 | 89 / 86 / 83 |
+| japanese-splade-v2 | MIRACL | no cap | 65 | 42 | 33 / 31 / 31 |
+|  |  | 64 / 256 | 65 | 31 | 44 / 31 / 31 |
+| muscari-ja-310m-sae | JaCWIR | no cap | 192 | 122 | 124 / 123 / 124 |
+|  |  | 64 / 256 | 192 | 84 | 88 / 85 / 86 |
+| muscari-ja-310m-vocab | JaCWIR | no cap | 206† | 94† | 96 / 91 / 102† |
+|  |  | 64 / 256 | 208 | 91 | 132 / 97 / 93 |
+| japanese-splade-v2 | JaCWIR | no cap | 84 | 37 | 39 / 38 / 38 |
+|  |  | 64 / 256 | 87 | 40 | 47 / 39 / 39 |
+
+- **Most of the time of a whole query is its encoding.** Encoding takes 70 to 122 ms on four threads for the muscari-ja models and 31 to 42 ms for japanese-splade-v2, against about 3 ms at most (mean) for a search in the table above.
+- **The engine's share cannot be read from this table.** On four threads the same encoding took different times in different runs (84 and 122 ms for the SAE model on JaCWIR), more than any search takes, and japanese-splade-v2's whole query is sometimes faster than its encoding alone. On one thread the encoding of the same queries differed by about 3 ms at most between runs. The row marked † is from the second machine; on the first it was 210 and 90 ms for the encoding and 109 ms for the whole query with Qdrant.
 
 ## Hardware
 
