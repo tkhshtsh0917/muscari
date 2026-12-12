@@ -32,7 +32,7 @@ import json
 import math
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import torch
 import torch.nn.functional as F
@@ -110,7 +110,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     mask_id = tokenizer.convert_tokens_to_ids(args.mask_token)
-    if mask_id is None or mask_id == tokenizer.unk_token_id:
+    if not isinstance(mask_id, int) or mask_id == tokenizer.unk_token_id:
         raise SystemExit(f"{args.mask_token!r} is not a single vocabulary entry; choose another --mask-token.")
 
     rows = load_rows(
@@ -127,9 +127,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     if not texts:
         raise SystemExit(f"No text in column {args.text_column!r}.")
 
-    model = AutoModelForCausalLM.from_pretrained(args.model)
+    base = AutoModelForCausalLM.from_pretrained(args.model)
     model = get_peft_model(
-        model,
+        base,
         LoraConfig(
             r=args.lora_rank,
             lora_alpha=args.lora_alpha,
@@ -173,7 +173,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             print(json.dumps(log[-1]), flush=True)
 
     out = Path(args.out_dir)
-    merged = model.merge_and_unload()
+    # peft hands merge_and_unload on to its LoRA model through __getattr__, which its types do not show.
+    merged = cast(Any, model).merge_and_unload()
     merged.save_pretrained(out)
     tokenizer.save_pretrained(out)
     result = {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows, perfect_sae, write_jsonl
@@ -13,14 +14,17 @@ QUERY = "名古屋 求人"
 DOCUMENTS = ["名古屋 求人 営業 正社員", "東京 経理 派遣 在宅"]
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(f"muscari_example_{name}", EXAMPLES / f"{name}.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def test_an_sae_on_its_own_shows_tokens_and_ranks_texts(tiny_model_dir, tmp_path, capsys):
+def test_an_sae_on_its_own_shows_tokens_and_ranks_texts(
+    tiny_model_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     perfect_sae(tmp_path / "sae")
     load("use_sae").main(
         [
@@ -38,11 +42,13 @@ def test_an_sae_on_its_own_shows_tokens_and_ranks_texts(tiny_model_dir, tmp_path
 
 
 @pytest.fixture
-def pairs(tmp_path):
+def pairs(tmp_path: Path) -> Path:
     return write_jsonl(tmp_path / "pairs.jsonl", make_rows(32))
 
 
-def test_an_sae_head_trains_and_the_saved_model_searches(tiny_model_dir, pairs, tmp_path, capsys):
+def test_an_sae_head_trains_and_the_saved_model_searches(
+    tiny_model_dir: Path, pairs: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     pytest.importorskip("sentence_transformers")
     pytest.importorskip("accelerate")
     perfect_sae(tmp_path / "sae")
@@ -65,7 +71,9 @@ def test_an_sae_head_trains_and_the_saved_model_searches(tiny_model_dir, pairs, 
     assert all(document in printed for document in DOCUMENTS)
 
 
-def test_a_vocabulary_head_trains_with_an_estimated_shift(tiny_mlm_dir, pairs, tmp_path, capsys):
+def test_a_vocabulary_head_trains_with_an_estimated_shift(
+    tiny_mlm_dir: Path, pairs: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     pytest.importorskip("sentence_transformers")
     pytest.importorskip("accelerate")
 
@@ -86,7 +94,9 @@ def test_a_vocabulary_head_trains_with_an_estimated_shift(tiny_mlm_dir, pairs, t
     assert "query terms:" in printed and "#" not in printed.split("query terms:")[1].split("\n")[0]
 
 
-def test_an_untrained_sae_head_searches_without_training(tiny_model_dir, tmp_path, capsys):
+def test_an_untrained_sae_head_searches_without_training(
+    tiny_model_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     pytest.importorskip("sentence_transformers")
     perfect_sae(tmp_path / "sae")
 
@@ -100,7 +110,9 @@ def test_an_untrained_sae_head_searches_without_training(tiny_model_dir, tmp_pat
     assert "1." in capsys.readouterr().out
 
 
-def test_a_search_engine_returns_the_models_own_ranking(tiny_model_dir, tmp_path, capsys):
+def test_a_search_engine_returns_the_models_own_ranking(
+    tiny_model_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     pytest.importorskip("sentence_transformers")
     pytest.importorskip("qdrant_client")
     perfect_sae(tmp_path / "sae")
@@ -121,7 +133,9 @@ def test_a_search_engine_returns_the_models_own_ranking(tiny_model_dir, tmp_path
     assert "  2. " in printed and "  3. " not in printed
 
 
-def test_an_existing_collection_is_kept_unless_replacing_is_asked_for(tiny_model_dir, tmp_path, capsys):
+def test_an_existing_collection_is_kept_unless_replacing_is_asked_for(
+    tiny_model_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     pytest.importorskip("sentence_transformers")
     pytest.importorskip("qdrant_client")
     perfect_sae(tmp_path / "sae")

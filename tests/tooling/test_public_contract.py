@@ -1,16 +1,20 @@
 """Regression checks for portable, self-contained public documentation."""
 
+from __future__ import annotations
+
 import importlib.util
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 
 @pytest.fixture
-def audit(tmp_path, monkeypatch):
+def audit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     """Load the development checker against an isolated public document tree."""
     script = Path(__file__).resolve().parents[2] / "scripts" / "check_public.py"
     spec = importlib.util.spec_from_file_location("muscari_public_check", script)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "ROOT", tmp_path)
@@ -21,11 +25,12 @@ def audit(tmp_path, monkeypatch):
     return module
 
 
-def test_required_payloads_exist_in_the_checkout():
+def test_required_payloads_exist_in_the_checkout() -> None:
     """The artifact audit must name files of the current layout, or every build fails it."""
     root = Path(__file__).resolve().parents[2]
     script = root / "scripts" / "check_public.py"
     spec = importlib.util.spec_from_file_location("muscari_public_check_payloads", script)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
@@ -35,28 +40,28 @@ def test_required_payloads_exist_in_the_checkout():
     assert missing == []
 
 
-def test_relative_navigation_is_portable(audit):
+def test_relative_navigation_is_portable(audit: ModuleType) -> None:
     (audit.ROOT / "README.md").write_text("[Examples](examples/README.md)\n[Design](docs/design.md)\n")
     (audit.ROOT / "docs/design.md").write_text("[Usage](../README.md)\n")
 
     assert audit.inspect_public(audit.public_files()) == []
 
 
-def test_personal_path_is_rejected(audit):
+def test_personal_path_is_rejected(audit: ModuleType) -> None:
     personal_path = "/".join(["", "Users", "example-user", "notes", "README.md"])
     errors = audit.inspect_text("README.md", personal_path.encode())
 
     assert any("machine-specific" in error for error in errors)
 
 
-def test_missing_document_is_rejected(audit):
+def test_missing_document_is_rejected(audit: ModuleType) -> None:
     (audit.ROOT / "examples/README.md").unlink()
     errors = audit.inspect_public(audit.public_files())
 
     assert "missing public document: examples/README.md" in errors
 
 
-def test_existing_but_unpublished_link_is_rejected(audit):
+def test_existing_but_unpublished_link_is_rejected(audit: ModuleType) -> None:
     hidden = audit.ROOT / "local-note.md"
     hidden.write_text("Private notes\n")
     (audit.ROOT / "README.md").write_text("[Details](local-note.md)\n")
@@ -66,14 +71,14 @@ def test_existing_but_unpublished_link_is_rejected(audit):
     assert any("link target is not published" in error for error in errors)
 
 
-def test_link_outside_checkout_is_rejected(audit):
+def test_link_outside_checkout_is_rejected(audit: ModuleType) -> None:
     (audit.ROOT / "README.md").write_text("[Details](../personal-note.md)\n")
     errors = audit.inspect_public(audit.public_files())
 
     assert any("outside public root" in error for error in errors)
 
 
-def test_display_math_is_not_a_link_but_surrounding_links_are_checked(audit):
+def test_display_math_is_not_a_link_but_surrounding_links_are_checked(audit: ModuleType) -> None:
     formula = "$$\n" + r"\operatorname{sg}[\sigma(z-F)](z-F)" + "\n$$\n"
     valid = formula + "\n[Design](docs/design/pipeline.md)\n"
 
@@ -85,7 +90,7 @@ def test_display_math_is_not_a_link_but_surrounding_links_are_checked(audit):
     assert errors == ["README.md: link target is not published missing.md"]
 
 
-def test_display_math_does_not_hide_personal_paths(audit):
+def test_display_math_does_not_hide_personal_paths(audit: ModuleType) -> None:
     personal_path = "/".join(["", "Users", "example-user", "notes", "README.md"])
     text = f"$$\n{personal_path}\n$$\n"
     errors = audit.inspect_text("README.md", text.encode(), published=audit.PUBLIC_DOCS)
@@ -94,7 +99,7 @@ def test_display_math_does_not_hide_personal_paths(audit):
 
 
 @pytest.mark.parametrize("prefix", ["", "muscari-0.1.2.dist-info/licenses/"])
-def test_artifact_license_metadata_and_payloads_match_source(audit, prefix):
+def test_artifact_license_metadata_and_payloads_match_source(audit: ModuleType, prefix: str) -> None:
     metadata = (
         b"Metadata-Version: 2.4\nLicense-Expression: Apache-2.0\nLicense-File: LICENSE\nLicense-File: NOTICE.md\n\n"
     )
@@ -112,7 +117,7 @@ def test_artifact_license_metadata_and_payloads_match_source(audit, prefix):
         ("modified", "license payload differs from source LICENSE"),
     ],
 )
-def test_artifact_license_defects_are_rejected(audit, defect, expected):
+def test_artifact_license_defects_are_rejected(audit: ModuleType, defect: str, expected: str) -> None:
     metadata = (
         b"Metadata-Version: 2.4\nLicense-Expression: Apache-2.0\nLicense-File: LICENSE\nLicense-File: NOTICE.md\n\n"
     )

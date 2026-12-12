@@ -4,22 +4,28 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import arguments
 
 VOCAB = ("vocab", "--max-steps", "4")
 
 
-def run(example, model, data, out, *extra):
+def run(example: ModuleType, model: Path, data: tuple[Path, Path], out: Path, *extra: str) -> dict[str, Any]:
     head, *options = VOCAB
     return example.run(arguments(example, head, model, data, out, *options, *extra))
 
 
-def test_a_start_that_fails_on_its_data_does_not_block_the_folder(example, tiny_mlm_dir, data, tmp_path):
+def test_a_start_that_fails_on_its_data_does_not_block_the_folder(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     out = tmp_path / "out"
     missing = (tmp_path / "typo.jsonl", data[1])
     with pytest.raises(FileNotFoundError):
@@ -29,7 +35,9 @@ def test_a_start_that_fails_on_its_data_does_not_block_the_folder(example, tiny_
     assert "after" in run(example, tiny_mlm_dir, data, out)
 
 
-def test_the_record_holds_names_not_directories_and_survives_a_move(example, tiny_mlm_dir, data, tmp_path):
+def test_the_record_holds_names_not_directories_and_survives_a_move(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     out = tmp_path / "out"
     first = run(example, tiny_mlm_dir, data, out)
     recorded = (out / "options.json").read_text(encoding="utf-8")
@@ -38,13 +46,16 @@ def test_the_record_holds_names_not_directories_and_survives_a_move(example, tin
 
     # The same encoder and data under other directories, as on another machine, continue the run.
     moved_model = shutil.copytree(tiny_mlm_dir, tmp_path / "elsewhere" / tiny_mlm_dir.name)
-    moved_data = tuple(shutil.copy(file, tmp_path / "elsewhere" / file.name) for file in data)
+    train, rerank = (Path(shutil.copy(file, tmp_path / "elsewhere" / file.name)) for file in data)
+    moved_data = (train, rerank)
     (out / "results.json").unlink()
     again = run(example, moved_model, moved_data, out, "--mini-batch-size", "2")
     assert again["resumed"] and again["before"] == first["before"]
 
 
-def test_another_seed_stops_and_says_how_to_go_on(example, tiny_mlm_dir, data, tmp_path):
+def test_another_seed_stops_and_says_how_to_go_on(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     out = tmp_path / "out"
     run(example, tiny_mlm_dir, data, out)
 
@@ -59,7 +70,9 @@ def test_another_seed_stops_and_says_how_to_go_on(example, tiny_mlm_dir, data, t
     assert run(example, tiny_mlm_dir, data, out)["resumed"]
 
 
-def test_a_run_without_a_record_continues_with_a_warning(example, tiny_mlm_dir, data, tmp_path):
+def test_a_run_without_a_record_continues_with_a_warning(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     out = tmp_path / "out"
     run(example, tiny_mlm_dir, data, out)
     (out / "options.json").unlink()

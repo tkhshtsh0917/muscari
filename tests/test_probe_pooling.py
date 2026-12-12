@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING
+
 import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, perfect_sae
 
@@ -11,10 +14,14 @@ from muscari.analysis.probe import (
 )
 from muscari.sae import save_sae
 
+if TYPE_CHECKING:
+    from muscari import EncoderActivationSource
+
+
 TEXTS = ["東京 求人 検索", "名古屋 営業", "在宅 勤務 経験 資格 正社員", "給与"]
 
 
-def test_pooled_vectors_match_a_manual_computation(source, tmp_path):
+def test_pooled_vectors_match_a_manual_computation(source: EncoderActivationSource, tmp_path: Path) -> None:
     sae = perfect_sae(tmp_path)
     pooled = pool_texts(source, sae, DOCUMENT_PROMPT, TEXTS, chunk_size=3)
 
@@ -35,7 +42,7 @@ def test_pooled_vectors_match_a_manual_computation(source, tmp_path):
         assert torch.allclose(vector.embeddings[2], without_content, atol=1e-5)  # its decoder bias is zero
 
 
-def test_empty_code_embedding_uses_the_decoder_bias(source, tmp_path):
+def test_empty_code_embedding_uses_the_decoder_bias(source: EncoderActivationSource, tmp_path: Path) -> None:
     bias = torch.arange(HIDDEN_SIZE, dtype=torch.float32)
     silent = load_sae(
         save_sae(
@@ -58,7 +65,7 @@ def test_empty_code_embedding_uses_the_decoder_bias(source, tmp_path):
     assert torch.allclose(vector.embeddings[2], replaced, atol=1e-5)
 
 
-def test_the_pooled_sums_are_the_summed_activations(source, tmp_path):
+def test_the_pooled_sums_are_the_summed_activations(source: EncoderActivationSource, tmp_path: Path) -> None:
     sae = perfect_sae(tmp_path)
     batch = source.encode_texts([DOCUMENT_PROMPT], [TEXTS[0]])
     vector = pool_texts(source, sae, DOCUMENT_PROMPT, [TEXTS[0]])[0]

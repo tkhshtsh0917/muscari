@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -12,15 +13,16 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "train_tiny.py"
 
 
 @pytest.fixture(scope="module")
-def example():
+def example() -> ModuleType:
     spec = importlib.util.spec_from_file_location("muscari_train_tiny_example", EXAMPLE)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 @pytest.mark.parametrize("trainer", ["topk", "saelens"])
-def test_example_trains_exports_and_evaluates(example, tmp_path, trainer):
+def test_example_trains_exports_and_evaluates(example: ModuleType, tmp_path: Path, trainer: str) -> None:
     if trainer == "saelens":
         pytest.importorskip("sae_lens")
 

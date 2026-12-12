@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
+from types import ModuleType
 
 import apis
 import pytest
@@ -14,6 +16,7 @@ from muscari import TopKSAE, save_topk_sae
 
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import RECIPE_DIR, arguments
 
 from muscari.training.caps import cap_label  # noqa: E402
@@ -22,7 +25,9 @@ RECIPES = sorted(RECIPE_DIR.glob("*.args"))
 
 
 @pytest.mark.parametrize("recipe", RECIPES, ids=lambda path: path.stem)
-def test_every_recipe_runs_on_the_test_model(example, tiny_mlm_dir, data, tmp_path, recipe):
+def test_every_recipe_runs_on_the_test_model(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path, recipe: Path
+) -> None:
     """A recipe is a file of options with its sources; it must parse and train end to end."""
     if "--lora-rank" in recipe.read_text(encoding="utf-8"):
         pytest.importorskip("peft", reason="the recipe trains low-rank adapters (the llm extra)")
@@ -49,7 +54,7 @@ def test_every_recipe_runs_on_the_test_model(example, tiny_mlm_dir, data, tmp_pa
     assert 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
 
 
-def test_the_recipes_carry_the_settings_of_their_sources(example):
+def test_the_recipes_carry_the_settings_of_their_sources(example: ModuleType) -> None:
     by_name = {
         path.stem: example.build_parser().parse_args([f"@{path}", "--out-dir", "x", "--data-files", "x"])
         for path in RECIPES
@@ -76,7 +81,9 @@ def test_the_recipes_carry_the_settings_of_their_sources(example):
 
 
 @pytest.mark.parametrize("head", ["vocab", "sae"])
-def test_queries_can_have_a_smaller_encoder_of_their_own(example, tiny_model_dir, tiny_mlm_dir, data, tmp_path, head):
+def test_queries_can_have_a_smaller_encoder_of_their_own(
+    example: ModuleType, tiny_model_dir: Path, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path, head: str
+) -> None:
     """``--query-model`` trains and saves a routed model whose query side is the second encoder."""
     from tiny import build_tiny_encoder
 

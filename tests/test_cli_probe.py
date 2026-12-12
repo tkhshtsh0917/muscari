@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from typing import Any
 
 import pytest
 from support_cli import read_json, train_arguments
@@ -11,7 +13,9 @@ from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows, write_jsonl
 from muscari.cli import main
 
 
-def reranking_rows(n: int, *, query: str = "query", document: str = "text", label: str = "label") -> list[dict]:
+def reranking_rows(
+    n: int, *, query: str = "query", document: str = "text", label: str = "label"
+) -> list[dict[str, Any]]:
     """Long-format rows: every query of ``make_rows`` with its positive and its two negatives."""
     return [
         {"q_id": f"q{index}", query: row["anc"], document: text, label: relevance, "title": "名古屋"}
@@ -20,7 +24,9 @@ def reranking_rows(n: int, *, query: str = "query", document: str = "text", labe
     ]
 
 
-def test_probe_reranks_with_and_without_the_sae(tiny_model_dir, data_file, tmp_path, capsys):
+def test_probe_reranks_with_and_without_the_sae(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()
@@ -67,7 +73,9 @@ def test_probe_reranks_with_and_without_the_sae(tiny_model_dir, data_file, tmp_p
     assert masked["sparse"]["avg_flops"] <= result["sparse"]["avg_flops"] and masked["dense"] == result["dense"]
 
 
-def test_probe_needs_the_prompts_of_an_sae_trained_with_prompts(tiny_model_dir, data_file, tmp_path):
+def test_probe_needs_the_prompts_of_an_sae_trained_with_prompts(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     candidates = write_jsonl(tmp_path / "rerank.jsonl", reranking_rows(3))
@@ -79,14 +87,18 @@ def test_probe_needs_the_prompts_of_an_sae_trained_with_prompts(tiny_model_dir, 
 
 
 def test_probe_benchmark_preset_names_the_dataset_and_its_columns(
-    tiny_model_dir, data_file, tmp_path, capsys, monkeypatch
-):
+    tiny_model_dir: Path,
+    data_file: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()
-    seen = {}
+    seen: dict[str, Any] = {}
 
-    def fake_load_rows(**kwargs):
+    def fake_load_rows(**kwargs: Any) -> list[dict[str, Any]]:
         seen.update(kwargs)
         return reranking_rows(4, query="question")
 

@@ -5,6 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections.abc import Iterable
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
 import torch
@@ -12,11 +16,15 @@ from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, write_jsonl
 
 from muscari.analysis.probe import ranking_metrics
 
+if TYPE_CHECKING:
+    from sentence_transformers.sparse_encoder import SparseEncoder
+
+
 pytest.importorskip("sentence_transformers")
 
 
 @pytest.fixture
-def mlm_model(tiny_mlm_dir):
+def mlm_model(tiny_mlm_dir: Path) -> SparseEncoder:
     from sentence_transformers.sparse_encoder import SparseEncoder
     from sentence_transformers.sparse_encoder.modules import SpladePooling, Transformer
 
@@ -28,11 +36,11 @@ def mlm_model(tiny_mlm_dir):
     )
 
 
-def _dense(model, method: str, texts):
+def _dense(model: SparseEncoder, method: str, texts: Iterable[str]) -> torch.Tensor:
     return getattr(model, method)(list(texts), convert_to_tensor=True, convert_to_sparse_tensor=False).float().cpu()
 
 
-def test_caps_parse_and_keep_the_largest_weights(sparse_eval):
+def test_caps_parse_and_keep_the_largest_weights(sparse_eval: SimpleNamespace) -> None:
     assert sparse_eval.parse_cap("full") == (None, None)
     assert sparse_eval.parse_cap("64/400") == (64, 400)
     assert sparse_eval.parse_cap("full/16") == (None, 16)
@@ -47,7 +55,9 @@ def test_caps_parse_and_keep_the_largest_weights(sparse_eval):
     assert sparse_eval.keep_largest(vectors, 9) is vectors
 
 
-def test_rerank_matches_a_direct_computation_for_every_cap(sparse_eval, mlm_model, reranking_file):
+def test_rerank_matches_a_direct_computation_for_every_cap(
+    sparse_eval: SimpleNamespace, mlm_model: SparseEncoder, reranking_file: Path
+) -> None:
     examples = sparse_eval.reranking_examples(data_files=[str(reranking_file)], group_column="q_id")
     caps = [(None, None), (3, 5), (None, 2)]
 
@@ -84,7 +94,7 @@ def test_rerank_matches_a_direct_computation_for_every_cap(sparse_eval, mlm_mode
     )  # chunks change nothing
 
 
-def test_reranking_examples_take_titles_and_samples(sparse_eval, reranking_file):
+def test_reranking_examples_take_titles_and_samples(sparse_eval: SimpleNamespace, reranking_file: Path) -> None:
     plain = sparse_eval.reranking_examples(data_files=[str(reranking_file)], group_column="q_id")
     titled = sparse_eval.reranking_examples(data_files=[str(reranking_file)], group_column="q_id", title_column="title")
     sample = sparse_eval.reranking_examples(data_files=[str(reranking_file)], group_column="q_id", max_queries=3)
@@ -96,7 +106,7 @@ def test_reranking_examples_take_titles_and_samples(sparse_eval, reranking_file)
     assert len(plain) == 8 and len(sample) == 3 and {item.query_id for item in sample} <= set(by_id)
 
 
-def test_retrieval_metrics_use_graded_gains(sparse_eval):
+def test_retrieval_metrics_use_graded_gains(sparse_eval: SimpleNamespace) -> None:
     retrieval_metrics = sparse_eval.retrieval_metrics
     relevance = {"a": 2, "b": 1, "z": 0}
     metrics = retrieval_metrics(["x", "b", "a"], relevance, k=2, depth=3)
@@ -110,7 +120,9 @@ def test_retrieval_metrics_use_graded_gains(sparse_eval):
         retrieval_metrics(["a"], {"a": 0})
 
 
-def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieval_dir):
+def test_retrieve_matches_an_exhaustive_ranking(
+    sparse_eval: SimpleNamespace, mlm_model: SparseEncoder, retrieval_dir: Path
+) -> None:
     queries, corpus, qrels = sparse_eval.retrieval_data(str(retrieval_dir))
     caps = [(None, None), (4, 6)]
 
@@ -144,7 +156,9 @@ def test_retrieve_matches_an_exhaustive_ranking(sparse_eval, mlm_model, retrieva
     assert len(sample) == 4 and all(max(qrels[query_id].values()) > 0 for query_id in sample)
 
 
-def test_retrieval_data_reads_ids_named_with_an_underscore(sparse_eval, retrieval_dir, tmp_path):
+def test_retrieval_data_reads_ids_named_with_an_underscore(
+    sparse_eval: SimpleNamespace, retrieval_dir: Path, tmp_path: Path
+) -> None:
     """BEIR and older MTEB uploads name the id column ``_id``; the set must load the same."""
     renamed = tmp_path / "underscore-set"
     renamed.mkdir()

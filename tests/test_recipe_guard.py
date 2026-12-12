@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import warnings
+from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 import torch
@@ -14,21 +17,22 @@ from muscari.training.guard import DivergenceGuard
 
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import arguments
 
 
 @pytest.fixture
-def sae_dir(tmp_path):
+def sae_dir(tmp_path: Path) -> Path:
     torch.manual_seed(42)
     return save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"max_seq_length": 32})
 
 
 @pytest.fixture
-def alarm_at_five(monkeypatch):
+def alarm_at_five(monkeypatch: pytest.MonkeyPatch) -> None:
     """A tiny encoder does not diverge on cue: the alarm is raised at step 5, not a step that saves, by hand."""
     original = DivergenceGuard.observe
 
-    def observe(self, step, value):
+    def observe(self: DivergenceGuard, step: int, value: float) -> bool:
         raised = original(self, step, value)
         if step == 5 and self.alarm is None:
             self.alarm = {"step": 5, "steps": 1, "value": value, "best": value, "reason": "ratio"}
@@ -38,23 +42,27 @@ def alarm_at_five(monkeypatch):
     monkeypatch.setattr(DivergenceGuard, "observe", observe)
 
 
-def _weights(out):
+def _weights(out: Path) -> dict[str, dict[str, torch.Tensor]]:
     from safetensors.torch import load_file
 
     return {path.name: load_file(path) for path in sorted((out / "model").rglob("*.safetensors"))}
 
 
-def _kept(out):
+def _kept(out: Path) -> list[int]:
     return sorted(int(path.name.split("-")[1]) for path in (out / "checkpoints").glob("checkpoint-*"))
 
 
-def _run(example, tiny_model_dir, data, sae_dir, out, *extra):
+def _run(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], sae_dir: Path, out: Path, *extra: str
+) -> dict[str, Any]:
     # A ratio no tiny run reaches, so that the alarm comes only at step 5.
     common = ("--sae", str(sae_dir), "--max-steps", "20", "--guard-window", "1", "--guard-ratio", "1e6")
     return example.run(arguments(example, "sae", tiny_model_dir, data, out, *common, *extra))
 
 
-def test_watching_leaves_training_as_it_was_and_records_the_windows(example, tiny_model_dir, data, sae_dir, tmp_path):
+def test_watching_leaves_training_as_it_was_and_records_the_windows(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], sae_dir: Path, tmp_path: Path
+) -> None:
     # 40 steps: logged every 2 steps unwatched and every step watched, so the logging differs.
     common = ("--sae", str(sae_dir), "--max-steps", "40", "--guard-window", "1")
     off = example.run(
@@ -75,7 +83,14 @@ def test_watching_leaves_training_as_it_was_and_records_the_windows(example, tin
     assert json.loads((tmp_path / "on" / "results.json").read_text(encoding="utf-8"))["divergence_guard"] == report
 
 
-def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five):
+def test_warn_keeps_every_checkpoint_from_the_alarm_on(
+    example: ModuleType,
+    tiny_model_dir: Path,
+    data: tuple[Path, Path],
+    sae_dir: Path,
+    tmp_path: Path,
+    alarm_at_five: None,
+) -> None:
     result = _run(example, tiny_model_dir, data, sae_dir, tmp_path / "out")
 
     assert result["divergence_guard"]["alarm"]["step"] == 5
@@ -89,8 +104,14 @@ def test_warn_keeps_every_checkpoint_from_the_alarm_on(example, tiny_model_dir, 
 
 @pytest.mark.parametrize("then", [("--divergence-guard", "off"), ()], ids=["off", "default"])
 def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
-    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five, then
-):
+    example: ModuleType,
+    tiny_model_dir: Path,
+    data: tuple[Path, Path],
+    sae_dir: Path,
+    tmp_path: Path,
+    alarm_at_five: None,
+    then: tuple[str, ...],
+) -> None:
     out = tmp_path / "out"
     stopped = _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
     assert max(entry["step"] for entry in stopped["train_log"]) == 5
@@ -110,8 +131,14 @@ def test_a_stopped_run_stays_stopped_and_continues_under_other_guard_options(
 
 
 def test_results_keep_the_recorded_alarm_when_the_guard_does_not_raise_it_again(
-    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five, monkeypatch
-):
+    example: ModuleType,
+    tiny_model_dir: Path,
+    data: tuple[Path, Path],
+    sae_dir: Path,
+    tmp_path: Path,
+    alarm_at_five: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     out = tmp_path / "out"
     _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
 
@@ -127,8 +154,13 @@ def test_results_keep_the_recorded_alarm_when_the_guard_does_not_raise_it_again(
 
 
 def test_an_alarm_found_in_the_log_is_recorded_again_and_warn_trains_on(
-    example, tiny_model_dir, data, sae_dir, tmp_path, alarm_at_five
-):
+    example: ModuleType,
+    tiny_model_dir: Path,
+    data: tuple[Path, Path],
+    sae_dir: Path,
+    tmp_path: Path,
+    alarm_at_five: None,
+) -> None:
     out = tmp_path / "out"
     _run(example, tiny_model_dir, data, sae_dir, out, "--divergence-guard", "stop")
     recorded = out / "divergence-alarm.json"
@@ -143,7 +175,9 @@ def test_an_alarm_found_in_the_log_is_recorded_again_and_warn_trains_on(
     assert _kept(out) == [4, 5, 6, 8, 10, 12, 14, 16, 18, 20]
 
 
-def test_an_unreadable_alarm_file_is_refused_with_its_name(example, tiny_model_dir, data, sae_dir, tmp_path):
+def test_an_unreadable_alarm_file_is_refused_with_its_name(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], sae_dir: Path, tmp_path: Path
+) -> None:
     out = tmp_path / "out"
     out.mkdir()
     (out / "divergence-alarm.json").write_text("{", encoding="utf-8")
@@ -151,7 +185,9 @@ def test_an_unreadable_alarm_file_is_refused_with_its_name(example, tiny_model_d
         _run(example, tiny_model_dir, data, sae_dir, out)
 
 
-def test_a_loss_that_is_not_finite_is_logged_and_written_as_null(example, tiny_model_dir, data, tmp_path):
+def test_a_loss_that_is_not_finite_is_logged_and_written_as_null(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     from datasets import Dataset
     from train_retriever.run import _training_arguments, _write_json
 
@@ -178,13 +214,17 @@ def test_a_loss_that_is_not_finite_is_logged_and_written_as_null(example, tiny_m
         ("--guard-keep", "0"),
     ],
 )
-def test_guard_options_out_of_range_are_refused_when_read(example, tiny_model_dir, data, tmp_path, option):
+def test_guard_options_out_of_range_are_refused_when_read(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path, option: tuple[str, ...]
+) -> None:
     with pytest.raises(SystemExit):
         arguments(example, "sae", tiny_model_dir, data, tmp_path / "out", *option)
     assert not (tmp_path / "out").exists()
 
 
-def test_a_teacher_without_the_contrastive_loss_leaves_nothing_to_watch(example, tiny_model_dir, data, tmp_path):
+def test_a_teacher_without_the_contrastive_loss_leaves_nothing_to_watch(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     from train_retriever.guard import build_guard, logging_steps
 
     extra = ("--max-steps", "400", "--guard-window", "5", "--distill-weight", "1", "--contrastive-weight", "0")

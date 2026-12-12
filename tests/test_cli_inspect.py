@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from support_cli import read_json, train_arguments
@@ -11,7 +12,9 @@ from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, WORDS
 from muscari.cli import main
 
 
-def test_inspection_lists_latents_with_readable_tokens(tiny_model_dir, data_file, tmp_path, capsys):
+def test_inspection_lists_latents_with_readable_tokens(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()
@@ -40,7 +43,9 @@ def test_inspection_lists_latents_with_readable_tokens(tiny_model_dir, data_file
     assert "wrote 128 latents to latents.jsonl" in captured.err
 
 
-def test_labels_split_the_statistics_of_an_encoder_without_prompts(tiny_model_dir, data_file, tmp_path, capsys):
+def test_labels_split_the_statistics_of_an_encoder_without_prompts(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     arguments = train_arguments(tiny_model_dir, data_file, out)
     first = arguments.index("--columns") + 1
@@ -73,7 +78,7 @@ def test_labels_split_the_statistics_of_an_encoder_without_prompts(tiny_model_di
     assert set(again["by_kind"]) == {"query", "document"}  # the labels come from the SAE config
 
 
-def test_one_label_cannot_stand_for_two_prompts(tiny_model_dir, data_file, tmp_path):
+def test_one_label_cannot_stand_for_two_prompts(tiny_model_dir: Path, data_file: Path, tmp_path: Path) -> None:
     arguments = train_arguments(tiny_model_dir, data_file, tmp_path / "run")
     first = arguments.index("--columns") + 1
     arguments[first : first + 3] = [f"anc:text={QUERY_PROMPT}", f"pos:text={DOCUMENT_PROMPT}"]
@@ -82,7 +87,9 @@ def test_one_label_cannot_stand_for_two_prompts(tiny_model_dir, data_file, tmp_p
         main(arguments)
 
 
-def test_evaluation_can_measure_the_masked_lm_loss_recovered(tiny_model_dir, tiny_mlm_dir, data_file, tmp_path, capsys):
+def test_evaluation_can_measure_the_masked_lm_loss_recovered(
+    tiny_model_dir: Path, tiny_mlm_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_mlm_dir, data_file, out))
     capsys.readouterr()

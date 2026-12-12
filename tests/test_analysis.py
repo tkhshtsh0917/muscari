@@ -2,17 +2,24 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 
 from muscari import EncodedText, evaluate_texts, latent_statistics, load_sae
 from muscari.sae import save_sae
 
+if TYPE_CHECKING:
+    from muscari import ExportedSAE
+
+
 E0, E1, E2, E3 = torch.eye(4)
 
 
 @pytest.fixture
-def sae(tmp_path):
+def sae(tmp_path: Path) -> ExportedSAE:
     """Latents 0-3 carry ReLU(x_i) and latents 4-7 carry ReLU(-x_i), so each token below fires one."""
     identity = torch.eye(4)
     out = save_sae(
@@ -43,7 +50,7 @@ TEXTS = [
 
 
 @pytest.mark.parametrize("batch_tokens", [1, 3, 1000])
-def test_pooled_statistics_per_prompt(sae, batch_tokens):
+def test_pooled_statistics_per_prompt(sae: ExportedSAE, batch_tokens: int) -> None:
     result = evaluate_texts(sae, TEXTS, batch_tokens=batch_tokens)
     queries, documents = result["by_kind"]["q"], result["by_kind"]["d"]
 
@@ -59,7 +66,7 @@ def test_pooled_statistics_per_prompt(sae, batch_tokens):
     assert documents["max_document_frequency"] == 1.0
 
 
-def test_flops_is_the_expected_overlap_of_two_kinds_of_text(sae):
+def test_flops_is_the_expected_overlap_of_two_kinds_of_text(sae: ExportedSAE) -> None:
     flops = {tuple(entry["kinds"]): entry["flops"] for entry in evaluate_texts(sae, TEXTS)["flops"]}
 
     # Query probabilities: latent 0 and latent 1 at 2/3 each. Document: latents 0, 1, 2, 7 at 1.
@@ -70,13 +77,13 @@ def test_flops_is_the_expected_overlap_of_two_kinds_of_text(sae):
     }
 
 
-def test_a_latent_active_on_several_tokens_counts_once_per_text(sae):
+def test_a_latent_active_on_several_tokens_counts_once_per_text(sae: ExportedSAE) -> None:
     repeated = [text("d", (E0, 10), (2 * E0, 10), (3 * E0, 10))]
 
     assert evaluate_texts(sae, repeated)["by_kind"]["d"]["l0"] == 1.0
 
 
-def test_latent_statistics_rank_tokens_by_how_often_they_fire_a_latent(sae):
+def test_latent_statistics_rank_tokens_by_how_often_they_fire_a_latent(sae: ExportedSAE) -> None:
     records = latent_statistics(sae, TEXTS, top_n=5)
     by_latent = {record["latent"]: record for record in records}
 
@@ -94,7 +101,7 @@ def test_latent_statistics_rank_tokens_by_how_often_they_fire_a_latent(sae):
 
 
 @pytest.mark.parametrize("batch_tokens", [1, 3, 1000])
-def test_latent_statistics_separate_kind_of_text_and_position(sae, batch_tokens):
+def test_latent_statistics_separate_kind_of_text_and_position(sae: ExportedSAE, batch_tokens: int) -> None:
     by_latent = {record["latent"]: record for record in latent_statistics(sae, TEXTS, batch_tokens=batch_tokens)}
 
     # Latent 0: first token of texts 1, 2 and 3, and the second, last token of text 2.
@@ -122,13 +129,13 @@ def test_latent_statistics_separate_kind_of_text_and_position(sae, batch_tokens)
     }
 
 
-def test_top_n_limits_the_tokens_per_latent(sae):
+def test_top_n_limits_the_tokens_per_latent(sae: ExportedSAE) -> None:
     by_latent = {record["latent"]: record for record in latent_statistics(sae, TEXTS, top_n=1, batch_tokens=2)}
 
     assert [entry["token_id"] for entry in by_latent[1]["top_tokens"]] == [11]
 
 
-def test_empty_input_and_invalid_top_n_are_rejected(sae):
+def test_empty_input_and_invalid_top_n_are_rejected(sae: ExportedSAE) -> None:
     with pytest.raises(ValueError):
         evaluate_texts(sae, [])
     with pytest.raises(ValueError):

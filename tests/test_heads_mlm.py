@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 import torch
 from transformers import AutoModel, AutoModelForMaskedLM
 
 pytest.importorskip("sentence_transformers")
+
 
 from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
 from sentence_transformers.sparse_encoder.modules import SpladePooling, Transformer  # noqa: E402
@@ -25,7 +27,7 @@ from muscari.heads import (  # noqa: E402
 TEXTS = ["東京 求人 検索", "名古屋 営業 経験"]
 
 
-def test_rescaling_divides_the_shared_projection_once_and_keeps_it_tied(tiny_mlm_dir):
+def test_rescaling_divides_the_shared_projection_once_and_keeps_it_tied(tiny_mlm_dir: Path) -> None:
     model = AutoModelForMaskedLM.from_pretrained(str(tiny_mlm_dir))
     before = model.get_output_embeddings().weight.detach().clone()
     bias = model.get_output_embeddings().bias.detach().clone()
@@ -44,7 +46,7 @@ def test_rescaling_divides_the_shared_projection_once_and_keeps_it_tied(tiny_mlm
         head_norms(AutoModel.from_pretrained(str(tiny_mlm_dir)))
 
 
-def test_a_divided_head_gives_smaller_logits_before_the_shift_is_chosen(tiny_mlm_dir):
+def test_a_divided_head_gives_smaller_logits_before_the_shift_is_chosen(tiny_mlm_dir: Path) -> None:
     plain = build_vocabulary_encoder(
         str(tiny_mlm_dir), shift="auto", shift_texts=TEXTS, shift_quantile=0.9, device="cpu"
     )
@@ -60,7 +62,9 @@ def test_a_divided_head_gives_smaller_logits_before_the_shift_is_chosen(tiny_mlm
     assert head_norms(wrapped) == head_norms(wrapped[0])  # a model, its first module or the inner model
 
 
-def test_a_grafted_model_has_the_encoder_of_one_checkpoint_and_the_head_of_the_other(tiny_mlm_dir, tmp_path, capsys):
+def test_a_grafted_model_has_the_encoder_of_one_checkpoint_and_the_head_of_the_other(
+    tiny_mlm_dir: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     donor = AutoModelForMaskedLM.from_pretrained(str(tiny_mlm_dir))
     torch.manual_seed(7)
     backbone = AutoModel.from_pretrained(str(tiny_mlm_dir))  # same architecture, with a pooler, other weights
@@ -101,7 +105,7 @@ def test_a_grafted_model_has_the_encoder_of_one_checkpoint_and_the_head_of_the_o
         graft_head(tmp_path / "small", tiny_mlm_dir)
 
 
-def test_suppressed_tokens_never_appear_in_a_vector(tiny_mlm_dir):
+def test_suppressed_tokens_never_appear_in_a_vector(tiny_mlm_dir: Path) -> None:
     model = SparseEncoder(
         modules=[Transformer(str(tiny_mlm_dir), transformer_task="fill-mask"), SpladePooling("max")], device="cpu"
     )

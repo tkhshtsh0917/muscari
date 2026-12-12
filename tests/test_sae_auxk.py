@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import torch
 from support_sae import make_sae
+from tiny import grad_of
 
 
-def test_auxk_trains_only_dead_latents():
+def test_auxk_trains_only_dead_latents() -> None:
     sae = make_sae()
     dead = torch.zeros(sae.num_latents, dtype=torch.bool)
     dead[30:] = True
@@ -15,12 +16,12 @@ def test_auxk_trains_only_dead_latents():
     out["aux"].backward()
 
     assert out["aux"].item() > 0
-    for gradient in (sae.encoder.weight.grad, sae.encoder.bias.grad, sae.decoder.grad):
+    for gradient in (grad_of(sae.encoder.weight), grad_of(sae.encoder.bias), grad_of(sae.decoder)):
         assert torch.count_nonzero(gradient[~dead]) == 0
         assert torch.count_nonzero(gradient[dead]) > 0
 
 
-def test_auxk_is_zero_without_dead_latents_or_when_disabled():
+def test_auxk_is_zero_without_dead_latents_or_when_disabled() -> None:
     sae = make_sae()
     x = torch.randn(16, sae.d_in)
     none_dead = torch.zeros(sae.num_latents, dtype=torch.bool)
@@ -32,7 +33,7 @@ def test_auxk_is_zero_without_dead_latents_or_when_disabled():
     assert sae.loss(x)["aux"].item() == 0.0
 
 
-def test_auxk_uses_at_most_the_available_dead_latents():
+def test_auxk_uses_at_most_the_available_dead_latents() -> None:
     sae = make_sae()
     dead = torch.zeros(sae.num_latents, dtype=torch.bool)
     dead[:3] = True
@@ -42,12 +43,12 @@ def test_auxk_uses_at_most_the_available_dead_latents():
     assert torch.isfinite(out["aux"])
 
 
-def test_decoder_gradient_projection_and_renormalisation_keep_unit_rows():
+def test_decoder_gradient_projection_and_renormalisation_keep_unit_rows() -> None:
     sae = make_sae()
     sae.loss(torch.randn(32, sae.d_in))["fvu"].backward()
 
     sae.remove_parallel_decoder_grad()
-    parallel = (sae.decoder.grad * sae.decoder).sum(dim=-1)
+    parallel = (grad_of(sae.decoder) * sae.decoder).sum(dim=-1)
     assert torch.allclose(parallel, torch.zeros_like(parallel), atol=1e-6)
 
     with torch.no_grad():

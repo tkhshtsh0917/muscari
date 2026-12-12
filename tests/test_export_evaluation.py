@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import torch
 from support_export import signed_identity_sae
@@ -9,7 +11,7 @@ from support_export import signed_identity_sae
 from muscari import evaluate_sae
 
 
-def test_evaluation_of_an_exact_sae(tmp_path):
+def test_evaluation_of_an_exact_sae(tmp_path: Path) -> None:
     sae = signed_identity_sae(tmp_path)
     torch.manual_seed(42)
     activations = torch.randn(1000, 4)
@@ -28,7 +30,7 @@ def test_evaluation_of_an_exact_sae(tmp_path):
     assert metrics["eval_tokens"] == 1000
 
 
-def test_fewer_latents_at_inference_reconstruct_worse(tmp_path):
+def test_fewer_latents_at_inference_reconstruct_worse(tmp_path: Path) -> None:
     sae = signed_identity_sae(tmp_path)
     x = torch.randn(50, 4)
 
@@ -37,7 +39,7 @@ def test_fewer_latents_at_inference_reconstruct_worse(tmp_path):
     assert not torch.allclose(sae.decode(sae.encode(x, k=2)), x, atol=1e-3)
 
 
-def test_jumprelu_keeps_preactivations_above_each_threshold(tmp_path):
+def test_jumprelu_keeps_preactivations_above_each_threshold(tmp_path: Path) -> None:
     sae = signed_identity_sae(tmp_path, threshold=torch.full((8,), 0.5), config={})
     x = torch.tensor([[1.0, 0.4, -0.7, -0.2]])
 
@@ -48,14 +50,14 @@ def test_jumprelu_keeps_preactivations_above_each_threshold(tmp_path):
 
 
 @pytest.mark.parametrize("shape", [(0, 4), (10, 5), (4,)])
-def test_evaluation_rejects_unusable_activations(tmp_path, shape):
+def test_evaluation_rejects_unusable_activations(tmp_path: Path, shape: tuple[int, ...]) -> None:
     sae = signed_identity_sae(tmp_path)
 
     with pytest.raises(ValueError):
         evaluate_sae(sae, torch.zeros(shape))
 
 
-def test_an_sae_of_unit_length_inputs_ignores_the_length_and_gives_it_back(tmp_path):
+def test_an_sae_of_unit_length_inputs_ignores_the_length_and_gives_it_back(tmp_path: Path) -> None:
     """Features do not depend on the length of the activation; the reconstruction has that length."""
     torch.manual_seed(42)
     sae = signed_identity_sae(tmp_path, d_in=6, config={"k": 6, "normalize_inputs": True})

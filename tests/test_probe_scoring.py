@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import pytest
 import torch
@@ -18,7 +19,7 @@ from muscari.analysis.probe import (
 )
 
 
-def test_ranking_metrics_against_a_hand_computed_case():
+def test_ranking_metrics_against_a_hand_computed_case() -> None:
     scores = torch.tensor([3.0, 2.0, 1.0, 0.0])
     labels = torch.tensor([0, 1, 0, 1])
 
@@ -33,7 +34,7 @@ def test_ranking_metrics_against_a_hand_computed_case():
     )
 
 
-def test_ties_keep_the_input_order_and_a_query_needs_a_relevant_candidate():
+def test_ties_keep_the_input_order_and_a_query_needs_a_relevant_candidate() -> None:
     assert ranking_metrics(torch.zeros(3), torch.tensor([0, 0, 1]), k=2)["mrr@2"] == 0.0
     assert ranking_metrics(torch.zeros(3), torch.tensor([1, 0, 0]), k=2)["mrr@2"] == 1.0
 
@@ -41,7 +42,7 @@ def test_ties_keep_the_input_order_and_a_query_needs_a_relevant_candidate():
         ranking_metrics(torch.zeros(3), torch.tensor([0, 0, 0]))
 
 
-def test_rows_are_grouped_per_query():
+def test_rows_are_grouped_per_query() -> None:
     rows = [
         {"id": "a", "q": "東京", "p": "p1", "y": 0},
         {"id": "b", "q": "名古屋", "p": "p2", "y": 2},
@@ -49,7 +50,7 @@ def test_rows_are_grouped_per_query():
         {"id": "c", "q": "大阪", "p": "p4", "y": 0},  # no relevant candidate: dropped
         {"id": "b", "q": "名古屋", "p": "p5", "y": 0},
     ]
-    columns = {"query_column": "q", "document_column": "p", "label_column": "y"}
+    columns: dict[str, Any] = {"query_column": "q", "document_column": "p", "label_column": "y"}
 
     examples = group_reranking_rows(rows, **columns, group_column="id")
     assert examples == [
@@ -73,7 +74,7 @@ def test_rows_are_grouped_per_query():
         group_reranking_rows(rows, **{**columns, "label_column": "relevance"})
 
 
-def test_sparse_scores_are_weighted_dot_products():
+def test_sparse_scores_are_weighted_dot_products() -> None:
     def vector(indices: list[int], values: list[float]) -> PooledText:
         return PooledText(torch.tensor(indices, dtype=torch.long), torch.tensor(values), torch.zeros(3, 2))
 
@@ -89,7 +90,7 @@ def test_sparse_scores_are_weighted_dot_products():
     ]
 
 
-def test_fusion_combines_two_rankings_that_are_each_wrong():
+def test_fusion_combines_two_rankings_that_are_each_wrong() -> None:
     labels = torch.tensor([0, 1, 0, 0])
     dense = torch.tensor([0.9, 0.8, 0.2, 0.1])  # prefers candidate 0, then the relevant one
     sparse = torch.tensor([0.0, 5.0, 1.0, 6.0])  # prefers candidate 3, then the relevant one

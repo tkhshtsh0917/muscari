@@ -18,7 +18,9 @@ def config_tokens_trained(out: Path) -> int:
     return int(read_json(out / "sae_config.json")["tokens_trained"])
 
 
-def test_training_writes_an_evaluated_sae_with_provenance(tiny_model_dir, data_file, tmp_path, capsys):
+def test_training_writes_an_evaluated_sae_with_provenance(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
 
@@ -56,7 +58,7 @@ def test_training_writes_an_evaluated_sae_with_provenance(tiny_model_dir, data_f
     assert load_sae(out).num_latents == 128
 
 
-def test_outputs_record_file_names_without_directories(tiny_model_dir, data_file, tmp_path):
+def test_outputs_record_file_names_without_directories(tiny_model_dir: Path, data_file: Path, tmp_path: Path) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
 
@@ -68,7 +70,9 @@ def test_outputs_record_file_names_without_directories(tiny_model_dir, data_file
     assert str(tmp_path) not in config_text
 
 
-def test_resume_continues_from_the_checkpoint(tiny_model_dir, data_file, tmp_path, capsys):
+def test_resume_continues_from_the_checkpoint(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     arguments = train_arguments(tiny_model_dir, data_file, out)
     main([*arguments, "--checkpoint-every", "50"])
@@ -87,14 +91,14 @@ def test_resume_continues_from_the_checkpoint(tiny_model_dir, data_file, tmp_pat
     assert read_json(out / "sae_config.json")["tokens_trained"] == 312 * 128
 
 
-def test_resume_without_a_checkpoint_is_refused(tiny_model_dir, data_file, tmp_path):
+def test_resume_without_a_checkpoint_is_refused(tiny_model_dir: Path, data_file: Path, tmp_path: Path) -> None:
     arguments = train_arguments(tiny_model_dir, data_file, tmp_path / "run")
 
     with pytest.raises(SystemExit, match="none was found"):
         main([*arguments, "--resume"])
 
 
-def test_resume_is_refused_for_the_saelens_trainer(tiny_model_dir, data_file, tmp_path):
+def test_resume_is_refused_for_the_saelens_trainer(tiny_model_dir: Path, data_file: Path, tmp_path: Path) -> None:
     arguments = train_arguments(tiny_model_dir, data_file, tmp_path / "run", trainer="saelens")
 
     with pytest.raises(SystemExit, match="only supported by the topk trainer"):
@@ -102,7 +106,9 @@ def test_resume_is_refused_for_the_saelens_trainer(tiny_model_dir, data_file, tm
 
 
 @pytest.mark.parametrize("architecture", ["topk", "batchtopk"])
-def test_saelens_trainer_runs_end_to_end(tiny_model_dir, data_file, tmp_path, architecture):
+def test_saelens_trainer_runs_end_to_end(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, architecture: str
+) -> None:
     pytest.importorskip("sae_lens")
     out = tmp_path / "run"
     main([*train_arguments(tiny_model_dir, data_file, out, trainer="saelens"), "--architecture", architecture])
@@ -112,8 +118,8 @@ def test_saelens_trainer_runs_end_to_end(tiny_model_dir, data_file, tmp_path, ar
 
 
 def test_training_on_unit_length_activations_is_recorded_and_checked_on_resume(
-    tiny_model_dir, data_file, tmp_path, capsys
-):
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     arguments = [*train_arguments(tiny_model_dir, data_file, out), "--checkpoint-every", "50"]
     main([*arguments, "--normalize-inputs"])

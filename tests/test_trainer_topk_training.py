@@ -12,7 +12,7 @@ from muscari import TopKTrainer
 from muscari.sae.trainers import warmup_cosine
 
 
-def test_schedule_warms_up_linearly_then_decays_to_zero():
+def test_schedule_warms_up_linearly_then_decays_to_zero() -> None:
     multipliers = [warmup_cosine(step, total_steps=100, warmup_steps=5) for step in range(100)]
 
     assert multipliers[:5] == pytest.approx([0.2, 0.4, 0.6, 0.8, 1.0])
@@ -23,7 +23,7 @@ def test_schedule_warms_up_linearly_then_decays_to_zero():
     assert warmup_cosine(0, total_steps=100, warmup_steps=0) == pytest.approx(1.0)
 
 
-def test_training_recovers_structure_in_sparse_data():
+def test_training_recovers_structure_in_sparse_data() -> None:
     cfg = small_config(total_tokens=256 * 1000, lr=3e-3)
     trainer = TopKTrainer(cfg, d_in=16)
     held_out = sparse_dictionary_batches(1, seed=1)[0]
@@ -43,7 +43,7 @@ def test_training_recovers_structure_in_sparse_data():
     assert torch.allclose(trainer.sae.decoder.norm(dim=-1), torch.ones(64), atol=1e-5)
 
 
-def test_learning_rate_follows_the_schedule():
+def test_learning_rate_follows_the_schedule() -> None:
     cfg = small_config(lr=1e-3, warmup_frac=0.1)
     trainer = TopKTrainer(cfg, d_in=16)
     rates = [trainer.train_step(batch)["lr"] for batch in sparse_dictionary_batches(cfg.total_steps)]
@@ -53,7 +53,7 @@ def test_learning_rate_follows_the_schedule():
     assert trainer.optimizer.param_groups[0]["lr"] == rates[-1]
 
 
-def test_latents_die_after_the_token_window():
+def test_latents_die_after_the_token_window() -> None:
     cfg = small_config(num_latents=512, dead_after_tokens=300, aux_k=0)
     trainer = TopKTrainer(cfg, d_in=16)
     batches = sparse_dictionary_batches(3)
@@ -71,7 +71,7 @@ def test_latents_die_after_the_token_window():
     assert trainer.train_step(batches[2])["dead_frac"] == pytest.approx(silent.float().mean().item())
 
 
-def test_unused_fraction_counts_latents_silent_over_the_window():
+def test_unused_fraction_counts_latents_silent_over_the_window() -> None:
     cfg = small_config(num_latents=512, aux_k=0)
     trainer = TopKTrainer(cfg, d_in=16)
     batches = sparse_dictionary_batches(2)
@@ -89,7 +89,7 @@ def test_unused_fraction_counts_latents_silent_over_the_window():
     assert trainer.step_seconds > 0
 
 
-def test_a_selected_latent_with_zero_activation_does_not_count_as_firing():
+def test_a_selected_latent_with_zero_activation_does_not_count_as_firing() -> None:
     cfg = small_config(num_latents=4, k=4, aux_k=0)
     trainer = TopKTrainer(cfg, d_in=16)
     with torch.no_grad():
@@ -101,7 +101,7 @@ def test_a_selected_latent_with_zero_activation_does_not_count_as_firing():
     assert (trainer.tokens_since_fired[1:] == 0).any()
 
 
-def test_auxiliary_loss_is_active_once_latents_are_dead():
+def test_auxiliary_loss_is_active_once_latents_are_dead() -> None:
     cfg = small_config(dead_after_tokens=256, total_tokens=256 * 10)
     trainer = TopKTrainer(cfg, d_in=16)
     metrics = [trainer.train_step(batch) for batch in sparse_dictionary_batches(10)]

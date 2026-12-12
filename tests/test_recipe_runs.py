@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 import pytest
 import torch
@@ -13,10 +16,13 @@ from muscari import TopKSAE, save_topk_sae
 
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import RECIPE_DIR, arguments
 
 
-def test_a_stopped_run_continues_from_its_checkpoint(example, tiny_model_dir, data, tmp_path, monkeypatch):
+def test_a_stopped_run_continues_from_its_checkpoint(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     torch.manual_seed(42)
     sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"max_seq_length": 32})
     out = tmp_path / "out"
@@ -24,10 +30,15 @@ def test_a_stopped_run_continues_from_its_checkpoint(example, tiny_model_dir, da
     first = example.run(args)
     assert not first["resumed"] and sorted(path.name for path in (out / "checkpoints").iterdir()) == ["checkpoint-10"]
 
-    calls = []
+    calls: list[int] = []
     run_module = importlib.import_module("train_retriever.run")
     original = run_module.evaluate
-    monkeypatch.setattr(run_module, "evaluate", lambda *a, **k: calls.append(1) or original(*a, **k))
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(run_module, "evaluate", counted)
     (out / "results.json").unlink()
     again = example.run(args)
 
@@ -42,7 +53,9 @@ def test_a_stopped_run_continues_from_its_checkpoint(example, tiny_model_dir, da
         example.run(other)
 
 
-def test_listed_queries_are_kept_out_of_the_training_rows(example, tiny_mlm_dir, data, tmp_path):
+def test_listed_queries_are_kept_out_of_the_training_rows(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     rows = [json.loads(line) for line in data[0].read_text(encoding="utf-8").splitlines()]
     listed = tmp_path / "evaluation-queries.txt"
     listed.write_text(f"  {rows[0]['anc']}\n\n{rows[3]['anc']}\nnot a training query\n", encoding="utf-8")
@@ -58,7 +71,9 @@ def test_listed_queries_are_kept_out_of_the_training_rows(example, tiny_mlm_dir,
     assert example.normalise_query(" ＡＢＣ　") == "ABC"
 
 
-def test_diagnose_reports_before_training_and_can_stop_there(example, tiny_mlm_dir, data, tmp_path):
+def test_diagnose_reports_before_training_and_can_stop_there(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     rows = [json.loads(line) for line in data[0].read_text(encoding="utf-8").splitlines()]
     scored = [{**row, "score.pos": 3.0, "score.neg": [0.5 - index for index in range(len(row["neg"]))]} for row in rows]
     train = tmp_path / "scored.jsonl"
@@ -85,7 +100,9 @@ def test_diagnose_reports_before_training_and_can_stop_there(example, tiny_mlm_d
         example.run(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "x", "--diagnose-only"))
 
 
-def test_pre_training_on_pairs_gives_a_model_that_fine_tuning_starts_from(example, tiny_mlm_dir, data, tmp_path):
+def test_pre_training_on_pairs_gives_a_model_that_fine_tuning_starts_from(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     recipes = RECIPE_DIR
     small = ("--max-steps", "3", "--batch-size", "8", "--mini-batch-size", "4", "--max-seq-length", "32")
     pairs = arguments(

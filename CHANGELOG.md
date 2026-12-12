@@ -11,6 +11,10 @@ Documentation:
 - [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#two-engines-and-the-whole-query-on-one-machine): a Qdrant server and Seismic on one machine, their index sizes, and the time of a whole query, encoding included.
 - [Search with an engine](https://tkhshtsh0917.github.io/muscari/guides/search-engine/): what the Qdrant server and Seismic gave with the published models, and how large a Seismic index of them is.
 
+Development (no change for users):
+
+- mypy checks the tests, the examples, the scripts and the benchmarks as well as the package, with the same strict settings.
+
 ## 0.2.1 (2026-12-11)
 
 A guard against retrieval runs that diverge, and measurements made after the muscari-ja models. Code written for 0.2.0 runs unchanged; the retrieval example now watches for a diverging run by default and logs the loss more often while it does.

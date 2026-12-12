@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import apis
 import pytest
@@ -10,7 +12,7 @@ import torch
 
 
 @pytest.fixture(scope="module")
-def compare_runs():
+def compare_runs() -> SimpleNamespace:
     return apis.run_comparison()
 
 
@@ -22,7 +24,7 @@ def _result(values: dict[str, float], *, trained: bool = False) -> dict:
     return {"before": {}, "after": evaluation} if trained else evaluation
 
 
-def test_a_constant_shift_is_detected_and_its_interval_is_tight(compare_runs):
+def test_a_constant_shift_is_detected_and_its_interval_is_tight(compare_runs: SimpleNamespace) -> None:
     torch.manual_seed(0)
     base = {f"q{i}": float(value) for i, value in enumerate(torch.rand(200))}
     better = {query: value + 0.05 for query, value in base.items()}
@@ -34,7 +36,7 @@ def test_a_constant_shift_is_detected_and_its_interval_is_tight(compare_runs):
     assert result["p_value"] == pytest.approx(1 / 2001) and result["b_better"] == 200
 
 
-def test_noise_without_an_effect_is_not_significant(compare_runs):
+def test_noise_without_an_effect_is_not_significant(compare_runs: SimpleNamespace) -> None:
     generator = torch.Generator().manual_seed(1)
     a = {f"q{i}": float(value) for i, value in enumerate(torch.rand(300, generator=generator))}
     b = {f"q{i}": float(value) for i, value in enumerate(torch.rand(300, generator=generator))}
@@ -49,7 +51,7 @@ def test_noise_without_an_effect_is_not_significant(compare_runs):
         compare_runs.compare([{"x": 1.0}], [{"y": 1.0}])
 
 
-def test_the_interval_widens_with_the_spread_between_seeds(compare_runs):
+def test_the_interval_widens_with_the_spread_between_seeds(compare_runs: SimpleNamespace) -> None:
     generator = torch.Generator().manual_seed(2)
     noise = torch.rand(400, generator=generator)
     base = {f"q{i}": float(value) for i, value in enumerate(noise)}
@@ -68,7 +70,7 @@ def test_the_interval_widens_with_the_spread_between_seeds(compare_runs):
         compare_runs.compare([base], seeds, resample="seeds")
 
 
-def test_runs_are_read_averaged_over_seeds_and_paired(compare_runs, tmp_path):
+def test_runs_are_read_averaged_over_seeds_and_paired(compare_runs: SimpleNamespace, tmp_path: Path) -> None:
     files = {}
     for name, values in {
         "a1": {"q1": 0.2, "q2": 0.4, "q3": 1.0},

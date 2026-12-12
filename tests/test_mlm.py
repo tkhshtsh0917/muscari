@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
 import pytest
 import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, make_rows, perfect_sae
@@ -11,27 +14,30 @@ from muscari import EncoderActivationSource, load_sae
 from muscari.analysis.mlm import load_masked_lm, mlm_loss_recovered
 from muscari.sae import save_sae
 
+if TYPE_CHECKING:
+    from muscari import ExportedSAE
+
 
 @pytest.fixture
-def masked_lm(tiny_mlm_dir):
+def masked_lm(tiny_mlm_dir: Path) -> Any:
     return load_masked_lm(str(tiny_mlm_dir))
 
 
 @pytest.fixture
-def mlm_source(tiny_mlm_dir):
+def mlm_source(tiny_mlm_dir: Path) -> EncoderActivationSource:
     return EncoderActivationSource.from_pretrained(
         str(tiny_mlm_dir), text_batch_size=8, max_seq_length=32, device="cpu"
     )
 
 
 @pytest.fixture
-def texts():
+def texts() -> list[tuple[str, str]]:
     return [(DOCUMENT_PROMPT, str(row["pos"])) for row in make_rows(12)] + [
         (QUERY_PROMPT, str(row["anc"])) for row in make_rows(6)
     ]
 
 
-def constant_sae(directory, value: float):
+def constant_sae(directory: Path, value: float) -> ExportedSAE:
     return load_sae(
         save_sae(
             directory,
@@ -44,7 +50,9 @@ def constant_sae(directory, value: float):
     )
 
 
-def test_a_perfect_sae_recovers_the_whole_loss(masked_lm, mlm_source, texts, tmp_path):
+def test_a_perfect_sae_recovers_the_whole_loss(
+    masked_lm: Any, mlm_source: EncoderActivationSource, texts: list[tuple[str, str]], tmp_path: Path
+) -> None:
     result = mlm_loss_recovered(perfect_sae(tmp_path), masked_lm, mlm_source, texts, mask_probability=0.3)
 
     assert result["loss_spliced"] == pytest.approx(result["loss_clean"], rel=1e-5)
@@ -54,7 +62,9 @@ def test_a_perfect_sae_recovers_the_whole_loss(masked_lm, mlm_source, texts, tmp
     assert not masked_lm.base_model._forward_hooks  # the hook is gone
 
 
-def test_the_clean_loss_is_the_models_own_masked_lm_loss(masked_lm, mlm_source, texts, tmp_path):
+def test_the_clean_loss_is_the_models_own_masked_lm_loss(
+    masked_lm: Any, mlm_source: EncoderActivationSource, texts: list[tuple[str, str]], tmp_path: Path
+) -> None:
     result = mlm_loss_recovered(
         perfect_sae(tmp_path), masked_lm, mlm_source, texts, mask_probability=0.3, batch_size=len(texts), seed=7
     )
@@ -72,7 +82,9 @@ def test_the_clean_loss_is_the_models_own_masked_lm_loss(masked_lm, mlm_source, 
     assert result["loss_clean"] == pytest.approx(expected.item(), rel=1e-5)
 
 
-def test_only_content_tokens_are_masked(masked_lm, mlm_source, texts, tmp_path):
+def test_only_content_tokens_are_masked(
+    masked_lm: Any, mlm_source: EncoderActivationSource, texts: list[tuple[str, str]], tmp_path: Path
+) -> None:
     result = mlm_loss_recovered(perfect_sae(tmp_path), masked_lm, mlm_source, texts, mask_probability=0.999999)
     content_tokens = sum(
         int(mlm_source.tokenize([kind], [text])[1].sum()) for kind, text in texts
@@ -81,7 +93,9 @@ def test_only_content_tokens_are_masked(masked_lm, mlm_source, texts, tmp_path):
     assert result["masked_tokens"] == content_tokens
 
 
-def test_the_reference_losses_do_not_depend_on_the_sae(masked_lm, mlm_source, texts, tmp_path):
+def test_the_reference_losses_do_not_depend_on_the_sae(
+    masked_lm: Any, mlm_source: EncoderActivationSource, texts: list[tuple[str, str]], tmp_path: Path
+) -> None:
     first = mlm_loss_recovered(constant_sae(tmp_path / "a", 0.0), masked_lm, mlm_source, texts)
     second = mlm_loss_recovered(constant_sae(tmp_path / "b", 3.0), masked_lm, mlm_source, texts)
 
@@ -90,14 +104,20 @@ def test_the_reference_losses_do_not_depend_on_the_sae(masked_lm, mlm_source, te
     assert first == mlm_loss_recovered(constant_sae(tmp_path / "c", 0.0), masked_lm, mlm_source, texts)
 
 
-def test_a_checkpoint_without_a_head_is_rejected(tiny_model_dir, tiny_mlm_dir):
+def test_a_checkpoint_without_a_head_is_rejected(tiny_model_dir: Path, tiny_mlm_dir: Path) -> None:
     with pytest.raises(ValueError, match="no trained language-model head"):
         load_masked_lm(str(tiny_model_dir))
 
     assert isinstance(load_masked_lm(str(tiny_mlm_dir)), type(AutoModelForMaskedLM.from_pretrained(str(tiny_mlm_dir))))
 
 
-def test_invalid_inputs_are_rejected(masked_lm, mlm_source, source, texts, tmp_path):
+def test_invalid_inputs_are_rejected(
+    masked_lm: Any,
+    mlm_source: EncoderActivationSource,
+    source: EncoderActivationSource,
+    texts: list[tuple[str, str]],
+    tmp_path: Path,
+) -> None:
     sae = perfect_sae(tmp_path)
 
     with pytest.raises(ValueError, match="empty"):

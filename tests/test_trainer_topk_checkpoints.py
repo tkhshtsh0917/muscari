@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
 
 import pytest
 import torch
@@ -12,7 +15,7 @@ from muscari import TopKTrainer
 from muscari.sae.trainers import CHECKPOINT_NAME
 
 
-def test_resuming_from_a_checkpoint_continues_exactly(tmp_path):
+def test_resuming_from_a_checkpoint_continues_exactly(tmp_path: Path) -> None:
     cfg = small_config()
     batches = sparse_dictionary_batches(cfg.total_steps)
 
@@ -34,10 +37,10 @@ def test_resuming_from_a_checkpoint_continues_exactly(tmp_path):
         assert torch.equal(restored, reference)
 
 
-def test_fit_writes_logs_config_and_periodic_checkpoints(tmp_path):
+def test_fit_writes_logs_config_and_periodic_checkpoints(tmp_path: Path) -> None:
     cfg = small_config(checkpoint_every=15)
     trainer = TopKTrainer(cfg, d_in=16)
-    seen = []
+    seen: list[dict[str, Any]] = []
 
     trainer.fit(
         sparse_dictionary_batches(cfg.total_steps + 5),  # extra batches are left unused
@@ -57,11 +60,11 @@ def test_fit_writes_logs_config_and_periodic_checkpoints(tmp_path):
     assert not (tmp_path / (CHECKPOINT_NAME + ".tmp")).exists()
 
 
-def test_a_completed_run_does_not_consume_batches():
+def test_a_completed_run_does_not_consume_batches() -> None:
     trainer = TopKTrainer(small_config(), d_in=16)
     trainer.fit(sparse_dictionary_batches(40))
 
-    def fail():
+    def fail() -> Iterator[torch.Tensor]:
         raise AssertionError("no batch should be requested")
         yield
 
@@ -70,7 +73,7 @@ def test_a_completed_run_does_not_consume_batches():
     assert trainer.step == 40
 
 
-def test_fit_stops_early_when_the_batches_run_out():
+def test_fit_stops_early_when_the_batches_run_out() -> None:
     trainer = TopKTrainer(small_config(), d_in=16)
     trainer.fit(sparse_dictionary_batches(7))
 
@@ -81,14 +84,14 @@ def test_fit_stops_early_when_the_batches_run_out():
     ("overrides", "d_in"),
     [({"num_latents": 128}, 16), ({"k": 3}, 16), ({"batch_tokens": 128}, 16), ({}, 8)],
 )
-def test_a_checkpoint_from_a_different_shape_is_refused(tmp_path, overrides, d_in):
+def test_a_checkpoint_from_a_different_shape_is_refused(tmp_path: Path, overrides: dict[str, int], d_in: int) -> None:
     TopKTrainer(small_config(), d_in=16).save_checkpoint(tmp_path / CHECKPOINT_NAME)
 
     with pytest.raises(ValueError, match="does not match"):
         TopKTrainer(small_config(**overrides), d_in=d_in).load_checkpoint(tmp_path / CHECKPOINT_NAME)
 
 
-def test_training_length_may_be_extended_on_resume(tmp_path):
+def test_training_length_may_be_extended_on_resume(tmp_path: Path) -> None:
     TopKTrainer(small_config(), d_in=16).save_checkpoint(tmp_path / CHECKPOINT_NAME)
 
     TopKTrainer(small_config(total_tokens=256 * 80), d_in=16).load_checkpoint(tmp_path / CHECKPOINT_NAME)
@@ -109,6 +112,6 @@ def test_training_length_may_be_extended_on_resume(tmp_path):
         {"checkpoint_every": -1},
     ],
 )
-def test_invalid_configurations_are_rejected(overrides):
+def test_invalid_configurations_are_rejected(overrides: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         small_config(**overrides)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import torch
 from tiny import HIDDEN_SIZE
@@ -10,18 +12,18 @@ from transformers import AutoModel
 from muscari import TopKSAE, load_sae, save_topk_sae
 
 pytest.importorskip("sentence_transformers")
+
 from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
 from support_heads_decoder import TEXTS, states
 
 from muscari.heads import DecoderTransformer, build_sparse_encoder  # noqa: E402
 
 
-def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(decoder_dir, tmp_path):
+def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(decoder_dir: Path, tmp_path: Path) -> None:
     pytest.importorskip("peft")
     import importlib
     import json
     import sys
-    from pathlib import Path
 
     from tiny import make_rows, write_jsonl
 
@@ -41,6 +43,7 @@ def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(dec
         for text, label in ((row["neg"][0], 0), (row["pos"], 1))
     ]
     rerank = write_jsonl(tmp_path / "rerank.jsonl", candidates)
+    assert example.__file__ is not None
     recipe = Path(example.__file__).parent / "recipes" / "splare.args"
     args = example.build_parser().parse_args(
         [
@@ -81,16 +84,16 @@ def test_adapters_train_on_a_cut_bidirectional_decoder_and_the_model_reloads(dec
     )
 
 
-def test_masked_next_token_prediction_adapts_a_decoder_and_saves_it_merged(decoder_dir, tmp_path):
+def test_masked_next_token_prediction_adapts_a_decoder_and_saves_it_merged(decoder_dir: Path, tmp_path: Path) -> None:
     pytest.importorskip("peft")
     import importlib.util
-    from pathlib import Path
 
     from tiny import WORDS, make_rows
 
     spec = importlib.util.spec_from_file_location(
         "muscari_adapt_bidirectional", Path(__file__).resolve().parents[1] / "examples" / "adapt_bidirectional.py"
     )
+    assert spec is not None and spec.loader is not None
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
 

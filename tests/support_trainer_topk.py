@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import torch
 import torch.nn.functional as F
 
 from muscari import TopKTrainerConfig
 
 
-def small_config(**overrides) -> TopKTrainerConfig:
-    arguments = {
+def small_config(**overrides: Any) -> TopKTrainerConfig:
+    arguments: dict[str, Any] = {
         "num_latents": 64,
         "k": 2,
         "aux_k": 8,

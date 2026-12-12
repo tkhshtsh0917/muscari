@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 import torch
 from support_accelerators import ACCELERATORS
+from tiny import grad_of
 
 from muscari import (
     TopKSAE,
@@ -24,16 +25,16 @@ def sparse_batch(generator: torch.Generator, directions: torch.Tensor) -> torch.
     return directions[chosen].sum(dim=1)
 
 
-def test_auto_device_prefers_an_accelerator():
+def test_auto_device_prefers_an_accelerator() -> None:
     assert resolve_device("auto").type == ("cuda" if "cuda" in ACCELERATORS else "mps")
 
 
-def test_explicit_device_is_accepted(device):
+def test_explicit_device_is_accepted(device: str) -> None:
     assert resolve_device(device).type == device
 
 
 @pytest.mark.parametrize("n_dead", [112, 500], ids=["few-dead", "most-dead"])
-def test_loss_and_gradients_match_the_cpu(device, n_dead):
+def test_loss_and_gradients_match_the_cpu(device: str, n_dead: int) -> None:
     x = torch.randn(256, 24)
     dead = torch.zeros(512, dtype=torch.bool)
     dead[512 - n_dead :] = True
@@ -47,7 +48,7 @@ def test_loss_and_gradients_match_the_cpu(device, n_dead):
         results[name] = (
             out["fvu"].item(),
             out["aux"].item(),
-            [parameter.grad.cpu() for parameter in sae.parameters()],
+            [grad_of(parameter).cpu() for parameter in sae.parameters()],
         )
 
     assert results[device][0] == pytest.approx(results["cpu"][0], rel=1e-4)
@@ -57,7 +58,7 @@ def test_loss_and_gradients_match_the_cpu(device, n_dead):
 
 
 @pytest.mark.parametrize("amp", [False, True], ids=["fp32", "bf16"])
-def test_trainer_learns(device, amp):
+def test_trainer_learns(device: str, amp: bool) -> None:
     if amp and device != "cuda":
         pytest.skip("bfloat16 autocast is only used on CUDA")
 
@@ -85,7 +86,7 @@ def test_trainer_learns(device, amp):
     assert last["fvu"] < 0.5 * first["fvu"]
 
 
-def test_bfloat16_loss_stays_close_to_float32():
+def test_bfloat16_loss_stays_close_to_float32() -> None:
     if "cuda" not in ACCELERATORS:
         pytest.skip("bfloat16 autocast is only used on CUDA")
 
@@ -102,5 +103,5 @@ def test_bfloat16_loss_stays_close_to_float32():
 
     assert mixed["fvu"].item() == pytest.approx(exact["fvu"].item(), rel=0.02)
     assert mixed["aux"].item() == pytest.approx(exact["aux"].item(), rel=0.02)
-    assert all(parameter.grad.dtype == torch.float32 for parameter in sae.parameters())
-    assert all(torch.isfinite(parameter.grad).all() for parameter in sae.parameters())
+    assert all(grad_of(parameter).dtype == torch.float32 for parameter in sae.parameters())
+    assert all(torch.isfinite(grad_of(parameter)).all() for parameter in sae.parameters())

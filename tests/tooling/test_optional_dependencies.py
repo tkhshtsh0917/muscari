@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OPTIONAL = ("sentence_transformers", "sae_lens")
 
 
-def test_the_tests_collect_without_the_optional_dependencies(tmp_path):
+def test_the_tests_collect_without_the_optional_dependencies(tmp_path: Path) -> None:
     """A test module that imports an optional dependency before it asks pytest to skip fails the whole run."""
     for name in OPTIONAL:
         (tmp_path / f"{name}.py").write_text(f"raise ModuleNotFoundError('No module named {name}', name='{name}')\n")

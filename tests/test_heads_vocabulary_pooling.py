@@ -2,25 +2,35 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from types import ModuleType
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 from tiny import DOCUMENT_PROMPT, QUERY_PROMPT
 
+if TYPE_CHECKING:
+    from sentence_transformers.sparse_encoder import SparseEncoder
+    from torch.utils.hooks import RemovableHandle
+
+
 pytest.importorskip("sentence_transformers")
+
 from support_heads_vocabulary import TEXTS
 
 
-def _capture(model):
+def _capture(model: SparseEncoder) -> tuple[list[dict[str, torch.Tensor]], RemovableHandle]:
     """Record the features that reach the head and what it returns, batch by batch.
 
     ``encode`` sorts texts by length, so the head's rows are compared with its own inputs.
     """
-    seen = []
+    seen: list[dict[str, torch.Tensor]] = []
     handle = model[-1].register_forward_hook(lambda module, args, output: seen.append(dict(output)))
     return seen, handle
 
 
-def test_a_neutral_head_equals_splade_pooling(head_module, tiny_mlm_dir):
+def test_a_neutral_head_equals_splade_pooling(head_module: ModuleType, tiny_mlm_dir: Path) -> None:
     from sentence_transformers.sparse_encoder import SparseEncoder
     from sentence_transformers.sparse_encoder.modules import SpladePooling, Transformer
 
@@ -46,7 +56,9 @@ def test_a_neutral_head_equals_splade_pooling(head_module, tiny_mlm_dir):
 
 
 @pytest.mark.parametrize("fan_out", [None, 3])
-def test_shift_and_fan_out_apply_to_content_tokens_only(head_module, tiny_mlm_dir, fan_out):
+def test_shift_and_fan_out_apply_to_content_tokens_only(
+    head_module: ModuleType, tiny_mlm_dir: Path, fan_out: int | None
+) -> None:
     model = head_module.build_vocabulary_encoder(
         str(tiny_mlm_dir),
         shift=-0.5,
@@ -79,7 +91,7 @@ def test_shift_and_fan_out_apply_to_content_tokens_only(head_module, tiny_mlm_di
             assert int((pooled[row] > 0).sum()) <= fan_out * int(content.sum())
 
 
-def test_gradients_reach_the_encoder_through_the_fan_out(head_module, tiny_mlm_dir):
+def test_gradients_reach_the_encoder_through_the_fan_out(head_module: ModuleType, tiny_mlm_dir: Path) -> None:
     model = head_module.build_vocabulary_encoder(
         str(tiny_mlm_dir), shift=-1.0, fan_out=2, max_seq_length=32, device="cpu"
     )
@@ -92,7 +104,7 @@ def test_gradients_reach_the_encoder_through_the_fan_out(head_module, tiny_mlm_d
     assert gradients and any(gradient.abs().sum() > 0 for gradient in gradients)
 
 
-def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module, tiny_mlm_dir):
+def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module: ModuleType, tiny_mlm_dir: Path) -> None:
     model = head_module.build_vocabulary_encoder(
         str(tiny_mlm_dir), prompts={"document": DOCUMENT_PROMPT}, max_seq_length=32, device="cpu"
     )
@@ -117,7 +129,7 @@ def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module, 
         head_module.build_vocabulary_encoder(str(tiny_mlm_dir), shift="auto")
 
 
-def test_invalid_fan_out_is_rejected(head_module):
+def test_invalid_fan_out_is_rejected(head_module: ModuleType) -> None:
     with pytest.raises(ValueError, match="fan_out"):
         head_module.VocabularyPooling(10, fan_out=11)
     with pytest.raises(ValueError, match="fan_out"):

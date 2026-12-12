@@ -20,7 +20,7 @@ def _rename_saved(directory: Path, renames: dict[str, str]) -> None:
     path.write_text(json.dumps(config), encoding="utf-8")
 
 
-def test_an_sae_head_with_token_chunk_loads(tmp_path):
+def test_an_sae_head_with_token_chunk_loads(tmp_path: Path) -> None:
     head = SAEPooling(8, 32, k=3, special_token_ids=[0], chunk_size=5)
     head.save(str(tmp_path))
     _rename_saved(tmp_path, {"chunk_size": "token_chunk"})
@@ -31,7 +31,9 @@ def test_an_sae_head_with_token_chunk_loads(tmp_path):
 
 
 @pytest.mark.parametrize(("saturate", "saturation"), [(True, "log1p"), (False, "none")])
-def test_a_vocabulary_head_with_vocabulary_size_and_saturate_loads(tmp_path, saturate, saturation):
+def test_a_vocabulary_head_with_vocabulary_size_and_saturate_loads(
+    tmp_path: Path, saturate: bool, saturation: str
+) -> None:
     head = VocabularyPooling(40, shift=1.0, fan_out=4, special_token_ids=[0], saturation=saturation)
     head.save(str(tmp_path))
     path = tmp_path / "config.json"
@@ -45,7 +47,7 @@ def test_a_vocabulary_head_with_vocabulary_size_and_saturate_loads(tmp_path, sat
     assert (loaded.embedding_dimension, loaded.saturation, loaded.fan_out) == (40, saturation, 4)
 
 
-def test_a_saturation_that_is_not_a_known_name_is_refused():
+def test_a_saturation_that_is_not_a_known_name_is_refused() -> None:
     with pytest.raises(ValueError, match="saturation must be one of"):
         VocabularyPooling(40, saturation="log")
 
@@ -59,7 +61,7 @@ def _saved_config(head: SAEPooling | VocabularyPooling, directory: Path, extra: 
     path.write_text(json.dumps(config | extra), encoding="utf-8")
 
 
-def test_an_old_and_a_new_name_that_agree_load(tmp_path):
+def test_an_old_and_a_new_name_that_agree_load(tmp_path: Path) -> None:
     _saved_config(SAEPooling(8, 32, k=3, chunk_size=5), tmp_path / "sae", {"token_chunk": 5})
     _saved_config(VocabularyPooling(40, shift=1.0, saturation="none"), tmp_path / "vocab", {"saturate": False})
 
@@ -75,7 +77,9 @@ def test_an_old_and_a_new_name_that_agree_load(tmp_path):
         (VocabularyPooling(40, shift=1.0, saturation="log1p"), {"saturate": False}, "saturate"),
     ],
 )
-def test_an_old_and_a_new_name_that_disagree_are_refused_by_name(tmp_path, head, extra, old):
+def test_an_old_and_a_new_name_that_disagree_are_refused_by_name(
+    tmp_path: Path, head: SAEPooling | VocabularyPooling, extra: dict[str, object], old: str
+) -> None:
     _saved_config(head, tmp_path, extra)
 
     with pytest.raises(ValueError, match=old):

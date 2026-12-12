@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import importlib
+from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pytest
 import torch
@@ -12,14 +16,17 @@ from tiny import HIDDEN_SIZE
 from muscari import TopKSAE, load_sae, save_topk_sae
 from muscari.cli import main
 
+if TYPE_CHECKING:
+    from muscari import ExportedSAE
+
 
 @pytest.fixture(scope="module")
-def importer():
+def importer() -> ModuleType:
     return importlib.import_module("muscari.sae.importing")
 
 
 @pytest.fixture
-def original(tmp_path):
+def original(tmp_path: Path) -> ExportedSAE:
     torch.manual_seed(42)
     sae = TopKSAE(HIDDEN_SIZE, 64, 4)
     with torch.no_grad():
@@ -27,7 +34,9 @@ def original(tmp_path):
     return load_sae(save_topk_sae(tmp_path / "original", sae, {"max_seq_length": 32}))
 
 
-def test_an_imported_sae_encodes_and_decodes_like_the_original(importer, original, tmp_path):
+def test_an_imported_sae_encodes_and_decodes_like_the_original(
+    importer: ModuleType, original: ExportedSAE, tmp_path: Path
+) -> None:
     weights = tmp_path / "model.safetensors"
     save_file(load_file(str(tmp_path / "original" / "sae.safetensors")), str(weights))
 
@@ -52,7 +61,7 @@ def test_an_imported_sae_encodes_and_decodes_like_the_original(importer, origina
     assert imported.config["imported_from"] == "model.safetensors" and imported.config["base_model"] == "some/encoder"
 
 
-def test_a_raw_encoder_bias_is_folded_on_request(importer, original, tmp_path):
+def test_a_raw_encoder_bias_is_folded_on_request(importer: ModuleType, original: ExportedSAE, tmp_path: Path) -> None:
     tensors = load_file(str(tmp_path / "original" / "sae.safetensors"))
     tensors["encoder.bias"] = tensors["encoder.bias"] + tensors["encoder.weight"] @ tensors["decoder.bias"]
     save_file(tensors, str(tmp_path / "raw.safetensors"))
@@ -69,7 +78,7 @@ def test_a_raw_encoder_bias_is_folded_on_request(importer, original, tmp_path):
     assert torch.allclose(load_sae(out).encoder_bias, original.encoder_bias, atol=1e-5)
 
 
-def test_missing_tensors_and_bad_k_are_rejected(importer, original, tmp_path):
+def test_missing_tensors_and_bad_k_are_rejected(importer: ModuleType, original: ExportedSAE, tmp_path: Path) -> None:
     tensors = load_file(str(tmp_path / "original" / "sae.safetensors"))
     save_file({"W_enc": tensors["encoder.weight"]}, str(tmp_path / "other.safetensors"))
     with pytest.raises(ValueError, match="encoder.bias"):
@@ -80,7 +89,9 @@ def test_missing_tensors_and_bad_k_are_rejected(importer, original, tmp_path):
         )
 
 
-def test_an_sae_of_unit_length_inputs_is_recorded_as_one(importer, original, tmp_path):
+def test_an_sae_of_unit_length_inputs_is_recorded_as_one(
+    importer: ModuleType, original: ExportedSAE, tmp_path: Path
+) -> None:
     out = importer.import_sae(
         tmp_path / "original" / "sae.safetensors",
         tmp_path / "out",
@@ -96,7 +107,9 @@ def test_an_sae_of_unit_length_inputs_is_recorded_as_one(importer, original, tmp
     assert torch.allclose(sae.encode(4.0 * x), sae.encode(x), atol=1e-6)
 
 
-def test_a_qwen_scope_file_is_read_by_its_own_names_and_layer(importer, original, tmp_path):
+def test_a_qwen_scope_file_is_read_by_its_own_names_and_layer(
+    importer: ModuleType, original: ExportedSAE, tmp_path: Path
+) -> None:
     ours = load_file(str(tmp_path / "original" / "sae.safetensors"))
     theirs = {
         "W_enc": ours["encoder.weight"],
@@ -126,11 +139,11 @@ def test_a_qwen_scope_file_is_read_by_its_own_names_and_layer(importer, original
         importer.import_sae(tmp_path / "layer11.sae.pt", tmp_path / "x", k=4, base_model="m", max_seq_length=8)
 
 
-def test_a_pickle_with_anything_but_tensors_is_refused(importer, tmp_path):
+def test_a_pickle_with_anything_but_tensors_is_refused(importer: ModuleType, tmp_path: Path) -> None:
     import pickle
 
     class Payload:
-        def __reduce__(self):
+        def __reduce__(self) -> tuple[Callable[..., object], tuple[str]]:
             return (print, ("ran",))
 
     with open(tmp_path / "bad.pt", "wb") as handle:

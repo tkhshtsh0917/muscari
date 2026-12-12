@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict, TypeVar
 
 import torch
 from tokenizers import Tokenizer, models, pre_tokenizers, processors
 from transformers import BertConfig, BertForMaskedLM, BertModel, PreTrainedTokenizerFast
 
 from muscari import TextColumn
+
+if TYPE_CHECKING:
+    from muscari import ExportedSAE
+
 
 QUERY_PROMPT = "検索クエリ: "
 DOCUMENT_PROMPT = "検索文書: "
@@ -23,7 +29,15 @@ HIDDEN_SIZE = 32
 MAX_POSITIONS = 64
 
 
-def make_rows(n: int, seed: int = 42) -> list[dict[str, object]]:
+class Row(TypedDict):
+    """A row of a retrieval dataset: a query, a positive and its negatives."""
+
+    anc: str
+    pos: str
+    neg: list[str]
+
+
+def make_rows(n: int, seed: int = 42) -> list[Row]:
     """Rows shaped like a retrieval dataset: a query, a positive and a list of negatives."""
     generator = torch.Generator().manual_seed(seed)
 
@@ -34,7 +48,7 @@ def make_rows(n: int, seed: int = 42) -> list[dict[str, object]]:
     return [{"anc": sentence(4), "pos": sentence(12), "neg": [sentence(10), sentence(14)]} for _ in range(n)]
 
 
-def perfect_sae(directory: Path, d_in: int = HIDDEN_SIZE):
+def perfect_sae(directory: Path, d_in: int = HIDDEN_SIZE) -> ExportedSAE:
     """An exported SAE that reconstructs exactly: latent i carries ReLU(x_i), latent d + i ReLU(-x_i)."""
     from muscari import load_sae
     from muscari.sae import save_sae
@@ -52,7 +66,23 @@ def perfect_sae(directory: Path, d_in: int = HIDDEN_SIZE):
     )
 
 
-def write_jsonl(path: Path, rows: list[dict[str, object]]) -> Path:
+ModuleT = TypeVar("ModuleT", bound=torch.nn.Module)
+
+
+def module_at(model: torch.nn.Sequential, index: int, kind: type[ModuleT]) -> ModuleT:
+    """The module of ``model`` at ``index``; the test fails if it is not a ``kind``."""
+    module = model[index]
+    assert isinstance(module, kind)
+    return module
+
+
+def grad_of(tensor: torch.Tensor) -> torch.Tensor:
+    """The gradient of ``tensor`` after a backward pass; the test fails if there is none."""
+    assert tensor.grad is not None
+    return tensor.grad
+
+
+def write_jsonl(path: Path, rows: Sequence[Mapping[str, object]]) -> Path:
     path.write_text(
         "\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n",
         encoding="utf-8",

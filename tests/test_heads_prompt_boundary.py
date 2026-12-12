@@ -4,27 +4,35 @@ from __future__ import annotations
 
 import copy
 import pickle
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import torch
-from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, build_tiny_encoder
+from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, build_tiny_encoder, module_at
+
+if TYPE_CHECKING:
+    from sentence_transformers.sparse_encoder import SparseEncoder
+
+    from muscari import ExportedSAE
 
 pytest.importorskip("sentence_transformers")
+
 from support_heads_sae import TEXTS  # noqa: E402
 
-from muscari.heads import build_sparse_encoder, combine_encoders, head_of  # noqa: E402
+from muscari.heads import SAEPooling, build_sparse_encoder, combine_encoders, head_of  # noqa: E402
 
 PROMPTS = {"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}
 
 
-def dense(model, method: str, texts, **options):
+def dense(model: SparseEncoder, method: str, texts: list[str], **options: Any) -> torch.Tensor:
     return getattr(model, method)(texts, convert_to_tensor=True, convert_to_sparse_tensor=False, **options)
 
 
-def pooled_per_text(model, texts, **options) -> list[int]:
+def pooled_per_text(model: SparseEncoder, texts: list[str], **options: Any) -> list[int]:
     """How many tokens of each text the head of ``model`` pools, in ascending order (encoding sorts the texts)."""
-    seen: list[dict] = []
-    head = model[1]
+    seen: list[dict[str, Any]] = []
+    head = module_at(model, 1, SAEPooling)
     handle = head.register_forward_pre_hook(lambda _, inputs: seen.append(inputs[0]))
     model.encode(texts, convert_to_sparse_tensor=False, **options)
     handle.remove()
@@ -34,11 +42,13 @@ def pooled_per_text(model, texts, **options) -> list[int]:
 
 
 @pytest.fixture(scope="module")
-def spaced_dir(tmp_path_factory):
+def spaced_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return build_tiny_encoder(tmp_path_factory.mktemp("spaced"), spaces_in_words=True)
 
 
-def test_prompts_assigned_after_the_model_was_built_are_cut_like_prompts_given_at_the_start(spaced_dir, random_sae):
+def test_prompts_assigned_after_the_model_was_built_are_cut_like_prompts_given_at_the_start(
+    spaced_dir: Path, random_sae: ExportedSAE
+) -> None:
     given = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
     later = build_sparse_encoder(random_sae, str(spaced_dir), device="cpu")
     later.prompts = {"query": QUERY_PROMPT}
@@ -48,7 +58,9 @@ def test_prompts_assigned_after_the_model_was_built_are_cut_like_prompts_given_a
     assert bool((dense(later, "encode_query", ["給与"]) > 0).any())
 
 
-def test_each_head_of_two_encoders_reads_the_tokenizer_of_its_own_side(tiny_model_dir, spaced_dir, random_sae):
+def test_each_head_of_two_encoders_reads_the_tokenizer_of_its_own_side(
+    tiny_model_dir: Path, spaced_dir: Path, random_sae: ExportedSAE
+) -> None:
     query = build_sparse_encoder(random_sae, str(tiny_model_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
     document = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"document": DOCUMENT_PROMPT}, device="cpu")
     expected = dense(document, "encode_document", TEXTS)
@@ -60,7 +72,9 @@ def test_each_head_of_two_encoders_reads_the_tokenizer_of_its_own_side(tiny_mode
     assert torch.equal(dense(model, "encode_query", TEXTS), dense(query, "encode_query", TEXTS))
 
 
-def test_a_prompt_the_model_does_not_list_is_not_pooled_whatever_its_length(tiny_model_dir, spaced_dir, random_sae):
+def test_a_prompt_the_model_does_not_list_is_not_pooled_whatever_its_length(
+    tiny_model_dir: Path, spaced_dir: Path, random_sae: ExportedSAE
+) -> None:
     words = sorted(len(text.split()) for text in TEXTS)
 
     # Each prompt of this tokenizer is one token, so every prompt of one token shares the first token with them.
@@ -79,7 +93,7 @@ def test_a_prompt_the_model_does_not_list_is_not_pooled_whatever_its_length(tiny
     assert pooled_per_text(spaced, TEXTS, prompt=QUERY_PROMPT) == words
 
 
-def test_a_copy_of_the_model_keeps_cutting_the_prompt(spaced_dir, random_sae):
+def test_a_copy_of_the_model_keeps_cutting_the_prompt(spaced_dir: Path, random_sae: ExportedSAE) -> None:
     model = build_sparse_encoder(random_sae, str(spaced_dir), prompts={"query": QUERY_PROMPT}, device="cpu")
     expected = dense(model, "encode_query", TEXTS)
 

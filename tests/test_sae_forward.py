@@ -5,18 +5,19 @@ from __future__ import annotations
 import pytest
 import torch
 from support_sae import dense_loss, gradients, make_sae
+from tiny import grad_of
 
 from muscari.sae import kernels as sae_module
 
 
-def test_forward_matches_the_dense_formula():
+def test_forward_matches_the_dense_formula() -> None:
     sae = make_sae()
     x = torch.randn(17, sae.d_in)
 
     assert torch.allclose(sae(x), dense_loss(sae, x, None, 0)["recon"], atol=1e-5)
 
 
-def test_encode_returns_the_k_largest_preactivations_after_relu():
+def test_encode_returns_the_k_largest_preactivations_after_relu() -> None:
     sae = make_sae()
     x = torch.randn(9, sae.d_in)
     values, indices = sae.encode(x)
@@ -31,7 +32,9 @@ def test_encode_returns_the_k_largest_preactivations_after_relu():
 
 @pytest.mark.parametrize("dense_aux_ratio", [0, 10**6], ids=["gathered-aux", "dense-aux"])
 @pytest.mark.parametrize("aux_k", [0, 8, 100])
-def test_loss_and_gradients_match_dense_autograd(monkeypatch, aux_k, dense_aux_ratio):
+def test_loss_and_gradients_match_dense_autograd(
+    monkeypatch: pytest.MonkeyPatch, aux_k: int, dense_aux_ratio: int
+) -> None:
     monkeypatch.setattr(sae_module, "_DENSE_AUX_RATIO", dense_aux_ratio)
     sae = make_sae()
     x = torch.randn(64, sae.d_in)
@@ -51,7 +54,7 @@ def test_loss_and_gradients_match_dense_autograd(monkeypatch, aux_k, dense_aux_r
         assert torch.allclose(ours, reference, atol=1e-6)
 
 
-def test_loss_runs_under_bfloat16_autocast():
+def test_loss_runs_under_bfloat16_autocast() -> None:
     sae = make_sae()
     x = torch.randn(64, sae.d_in)
     dead = torch.zeros(sae.num_latents, dtype=torch.bool)
@@ -63,5 +66,5 @@ def test_loss_runs_under_bfloat16_autocast():
     (mixed["fvu"] + mixed["aux"]).backward()
 
     assert mixed["fvu"].item() == pytest.approx(exact["fvu"].item(), rel=0.05)
-    assert all(parameter.grad.dtype == torch.float32 for parameter in sae.parameters())
-    assert all(torch.isfinite(parameter.grad).all() for parameter in sae.parameters())
+    assert all(grad_of(parameter).dtype == torch.float32 for parameter in sae.parameters())
+    assert all(torch.isfinite(grad_of(parameter)).all() for parameter in sae.parameters())

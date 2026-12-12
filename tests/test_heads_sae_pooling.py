@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import copy
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import torch
@@ -10,7 +12,12 @@ from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, perfect_sae
 
 from muscari.analysis.probe import pool_texts
 
+if TYPE_CHECKING:
+    from muscari import EncoderActivationSource, ExportedSAE
+
+
 pytest.importorskip("sentence_transformers")
+
 from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
 from support_heads_sae import SPECIAL, TEXTS, dense_reference, features_for
 
@@ -19,7 +26,9 @@ from muscari.heads import SAEPooling, build_sparse_encoder  # noqa: E402
 UNKNOWN_WORDS = "未知語 東京 知らない言葉"
 
 
-def test_encoding_matches_the_probe_pooling(tiny_model_dir, source, random_sae):
+def test_encoding_matches_the_probe_pooling(
+    tiny_model_dir: Path, source: EncoderActivationSource, random_sae: ExportedSAE
+) -> None:
     model = build_sparse_encoder(
         random_sae, str(tiny_model_dir), prompts={"query": QUERY_PROMPT, "document": DOCUMENT_PROMPT}, device="cpu"
     )
@@ -38,7 +47,9 @@ def test_encoding_matches_the_probe_pooling(tiny_model_dir, source, random_sae):
     assert model[1].special_token_ids == SPECIAL  # taken from the tokenizer
 
 
-def test_a_prompt_whose_last_token_joins_the_text_is_cut_where_the_sae_saw_it(tmp_path, random_sae):
+def test_a_prompt_whose_last_token_joins_the_text_is_cut_where_the_sae_saw_it(
+    tmp_path: Path, random_sae: ExportedSAE
+) -> None:
     """A space at the end of a prompt is a token of its own, but in front of a text it is part of the first word."""
     from tiny import build_tiny_encoder
 
@@ -68,7 +79,7 @@ def test_a_prompt_whose_last_token_joins_the_text_is_cut_where_the_sae_saw_it(tm
     assert not bool((unlisted[3] > 0).any()) and bool((unlisted[0] > 0).any())
 
 
-def test_special_prompt_and_padded_positions_are_not_pooled():
+def test_special_prompt_and_padded_positions_are_not_pooled() -> None:
     torch.manual_seed(42)
     head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9])
     torch.nn.init.normal_(head.encoder_weight)
@@ -90,7 +101,7 @@ def test_special_prompt_and_padded_positions_are_not_pooled():
     assert torch.allclose(pooled, dense_reference(states, keep, head.encoder_weight, head.encoder_bias, 3), atol=1e-6)
 
 
-def test_left_padding_and_a_tensor_prompt_length_are_handled():
+def test_left_padding_and_a_tensor_prompt_length_are_handled() -> None:
     torch.manual_seed(42)
     head = SAEPooling(8, 32, k=3, special_token_ids=[0])
     torch.nn.init.normal_(head.encoder_weight)
@@ -104,7 +115,7 @@ def test_left_padding_and_a_tensor_prompt_length_are_handled():
     assert torch.allclose(pooled, dense_reference(states, keep, head.encoder_weight, head.encoder_bias, 3), atol=1e-6)
 
 
-def test_an_unpadded_batch_gives_the_same_vectors_as_a_padded_one():
+def test_an_unpadded_batch_gives_the_same_vectors_as_a_padded_one() -> None:
     torch.manual_seed(42)
     head = SAEPooling(8, 32, k=3, special_token_ids=[0, 9], chunk_size=2)
     torch.nn.init.normal_(head.encoder_weight)
@@ -122,7 +133,7 @@ def test_an_unpadded_batch_gives_the_same_vectors_as_a_padded_one():
     assert torch.allclose(head(flat)["sentence_embedding"], padded, atol=1e-6)
 
 
-def test_masked_latents_are_always_zero(random_sae):
+def test_masked_latents_are_always_zero(random_sae: ExportedSAE) -> None:
     states = torch.randn(1, 6, HIDDEN_SIZE)
     features = features_for(states, torch.arange(4, 10).unsqueeze(0), torch.ones(1, 6, dtype=torch.long))
     plain = SAEPooling.from_sae(random_sae, special_token_ids=SPECIAL)(dict(features))["sentence_embedding"]
@@ -140,7 +151,7 @@ def test_masked_latents_are_always_zero(random_sae):
 
 
 @pytest.mark.parametrize("activation", ["topk", "jumprelu"])
-def test_a_head_cast_to_half_precision_pools_like_the_float32_one(activation):
+def test_a_head_cast_to_half_precision_pools_like_the_float32_one(activation: str) -> None:
     """``model.half()`` casts the head's weights too; the states stay float32 inside the head."""
     torch.manual_seed(7)
     states = torch.randn(2, 6, HIDDEN_SIZE)
@@ -165,7 +176,7 @@ def test_a_head_cast_to_half_precision_pools_like_the_float32_one(activation):
         assert torch.equal(pooled, expected)
 
 
-def test_a_perfect_sae_makes_related_texts_overlap(tiny_model_dir, tmp_path):
+def test_a_perfect_sae_makes_related_texts_overlap(tiny_model_dir: Path, tmp_path: Path) -> None:
     model = build_sparse_encoder(perfect_sae(tmp_path), str(tiny_model_dir), device="cpu")
     embeddings = model.encode(["東京 求人 検索", "東京 求人 検索", "残業 休日"], convert_to_sparse_tensor=False)
 

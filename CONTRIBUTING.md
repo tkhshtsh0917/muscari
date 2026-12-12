@@ -10,7 +10,7 @@
 | Tools | mise pins uv and Betterleaks in `mise.toml` |
 | Dependencies | Runtime ranges and the `saelens`, `retrieval` and `llm` extras in `pyproject.toml`. Developer tools use the `dev` group |
 | Reproducibility | `uv.lock` pins the main development and CI environment |
-| Quality | Ruff formatting and lint, mypy, pytest, package build, a strict build of the documentation site, public-content and license audit, Betterleaks |
+| Quality | Ruff formatting and lint, mypy over the package, its tests, examples, scripts and benchmarks, pytest, package build, a strict build of the documentation site, public-content and license audit, Betterleaks |
 | Documentation | A short README for users; guides, reference, design notes and measurements in `docs/`, built with Zensical and published on GitHub Pages; the API reference comes from the docstrings. In English |
 | Distribution | Source repository only. No package publishing job is configured |
 | License | Apache-2.0; LICENSE and NOTICE are included in the wheel and the sdist |

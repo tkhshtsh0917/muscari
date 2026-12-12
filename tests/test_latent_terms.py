@@ -19,20 +19,20 @@ DOCUMENTS = [_text([0, 1], [4.0, 9.0]), _text([1, 2], [1.0, 16.0]), _text([3], [
 QUERY = _text([1, 2], [4.0, 1.0])
 
 
-def test_idf_is_the_okapi_form():
+def test_idf_is_the_okapi_form() -> None:
     idf = okapi_idf(torch.tensor([0.0, 1.0, 3.0]), 3)
 
     assert idf.tolist() == pytest.approx([math.log(3.5 / 0.5), math.log(2.5 / 1.5), math.log(0.5 / 3.5)])
 
 
-def test_the_lucene_form_is_never_negative():
+def test_the_lucene_form_is_never_negative() -> None:
     idf = lucene_idf(torch.tensor([0.0, 1.0, 3.0]), 3)
 
     assert idf.tolist() == pytest.approx([math.log(1 + 3.5 / 0.5), math.log(1 + 2.5 / 1.5), math.log(1 + 0.5 / 3.5)])
     assert bool((idf > 0).all())
 
 
-def test_a_latent_of_most_passages_lowers_the_score_only_with_the_okapi_form():
+def test_a_latent_of_most_passages_lowers_the_score_only_with_the_okapi_form() -> None:
     documents = [_text([0], [4.0]), _text([0], [4.0]), _text([0, 1], [4.0, 4.0])]
     query = _text([0], [1.0])
 
@@ -44,7 +44,7 @@ def test_a_latent_of_most_passages_lowers_the_score_only_with_the_okapi_form():
     assert bool((lucene.scores(query, documents) > 0).all())
 
 
-def test_scores_follow_the_formula_of_the_paper():
+def test_scores_follow_the_formula_of_the_paper() -> None:
     bm25 = LatentTermBM25(DOCUMENTS, num_latents=4, k1=8.0, b=0.7, idf_form="okapi")
     # Weights are square roots: documents (2, 3), (1, 4), (2); the query (2, 1).
     lengths = [5.0, 5.0, 2.0]
@@ -64,27 +64,27 @@ def test_scores_follow_the_formula_of_the_paper():
     assert bm25.scores(QUERY, DOCUMENTS).tolist() == pytest.approx(expected)
 
 
-def test_the_default_idf_is_the_lucene_form():
+def test_the_default_idf_is_the_lucene_form() -> None:
     bm25 = LatentTermBM25(DOCUMENTS, num_latents=4)
 
     assert bm25.idf_form == "lucene"
     assert bm25.idf.tolist() == pytest.approx(lucene_idf(bm25.document_frequency, len(DOCUMENTS)).tolist())
 
 
-def test_the_dot_product_uses_the_same_weights_without_the_statistics():
+def test_the_dot_product_uses_the_same_weights_without_the_statistics() -> None:
     bm25 = LatentTermBM25(DOCUMENTS, num_latents=4)
 
     assert bm25.dot(QUERY, DOCUMENTS).tolist() == pytest.approx([2.0 * 3.0, 2.0 * 1.0 + 1.0 * 4.0, 0.0])
 
 
 @pytest.mark.parametrize(("transform", "expected"), [("none", 4.0 * 9.0), ("log1p", math.log(5.0) * math.log(10.0))])
-def test_the_transform_is_chosen_by_name(transform, expected):
+def test_the_transform_is_chosen_by_name(transform: str, expected: float) -> None:
     bm25 = LatentTermBM25(DOCUMENTS, num_latents=4, transform=transform)
 
     assert float(bm25.dot(QUERY, DOCUMENTS[:1])[0]) == pytest.approx(expected)
 
 
-def test_invalid_settings_are_rejected():
+def test_invalid_settings_are_rejected() -> None:
     with pytest.raises(ValueError, match="at least one document"):
         LatentTermBM25([], num_latents=4)
     with pytest.raises(ValueError, match="transform"):
@@ -93,7 +93,7 @@ def test_invalid_settings_are_rejected():
         LatentTermBM25(DOCUMENTS, num_latents=4, idf_form="smooth")
 
 
-def test_a_pooled_text_carries_no_sums_unless_they_were_computed():
+def test_a_pooled_text_carries_no_sums_unless_they_were_computed() -> None:
     vector = PooledText(torch.tensor([0]), torch.tensor([1.0]), torch.zeros(3, 2))
 
     assert vector.sums is None

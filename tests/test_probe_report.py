@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, perfect_sae
@@ -13,8 +16,11 @@ from muscari.analysis.probe import (
 )
 from muscari.sae import save_sae
 
+if TYPE_CHECKING:
+    from muscari import EncoderActivationSource
 
-def test_the_probe_reports_fused_rankings_with_paired_gains(source, tmp_path):
+
+def test_the_probe_reports_fused_rankings_with_paired_gains(source: EncoderActivationSource, tmp_path: Path) -> None:
     examples = [
         RerankingExample("東京 求人", ("東京 求人 検索", "名古屋 営業", "経理 給与 残業", "在宅 勤務"), (1, 0, 0, 0)),
         RerankingExample("営業 経験", ("派遣 休日", "営業 経験 資格", "東京 開発"), (0, 1, 0)),
@@ -35,7 +41,7 @@ def test_the_probe_reports_fused_rankings_with_paired_gains(source, tmp_path):
             assert entry["over_dense"][f"{metric}_stderr"] >= 0
 
 
-def test_a_perfect_sae_recovers_the_dense_ranking(source, tmp_path):
+def test_a_perfect_sae_recovers_the_dense_ranking(source: EncoderActivationSource, tmp_path: Path) -> None:
     examples = [
         RerankingExample("東京 求人", ("東京 求人 検索", "名古屋 営業", "経理 給与 残業", "在宅 勤務"), (1, 0, 0, 0)),
         RerankingExample("営業 経験", ("派遣 休日", "営業 経験 資格", "東京 開発"), (0, 1, 0)),
@@ -64,7 +70,7 @@ def test_a_perfect_sae_recovers_the_dense_ranking(source, tmp_path):
     assert {"over_plain", "over_idf", "over_dense"} <= set(bm25)
 
 
-def test_ties_are_not_broken_by_the_order_of_the_dataset(source, tmp_path):
+def test_ties_are_not_broken_by_the_order_of_the_dataset(source: EncoderActivationSource, tmp_path: Path) -> None:
     silent = load_sae(
         save_sae(
             tmp_path,
@@ -88,6 +94,6 @@ def test_ties_are_not_broken_by_the_order_of_the_dataset(source, tmp_path):
     assert result["sparse"]["query_active_dims"] == result["sparse"]["document_active_dims"] == 0.0
 
 
-def test_an_empty_list_of_examples_is_rejected(source, tmp_path):
+def test_an_empty_list_of_examples_is_rejected(source: EncoderActivationSource, tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         probe_reranking(source, perfect_sae(tmp_path), [])

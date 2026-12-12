@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from typing import Any
+
 import pytest
 from tiny import COLUMNS, DOCUMENT_PROMPT, QUERY_PROMPT, make_rows
 
 from muscari import TextColumn, is_holdout, iter_texts, repeat_texts
 
 
-def test_column_spec_keeps_the_prompt_verbatim():
+def test_column_spec_keeps_the_prompt_verbatim() -> None:
     assert TextColumn.parse("anc=検索クエリ: ") == TextColumn("anc", "検索クエリ: ")
     assert TextColumn.parse("text") == TextColumn("text", "")
     assert TextColumn.parse("q=a=b") == TextColumn("q", "a=b")
@@ -17,7 +20,7 @@ def test_column_spec_keeps_the_prompt_verbatim():
         TextColumn.parse("=prompt")
 
 
-def test_column_spec_can_label_the_kind_of_text():
+def test_column_spec_can_label_the_kind_of_text() -> None:
     assert TextColumn.parse("anc:query=") == TextColumn("anc", "", "query")
     assert TextColumn.parse("anc:query") == TextColumn("anc", "", "query")
     assert TextColumn.parse("pos:document=document: a:b") == TextColumn("pos", "document: a:b", "document")
@@ -32,7 +35,7 @@ def test_column_spec_can_label_the_kind_of_text():
         TextColumn.parse(":query=prompt")
 
 
-def test_labelled_columns_yield_their_label_and_are_deduplicated_per_kind():
+def test_labelled_columns_yield_their_label_and_are_deduplicated_per_kind() -> None:
     rows = [{"anc": "東京 求人", "pos": "東京 求人", "neg": ["東京 求人", "名古屋 営業"]}]
     columns = [TextColumn("anc", "", "query"), TextColumn("pos", "", "document"), TextColumn("neg", "", "document")]
 
@@ -43,7 +46,7 @@ def test_labelled_columns_yield_their_label_and_are_deduplicated_per_kind():
     ]
 
 
-def test_split_is_disjoint_deduplicated_and_decided_by_content():
+def test_split_is_disjoint_deduplicated_and_decided_by_content() -> None:
     rows = make_rows(50) * 2  # every row appears twice
 
     train = list(iter_texts(rows, COLUMNS, holdout_pct=20, split="train"))
@@ -59,7 +62,7 @@ def test_split_is_disjoint_deduplicated_and_decided_by_content():
     assert {prompt for prompt, _ in train} == {QUERY_PROMPT, DOCUMENT_PROMPT}
 
 
-def test_a_text_falls_on_the_same_side_under_any_prompt():
+def test_a_text_falls_on_the_same_side_under_any_prompt() -> None:
     rows = [{"anc": "東京 求人", "pos": "東京 求人"}]
     columns = [TextColumn("anc", QUERY_PROMPT), TextColumn("pos", DOCUMENT_PROMPT)]
 
@@ -71,8 +74,8 @@ def test_a_text_falls_on_the_same_side_under_any_prompt():
     assert len(held) in (0, 2)
 
 
-def test_list_cells_are_expanded_and_unusable_cells_are_skipped():
-    rows = [
+def test_list_cells_are_expanded_and_unusable_cells_are_skipped() -> None:
+    rows: list[dict[str, Any]] = [
         {"pos": "a", "neg": ["bb", "ccc", None, 7]},
         {"pos": None},
         {"other": "ignored"},
@@ -83,7 +86,7 @@ def test_list_cells_are_expanded_and_unusable_cells_are_skipped():
     assert list(iter_texts(rows, columns, min_chars=2)) == [("", "bb"), ("", "ccc")]
 
 
-def test_dedup_can_be_disabled():
+def test_dedup_can_be_disabled() -> None:
     rows = [{"pos": "a"}, {"pos": "a"}]
 
     assert len(list(iter_texts(rows, [TextColumn("pos")]))) == 1
@@ -91,19 +94,19 @@ def test_dedup_can_be_disabled():
 
 
 @pytest.mark.parametrize("holdout_pct", [-1, 100])
-def test_out_of_range_holdout_is_rejected(holdout_pct):
+def test_out_of_range_holdout_is_rejected(holdout_pct: int) -> None:
     with pytest.raises(ValueError):
         list(iter_texts([{"pos": "a"}], [TextColumn("pos")], holdout_pct=holdout_pct))
     with pytest.raises(ValueError):
         is_holdout("a", holdout_pct)
 
 
-def test_unknown_split_is_rejected():
+def test_unknown_split_is_rejected() -> None:
     with pytest.raises(ValueError):
         list(iter_texts([], [TextColumn("pos")], split="test"))
 
 
-def test_holdout_share_is_close_to_the_requested_percentage():
+def test_holdout_share_is_close_to_the_requested_percentage() -> None:
     texts = [f"text {i}" for i in range(20_000)]
     share = sum(is_holdout(text, 5) for text in texts) / len(texts)
 
@@ -111,10 +114,10 @@ def test_holdout_share_is_close_to_the_requested_percentage():
     assert not any(is_holdout(text, 0) for text in texts[:100])
 
 
-def test_repeat_restarts_the_source_for_each_epoch():
-    calls = []
+def test_repeat_restarts_the_source_for_each_epoch() -> None:
+    calls: list[None] = []
 
-    def make_iter():
+    def make_iter() -> Iterator[tuple[str, str]]:
         calls.append(None)
         return iter([("", "a"), ("", "b")])
 
@@ -122,6 +125,6 @@ def test_repeat_restarts_the_source_for_each_epoch():
     assert len(calls) == 3
 
 
-def test_repeat_refuses_an_empty_source():
+def test_repeat_refuses_an_empty_source() -> None:
     with pytest.raises(ValueError, match="yielded nothing"):
         next(repeat_texts(lambda: iter([])))

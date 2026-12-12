@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -12,15 +13,18 @@ SMALL = ["--device", "cpu", "--d-in", "16", "--num-latents", "128", "--k", "4", 
 
 
 @pytest.fixture(scope="module")
-def benchmark():
+def benchmark() -> ModuleType:
     spec = importlib.util.spec_from_file_location("muscari_sae_step_benchmark", BENCHMARK)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 @pytest.mark.parametrize("aux_k", ["0", "8"])
-def test_sparse_and_dense_modes_follow_the_same_trajectory(benchmark, aux_k, capsys):
+def test_sparse_and_dense_modes_follow_the_same_trajectory(
+    benchmark: ModuleType, aux_k: str, capsys: pytest.CaptureFixture[str]
+) -> None:
     sparse = benchmark.main(["--mode", "sparse", "--aux-k", aux_k, *SMALL])
     dense = benchmark.main(["--mode", "dense", "--aux-k", aux_k, *SMALL])
     capsys.readouterr()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib
 import importlib.util
 import re
@@ -13,6 +14,7 @@ import pytest
 # Building the parser of every command and example imports the parts for retrieval, which the core
 # install (the compatibility job without extras) does not have.
 pytest.importorskip("sentence_transformers")
+
 
 from muscari.cli.main import COMMANDS, overview_parser  # noqa: E402
 
@@ -33,17 +35,17 @@ IMPORT_SAE = [
 ]
 
 
-def command_parser(name: str):
+def command_parser(name: str) -> argparse.ArgumentParser:
     module = importlib.import_module(f"muscari.cli.{COMMANDS[name].module}")
     return module.build_parser()
 
 
 @pytest.mark.parametrize("name", sorted(COMMANDS))
-def test_no_command_takes_abbreviated_options(name):
+def test_no_command_takes_abbreviated_options(name: str) -> None:
     assert command_parser(name).allow_abbrev is False
 
 
-def test_the_old_column_option_of_import_sae_is_refused(capsys):
+def test_the_old_column_option_of_import_sae_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
     # Before 0.2 `--column` was repeated; taken as `--columns`, each one replaced the last.
     with pytest.raises(SystemExit):
         command_parser("import-sae").parse_args(
@@ -53,14 +55,14 @@ def test_the_old_column_option_of_import_sae_is_refused(capsys):
     assert "--column" in capsys.readouterr().err
 
 
-def test_out_no_longer_names_a_directory(capsys):
+def test_out_no_longer_names_a_directory(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         command_parser("import-sae").parse_args([*IMPORT_SAE, "--out", "o"])
 
     assert "--out" in capsys.readouterr().err
 
 
-def test_the_new_names_still_parse():
+def test_the_new_names_still_parse() -> None:
     args = command_parser("import-sae").parse_args([*IMPORT_SAE, "--out-dir", "o", "--columns", "query", "text"])
 
     assert [column.name for column in args.columns] == ["query", "text"]
@@ -68,15 +70,16 @@ def test_the_new_names_still_parse():
 
 
 @pytest.mark.parametrize("name", EXAMPLE_SCRIPTS)
-def test_no_example_script_takes_abbreviated_options(name):
+def test_no_example_script_takes_abbreviated_options(name: str) -> None:
     spec = importlib.util.spec_from_file_location(f"muscari_example_{name}", EXAMPLES / f"{name}.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
     assert module.build_parser().allow_abbrev is False
 
 
-def test_the_retriever_recipe_refuses_out_for_its_directory(capsys):
+def test_the_retriever_recipe_refuses_out_for_its_directory(capsys: pytest.CaptureFixture[str]) -> None:
     sys.path.insert(0, str(EXAMPLES))
     try:
         from train_retriever.options import build_parser
@@ -102,6 +105,7 @@ def known_options() -> set[str]:
 
     for name in EXAMPLE_SCRIPTS:
         spec = importlib.util.spec_from_file_location(f"muscari_example_{name}", EXAMPLES / f"{name}.py")
+        assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         parsers.append(module.build_parser())
@@ -113,7 +117,7 @@ def mentioned_options(text: str) -> set[str]:
     return set(re.findall(r"(?<![\w-])--[a-z][a-z0-9-]*[a-z0-9](?![a-z0-9-])", text))
 
 
-def test_recipes_and_messages_name_only_options_that_exist():
+def test_recipes_and_messages_name_only_options_that_exist() -> None:
     # The headers of the recipe files and the messages of the commands tell a user what to type.
     sources = sorted((EXAMPLES / "train_retriever" / "recipes").glob("*.args"))
     sources += sorted((EXAMPLES / "train_retriever").glob("*.py"))
@@ -130,7 +134,7 @@ def test_recipes_and_messages_name_only_options_that_exist():
     assert not unknown
 
 
-def retriever_recipe_parser():
+def retriever_recipe_parser() -> argparse.ArgumentParser:
     sys.path.insert(0, str(EXAMPLES))
     try:
         from train_retriever.options import build_parser
@@ -148,7 +152,9 @@ def retriever_recipe_parser():
         ("--eval-chunk", "--eval-chunk-size"),
     ],
 )
-def test_the_retriever_recipe_refuses_its_renamed_options(capsys, old, new):
+def test_the_retriever_recipe_refuses_its_renamed_options(
+    capsys: pytest.CaptureFixture[str], old: str, new: str
+) -> None:
     base = ["--head", "sae", "--model", "m", "--dataset", "d", "--out-dir", "o"]
     parser = retriever_recipe_parser()
 
@@ -161,7 +167,7 @@ def test_the_retriever_recipe_refuses_its_renamed_options(capsys, old, new):
 EVAL = ["--model", "m", "--benchmark", "jqara", "--out", "r.json"]
 
 
-def test_eval_retriever_refuses_chunk(capsys):
+def test_eval_retriever_refuses_chunk(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         command_parser("eval-retriever").parse_args([*EVAL, "--chunk", "8"])
 
@@ -187,26 +193,29 @@ def documented_commands() -> list[tuple[str, str, str]]:
             for line in block.replace("\\\n", " ").splitlines():
                 match = re.match(r"\s*(?:muscari ([a-z-]+)|python (examples/[\w/]+?)(?:\.py)?)(?:\s|$)", line)
                 program = match and (match.group(1) or match.group(2))
-                if program and (
-                    match.group(1) or program == "examples/train_retriever" or program[9:] in EXAMPLE_SCRIPTS
+                if (
+                    match
+                    and program
+                    and (match.group(1) or program == "examples/train_retriever" or program[9:] in EXAMPLE_SCRIPTS)
                 ):
                     found.append((name, program, line))
     return found
 
 
-def program_parser(program: str):
+def program_parser(program: str) -> argparse.ArgumentParser:
     if not program.startswith("examples/"):
         return command_parser(program)
     if program == "examples/train_retriever":
         return retriever_recipe_parser()
 
     spec = importlib.util.spec_from_file_location("muscari_example_doc", EXAMPLES / f"{program[9:]}.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.build_parser()
 
 
-def test_every_documented_command_uses_options_of_its_own():
+def test_every_documented_command_uses_options_of_its_own() -> None:
     # An option that exists in another command (``--out`` of eval-retriever) must not pass for train-sae.
     commands = documented_commands()
     unknown = []

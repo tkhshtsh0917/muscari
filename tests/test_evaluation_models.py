@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import torch
@@ -11,10 +13,13 @@ from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT
 from muscari import TopKSAE, save_topk_sae
 
 pytest.importorskip("sentence_transformers")
+
 from muscari.evaluation import models  # noqa: E402
 
 
-def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_dir, tmp_path):
+def test_saved_project_models_load_without_remote_code(
+    sparse_eval: SimpleNamespace, tiny_model_dir: Path, tmp_path: Path
+) -> None:
     from muscari.heads import build_sparse_encoder
 
     torch.manual_seed(42)
@@ -34,7 +39,9 @@ def test_saved_project_models_load_without_remote_code(sparse_eval, tiny_model_d
         models.load_model(str(tmp_path / "model"), device="cpu")
 
 
-def test_a_saved_model_cannot_switch_remote_code_on(tiny_model_dir, tmp_path, monkeypatch):
+def test_a_saved_model_cannot_switch_remote_code_on(
+    tiny_model_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Loading without the flag keeps it off for the tokenizer, whatever the files of the model name."""
     from transformers.models.auto import tokenization_auto
 
@@ -65,7 +72,7 @@ def test_a_saved_model_cannot_switch_remote_code_on(tiny_model_dir, tmp_path, mo
     assert asked == ["someone/repository--tokenization.Tokenizer"]
 
 
-def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir, tmp_path):
+def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir: Path, tmp_path: Path) -> None:
     torch.manual_seed(42)
     from muscari.heads import SAEPooling, build_sparse_encoder
 
@@ -87,7 +94,9 @@ def test_only_module_classes_of_this_project_are_handed_over(tiny_model_dir, tmp
             models.own_module_classes(str(tmp_path / "model"))
 
 
-def test_a_project_model_on_the_hub_loads_without_remote_code(tiny_model_dir, tmp_path, monkeypatch):
+def test_a_project_model_on_the_hub_loads_without_remote_code(
+    tiny_model_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A Hub id is downloaded and then loaded as a directory, with the flag off and the installed classes."""
     import huggingface_hub
 
@@ -114,7 +123,9 @@ def test_a_project_model_on_the_hub_loads_without_remote_code(tiny_model_dir, tm
     assert fetched == ["someone/muscari-model"]
 
 
-def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranking_file, retrieval_dir, tmp_path):
+def test_the_script_evaluates_a_saved_model(
+    sparse_eval: SimpleNamespace, tiny_model_dir: Path, reranking_file: Path, retrieval_dir: Path, tmp_path: Path
+) -> None:
     from muscari.heads import build_sparse_encoder
 
     torch.manual_seed(42)
@@ -158,7 +169,7 @@ def test_the_script_evaluates_a_saved_model(sparse_eval, tiny_model_dir, reranki
         sparse_eval.run(sparse_eval.build_parser().parse_args(["--model", str(tmp_path / "model"), "--out", str(out)]))
 
 
-def test_an_empty_prompt_removes_the_models_prompt_and_none_keeps_it(tiny_model_dir, tmp_path):
+def test_an_empty_prompt_removes_the_models_prompt_and_none_keeps_it(tiny_model_dir: Path, tmp_path: Path) -> None:
     from muscari.heads import build_sparse_encoder
 
     torch.manual_seed(42)

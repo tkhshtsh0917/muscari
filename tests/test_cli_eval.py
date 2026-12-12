@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from support_cli import read_json, train_arguments
@@ -12,7 +13,9 @@ from muscari.cli import main
 from muscari.cli.sae_metrics import default_eval_tokens
 
 
-def test_evaluation_takes_encoder_settings_from_the_sae(tiny_model_dir, data_file, tmp_path, capsys):
+def test_evaluation_takes_encoder_settings_from_the_sae(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()
@@ -40,7 +43,9 @@ def test_evaluation_takes_encoder_settings_from_the_sae(tiny_model_dir, data_fil
     assert json.loads(capsys.readouterr().out) == evaluated
 
 
-def test_evaluation_reads_an_export_whose_labels_are_null(tiny_model_dir, data_file, tmp_path, capsys):
+def test_evaluation_reads_an_export_whose_labels_are_null(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     config = read_json(out / "sae_config.json")
@@ -63,7 +68,9 @@ def test_evaluation_reads_an_export_whose_labels_are_null(tiny_model_dir, data_f
     assert json.loads(capsys.readouterr().out)["part"] == "holdout"
 
 
-def test_other_data_is_evaluated_in_full_by_default(tiny_model_dir, data_file, tmp_path, capsys):
+def test_other_data_is_evaluated_in_full_by_default(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()
@@ -84,7 +91,7 @@ def test_other_data_is_evaluated_in_full_by_default(tiny_model_dir, data_file, t
     assert json.loads(capsys.readouterr().out)["part"] == "all"
 
 
-def test_saelens_metrics_have_no_sae_timing(tiny_model_dir, data_file, tmp_path):
+def test_saelens_metrics_have_no_sae_timing(tiny_model_dir: Path, data_file: Path, tmp_path: Path) -> None:
     pytest.importorskip("sae_lens")
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out, trainer="saelens"))
@@ -94,13 +101,15 @@ def test_saelens_metrics_have_no_sae_timing(tiny_model_dir, data_file, tmp_path)
     assert 0.0 <= metrics["train_unused_frac"] <= 1.0
 
 
-def test_default_evaluation_size_grows_with_the_dictionary():
+def test_default_evaluation_size_grows_with_the_dictionary() -> None:
     assert default_eval_tokens(8_192) == 262_144
     assert default_eval_tokens(1_024) == 200_000
     assert default_eval_tokens(65_536) == 2_097_152
 
 
-def test_evaluation_part_can_be_overridden(tiny_model_dir, data_file, tmp_path, capsys):
+def test_evaluation_part_can_be_overridden(
+    tiny_model_dir: Path, data_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     out = tmp_path / "run"
     main(train_arguments(tiny_model_dir, data_file, out))
     capsys.readouterr()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 import torch
@@ -13,7 +14,7 @@ from muscari import TopKSAE, load_sae, save_topk_sae
 from muscari.sae import CONFIG_NAME, WEIGHTS_NAME
 
 
-def test_exported_topk_sae_reproduces_the_trained_module(tmp_path):
+def test_exported_topk_sae_reproduces_the_trained_module(tmp_path: Path) -> None:
     torch.manual_seed(42)
     sae = TopKSAE(12, 40, 5)
     with torch.no_grad():
@@ -30,7 +31,7 @@ def test_exported_topk_sae_reproduces_the_trained_module(tmp_path):
     assert (exported.d_in, exported.num_latents) == (12, 40)
 
 
-def test_file_layout_folds_b_dec_into_the_encoder_bias(tmp_path):
+def test_file_layout_folds_b_dec_into_the_encoder_bias(tmp_path: Path) -> None:
     torch.manual_seed(42)
     sae = TopKSAE(6, 10, 2)
     with torch.no_grad():
@@ -50,14 +51,14 @@ def test_file_layout_folds_b_dec_into_the_encoder_bias(tmp_path):
     assert config["d_in"] == 6 and config["num_latents"] == 10 and config["format_version"] == 1
 
 
-def test_config_keeps_non_ascii_provenance_readable(tmp_path):
+def test_config_keeps_non_ascii_provenance_readable(tmp_path: Path) -> None:
     torch.manual_seed(42)
     save_topk_sae(tmp_path, TopKSAE(4, 8, 2), {"columns": {"anc": "検索クエリ: "}})
 
     assert "検索クエリ: " in (tmp_path / CONFIG_NAME).read_text(encoding="utf-8")
 
 
-def test_inconsistent_tensors_are_rejected(tmp_path):
+def test_inconsistent_tensors_are_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="decoder.weight"):
         signed_identity_sae(tmp_path, decoder_weight=torch.zeros(8, 4))
     with pytest.raises(ValueError, match="bias"):
@@ -66,7 +67,7 @@ def test_inconsistent_tensors_are_rejected(tmp_path):
         signed_identity_sae(tmp_path, config={})
 
 
-def test_newer_format_versions_are_refused(tmp_path):
+def test_newer_format_versions_are_refused(tmp_path: Path) -> None:
     signed_identity_sae(tmp_path)
     path = tmp_path / CONFIG_NAME
     config = json.loads(path.read_text(encoding="utf-8"))
@@ -76,7 +77,7 @@ def test_newer_format_versions_are_refused(tmp_path):
         load_sae(tmp_path)
 
 
-def test_a_jumprelu_sae_never_returns_a_negative_activation(tmp_path):
+def test_a_jumprelu_sae_never_returns_a_negative_activation(tmp_path: Path) -> None:
     """A threshold below zero lets a negative pre-activation through unless the ReLU is applied as well."""
     from muscari import load_sae
     from muscari.sae import save_sae
@@ -100,7 +101,9 @@ def test_a_jumprelu_sae_never_returns_a_negative_activation(tmp_path):
     ("setting", "folded"),
     [({}, True), ({"apply_b_dec_to_input": True}, True), ({"apply_b_dec_to_input": False}, False)],
 )
-def test_a_saelens_config_without_the_decoder_bias_setting_is_read_as_saelens_reads_it(tmp_path, setting, folded):
+def test_a_saelens_config_without_the_decoder_bias_setting_is_read_as_saelens_reads_it(
+    tmp_path: Path, setting: dict[str, bool], folded: bool
+) -> None:
     """SAELens subtracts the decoder bias from the input by default; a config that leaves the key out means that."""
     from safetensors.torch import save_file
 

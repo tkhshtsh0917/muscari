@@ -2,27 +2,34 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from pathlib import Path
+from types import ModuleType
+
 import apis
 import pytest
 import torch
-from tiny import QUERY_PROMPT
+from tiny import QUERY_PROMPT, module_at
 
 pytest.importorskip("sentence_transformers")
+
 from support_heads_vocabulary import TEXTS
+
+from muscari.heads import VocabularyPooling  # noqa: E402
 
 
 class _Vocabulary:
     """The two things the vocabulary rules read from a tokenizer."""
 
-    def __init__(self, tokens, special=()):
+    def __init__(self, tokens: Sequence[str], special: Sequence[str] = ()) -> None:
         self.vocabulary = {token: index for index, token in enumerate(tokens)}
         self.all_special_ids = [self.vocabulary[token] for token in special]
 
-    def get_vocab(self):
+    def get_vocab(self) -> dict[str, int]:
         return dict(self.vocabulary)
 
 
-def test_noise_tokens_are_found_by_their_form(head_module):
+def test_noise_tokens_are_found_by_their_form(head_module: ModuleType) -> None:
     tokens = ["[CLS]", "[PAD]", "▁", "、", "▁!!", "<0x0A>", "ー", "A", "▁東京", "##。", "・・", "東京", "9", "▁ab"]
     tokenizer = _Vocabulary(tokens, special=("[CLS]", "[PAD]"))
 
@@ -42,7 +49,7 @@ def test_noise_tokens_are_found_by_their_form(head_module):
         head_module.noise_token_ids(tokenizer, extra=["大阪"])
 
 
-def test_spellings_fold_onto_the_lower_case_word_start_entry(head_module):
+def test_spellings_fold_onto_the_lower_case_word_start_entry(head_module: ModuleType) -> None:
     tokens = ["Ġparis", "Paris", "ĠParis", "paris", "Tokyo", "##tokyo", "東京", "▁東京", "[CLS]", "Ġrome"]
     fold = head_module.case_space_fold(_Vocabulary(tokens, special=("[CLS]",)), vocabulary_size=12)
 
@@ -50,7 +57,7 @@ def test_spellings_fold_onto_the_lower_case_word_start_entry(head_module):
     assert torch.equal(fold[fold], fold)  # every representative stands for itself
 
 
-def test_masked_tokens_get_no_weight_and_take_no_slot_of_the_fan_out(head_module):
+def test_masked_tokens_get_no_weight_and_take_no_slot_of_the_fan_out(head_module: ModuleType) -> None:
     torch.manual_seed(0)
     logits = torch.randn(2, 4, 12)
     features = {
@@ -74,7 +81,9 @@ def test_masked_tokens_get_no_weight_and_take_no_slot_of_the_fan_out(head_module
         head_module.VocabularyPooling(12, masked_tokens=[12])
 
 
-def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(head_module, tiny_mlm_dir, tmp_path):
+def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(
+    head_module: ModuleType, tiny_mlm_dir: Path, tmp_path: Path
+) -> None:
     from sentence_transformers.sparse_encoder import SparseEncoder
 
     plain = head_module.build_vocabulary_encoder(str(tiny_mlm_dir), shift=-1.0, max_seq_length=32, device="cpu")
@@ -98,7 +107,8 @@ def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(head_module,
 
     folded.save_pretrained(str(tmp_path / "model"))
     loaded = SparseEncoder(str(tmp_path / "model"), device="cpu", trust_remote_code=True)
-    assert torch.equal(loaded[-1].fold_index, index)
+    fold_index = module_at(loaded, -1, VocabularyPooling).fold_index
+    assert fold_index is not None and torch.equal(fold_index, index)
     assert torch.equal(loaded.encode_document(TEXTS, convert_to_sparse_tensor=False), after)
     for bad in (torch.arange(size - 1), torch.full((size,), size), torch.arange(size).roll(1)):
         with pytest.raises(ValueError):
@@ -107,7 +117,9 @@ def test_a_folded_head_merges_groups_and_keeps_its_index_when_saved(head_module,
         plain[-1].set_fold(index)
 
 
-def test_a_saved_vocabulary_model_reloads_through_the_evaluation_script(head_module, tiny_mlm_dir, tmp_path):
+def test_a_saved_vocabulary_model_reloads_through_the_evaluation_script(
+    head_module: ModuleType, tiny_mlm_dir: Path, tmp_path: Path
+) -> None:
     sparse_eval = apis.retrieval_evaluation()
     model = head_module.build_vocabulary_encoder(
         str(tiny_mlm_dir), shift=-0.25, fan_out=4, prompts={"query": QUERY_PROMPT}, max_seq_length=32, device="cpu"

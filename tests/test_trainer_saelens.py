@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import shutil
+from collections.abc import Iterator
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pytest
 import torch
@@ -10,10 +13,14 @@ from tiny import COLUMNS, make_rows
 
 from muscari import SAELensTrainerConfig, evaluate_sae, iter_texts, load_sae, repeat_texts, shuffled_batches
 
+if TYPE_CHECKING:
+    from muscari import EncoderActivationSource
+
+
 sae_lens = pytest.importorskip("sae_lens")
 
 
-def activation_batches(source, batch_tokens: int):
+def activation_batches(source: EncoderActivationSource, batch_tokens: int) -> Iterator[torch.Tensor]:
     rows = make_rows(400)
     texts = repeat_texts(lambda: iter_texts(rows, COLUMNS, holdout_pct=10, split="train"))
     return shuffled_batches(
@@ -24,7 +31,9 @@ def activation_batches(source, batch_tokens: int):
 
 
 @pytest.mark.parametrize("architecture", ["topk", "batchtopk"])
-def test_export_matches_the_native_inference_model(source, tmp_path, monkeypatch, architecture):
+def test_export_matches_the_native_inference_model(
+    source: EncoderActivationSource, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, architecture: str
+) -> None:
     import muscari.sae.trainers.saelens as backend
 
     cfg = SAELensTrainerConfig(
@@ -42,7 +51,7 @@ def test_export_matches_the_native_inference_model(source, tmp_path, monkeypatch
     native_dir = tmp_path / "native"
     convert = backend.save_saelens_sae
 
-    def keep_native(out_dir, saelens_inference_dir, config):
+    def keep_native(out_dir: Path, saelens_inference_dir: Path, config: dict[str, Any]) -> Path:
         shutil.copytree(saelens_inference_dir, native_dir)
         return convert(out_dir, saelens_inference_dir, config)
 
@@ -85,7 +94,7 @@ def offset_batches(n_batches: int, *, batch: int = 512, d_in: int = 32, seed: in
     return batches
 
 
-def test_decoder_bias_initialisation_prevents_collapse_on_a_common_component(tmp_path):
+def test_decoder_bias_initialisation_prevents_collapse_on_a_common_component(tmp_path: Path) -> None:
     import muscari.sae.trainers.saelens as backend
 
     held_out = torch.cat(offset_batches(8, seed=1))
@@ -112,7 +121,7 @@ def test_decoder_bias_initialisation_prevents_collapse_on_a_common_component(tmp
     assert metrics[True]["max_frequency"] < 0.5
 
 
-def test_the_seed_fixes_the_initialisation(tmp_path):
+def test_the_seed_fixes_the_initialisation(tmp_path: Path) -> None:
     import muscari.sae.trainers.saelens as backend
 
     def train(name: str, seed: int) -> torch.Tensor:
@@ -135,6 +144,6 @@ def test_the_seed_fixes_the_initialisation(tmp_path):
 
 
 @pytest.mark.parametrize("overrides", [{"architecture": "jumprelu"}, {"k": 0}, {"total_tokens": 1}, {"lr": -1.0}])
-def test_invalid_configurations_are_rejected(overrides):
+def test_invalid_configurations_are_rejected(overrides: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         SAELensTrainerConfig(**overrides)

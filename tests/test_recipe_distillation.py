@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
+from types import ModuleType
 
 import pytest
 import torch
 
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import arguments
 
 from muscari.training.losses import (  # noqa: E402
@@ -17,7 +20,9 @@ from muscari.training.losses import (  # noqa: E402
 )
 
 
-def test_distillation_adds_teacher_labels_and_trains(example, tiny_mlm_dir, data, tmp_path):
+def test_distillation_adds_teacher_labels_and_trains(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     rows = [json.loads(line) for line in data[0].read_text(encoding="utf-8").splitlines()]
     scored = [
         {**row, "score.pos": 0.9, "score.neg": [0.2 + 0.01 * index for index in range(len(row["neg"]))]} for row in rows
@@ -51,7 +56,7 @@ def test_distillation_adds_teacher_labels_and_trains(example, tiny_mlm_dir, data
         )
 
 
-def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
+def test_the_combined_loss_is_the_sum_of_its_parts(example: ModuleType, tiny_mlm_dir: Path) -> None:
     from sentence_transformers.sparse_encoder import SparseEncoder
     from sentence_transformers.sparse_encoder.losses import SparseDistillKLDivLoss, SparseMultipleNegativesRankingLoss
     from sentence_transformers.sparse_encoder.modules import SpladePooling, Transformer
@@ -112,7 +117,7 @@ def test_the_combined_loss_is_the_sum_of_its_parts(example, tiny_mlm_dir):
         combined.compute_loss_from_embeddings(embeddings, None)
 
 
-def test_setting_the_scale_moves_the_kl_part_with_the_contrastive_part(example, tiny_mlm_dir):
+def test_setting_the_scale_moves_the_kl_part_with_the_contrastive_part(example: ModuleType, tiny_mlm_dir: Path) -> None:
     """A schedule sets ``scale`` on the loss; the KL must then read the scores with the same factor."""
     from sentence_transformers.sparse_encoder import SparseEncoder
     from sentence_transformers.sparse_encoder.losses import SparseDistillKLDivLoss
@@ -149,8 +154,10 @@ def test_setting_the_scale_moves_the_kl_part_with_the_contrastive_part(example, 
     assert fixed.compute_loss_from_embeddings(embeddings, labels)["distillation_loss"] == pytest.approx(kl_at(2.0))
 
 
-def test_the_recipe_schedules_the_scale_of_the_whole_loss(example, tiny_mlm_dir, data, tmp_path):
-    extra = ("--distill-weight", "1", "--loss-scale", "0.1", "--loss-scale-end", "1.0")
+def test_the_recipe_schedules_the_scale_of_the_whole_loss(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
+    extra: tuple[str, ...] = ("--distill-weight", "1", "--loss-scale", "0.1", "--loss-scale-end", "1.0")
     extra += ("--positive-score-column", "score.pos", "--negative-score-column", "score.neg")
     args = arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", *extra)
 

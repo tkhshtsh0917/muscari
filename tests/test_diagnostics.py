@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import torch
 import torch.nn.functional as F
 from tiny import make_rows
 
+if TYPE_CHECKING:
+    from sentence_transformers.sparse_encoder import SparseEncoder
+
+
 pytest.importorskip("sentence_transformers")
+
 
 from muscari.evaluation.diagnostics import contrastive_report, head_report, logit_report, teacher_report  # noqa: E402
 from muscari.heads import build_vocabulary_encoder, estimate_shift, sample_content_logits  # noqa: E402
@@ -20,16 +27,16 @@ DOCUMENTS = [row["pos"] for row in ROWS]
 
 
 @pytest.fixture(scope="module")
-def model(tiny_mlm_dir):
+def model(tiny_mlm_dir: Path) -> SparseEncoder:
     return build_vocabulary_encoder(str(tiny_mlm_dir), shift=0.0, fan_out=4, max_seq_length=32, device="cpu")
 
 
-def _vectors(model, texts, kind):
+def _vectors(model: SparseEncoder, texts: list[str], kind: str) -> torch.Tensor:
     encode = model.encode_query if kind == "query" else model.encode_document
     return encode(texts, convert_to_tensor=True, convert_to_sparse_tensor=False).float().cpu()
 
 
-def test_the_head_report_counts_what_the_vectors_hold(model):
+def test_the_head_report_counts_what_the_vectors_hold(model: SparseEncoder) -> None:
     report = head_report(model, QUERIES, DOCUMENTS, dense_share=0.5)
 
     queries, documents = _vectors(model, QUERIES, "query"), _vectors(model, DOCUMENTS, "document")
@@ -47,7 +54,7 @@ def test_the_head_report_counts_what_the_vectors_hold(model):
         head_report(model, [], DOCUMENTS)
 
 
-def test_the_logit_report_agrees_with_the_shift_estimate(model, tiny_mlm_dir):
+def test_the_logit_report_agrees_with_the_shift_estimate(model: SparseEncoder, tiny_mlm_dir: Path) -> None:
     report = logit_report(model, DOCUMENTS, quantiles=(0.5, 0.9), shifts=(1.5,))
 
     values = sample_content_logits(model, DOCUMENTS)
@@ -68,7 +75,7 @@ def test_the_logit_report_agrees_with_the_shift_estimate(model, tiny_mlm_dir):
         logit_report(plain, DOCUMENTS)
 
 
-def test_the_contrastive_report_is_the_cross_entropy_of_the_scaled_scores(model):
+def test_the_contrastive_report_is_the_cross_entropy_of_the_scaled_scores(model: SparseEncoder) -> None:
     report = contrastive_report(model, QUERIES, DOCUMENTS, scales=(1.0, 0.25), batch_size=len(QUERIES))
 
     scores = _vectors(model, QUERIES, "query") @ _vectors(model, DOCUMENTS, "document").T
@@ -90,7 +97,7 @@ def test_the_contrastive_report_is_the_cross_entropy_of_the_scaled_scores(model)
         contrastive_report(model, QUERIES, DOCUMENTS[:-1])
 
 
-def test_the_teacher_report_describes_margins_and_softmax_sharpness():
+def test_the_teacher_report_describes_margins_and_softmax_sharpness() -> None:
     report = teacher_report([2.0, 0.0], [[0.0, -1.0], [1.0, 0.5]], temperatures=(1.0, 100.0))
 
     assert (report["queries"], report["negatives"]) == (2, 2)

@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import torch
-from tiny import HIDDEN_SIZE
+from tiny import HIDDEN_SIZE, module_at
 from transformers import AutoModel
 
 from muscari import TopKSAE, load_sae, save_topk_sae
 
 pytest.importorskip("sentence_transformers")
+
 from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
-from support_heads_decoder import TEXTS, states
+from support_heads_decoder import TEXTS, layer_count, states
 
 from muscari.heads import DecoderTransformer, build_sparse_encoder  # noqa: E402
 
 
-def test_an_inner_layer_is_returned_before_the_final_norm_and_the_rest_is_dropped(decoder_dir, tmp_path):
+def test_an_inner_layer_is_returned_before_the_final_norm_and_the_rest_is_dropped(
+    decoder_dir: Path, tmp_path: Path
+) -> None:
     full = DecoderTransformer(str(decoder_dir))
     inner = DecoderTransformer(str(decoder_dir), state_layer=2)
     final_states, features = states(full, TEXTS)
@@ -28,18 +33,18 @@ def test_an_inner_layer_is_returned_before_the_final_norm_and_the_rest_is_droppe
 
     assert torch.allclose(final_states, reference.last_hidden_state, atol=1e-6)
     assert torch.allclose(inner_states, reference.hidden_states[2], atol=1e-6)
-    assert len(inner.model.layers) == 2 and inner.model.config.num_hidden_layers == 2
+    assert layer_count(inner) == 2 and inner.model.config.num_hidden_layers == 2
 
     inner.save(str(tmp_path / "saved"))
     loaded = DecoderTransformer.load(str(tmp_path / "saved"))
-    assert (loaded.state_layer, loaded.bidirectional, len(loaded.model.layers)) == (2, False, 2)
+    assert (loaded.state_layer, loaded.bidirectional, layer_count(loaded)) == (2, False, 2)
     assert torch.allclose(states(loaded, TEXTS)[0], inner_states, atol=1e-6)
     for bad in (0, 5):
         with pytest.raises(ValueError, match="state_layer"):
             DecoderTransformer(str(decoder_dir), state_layer=bad)
 
 
-def test_bidirectional_attention_lets_early_tokens_see_later_ones_and_ignores_padding(decoder_dir):
+def test_bidirectional_attention_lets_early_tokens_see_later_ones_and_ignores_padding(decoder_dir: Path) -> None:
     causal = DecoderTransformer(str(decoder_dir), state_layer=3)
     both = DecoderTransformer(str(decoder_dir), state_layer=3, bidirectional=True)
     changed = [TEXTS[0].rsplit(" ", 1)[0] + " 経理", TEXTS[1]]  # only the last word of the first text differs
@@ -56,7 +61,7 @@ def test_bidirectional_attention_lets_early_tokens_see_later_ones_and_ignores_pa
     assert torch.allclose(both_states[1][kept], states(both, TEXTS[1:])[0][0], atol=1e-5)
 
 
-def test_an_sae_of_an_inner_layer_gives_a_retriever_that_reloads(decoder_dir, tmp_path):
+def test_an_sae_of_an_inner_layer_gives_a_retriever_that_reloads(decoder_dir: Path, tmp_path: Path) -> None:
     torch.manual_seed(42)
     sae = load_sae(save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"layer": 2, "max_seq_length": 32}))
 
@@ -71,11 +76,11 @@ def test_an_sae_of_an_inner_layer_gives_a_retriever_that_reloads(decoder_dir, tm
 
     model.save_pretrained(str(tmp_path / "model"))
     loaded = SparseEncoder(str(tmp_path / "model"), device="cpu", trust_remote_code=True)
-    assert isinstance(loaded[0], DecoderTransformer) and len(loaded[0].model.layers) == 2
+    assert layer_count(module_at(loaded, 0, DecoderTransformer)) == 2
     assert torch.allclose(loaded.encode_document(TEXTS, convert_to_sparse_tensor=False), vectors, atol=1e-6)
 
 
-def test_an_inner_layer_of_an_encoder_works_the_same_way(tiny_model_dir):
+def test_an_inner_layer_of_an_encoder_works_the_same_way(tiny_model_dir: Path) -> None:
     inner = DecoderTransformer(str(tiny_model_dir), state_layer=1)
     inner_states, features = states(inner, TEXTS)
     with torch.no_grad():

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from transformers import TrainerControl
@@ -29,7 +30,7 @@ def logged(
     return args, control
 
 
-def test_the_alarm_needs_both_the_ratio_and_the_gap_and_is_raised_once():
+def test_the_alarm_needs_both_the_ratio_and_the_gap_and_is_raised_once() -> None:
     assert fed(DivergenceGuard(), [0.3, 0.25, 0.49, 0.50, 1.2]) == [400]
     assert fed(DivergenceGuard(min_gap=0.3), [0.3, 0.25, 0.50, 0.55, 1.2]) == [400]  # 0.55 - 0.25 >= 0.3
     assert fed(DivergenceGuard(min_gap=0.3), [0.3, 0.25, 0.50, 0.54]) == []
@@ -39,14 +40,14 @@ def test_the_alarm_needs_both_the_ratio_and_the_gap_and_is_raised_once():
     assert guard.alarm == {"step": 400, "steps": 100, "value": 0.3, "best": 0.1, "reason": "ratio"}
 
 
-def test_a_window_of_zero_or_below_neither_alarms_nor_disarms_the_guard():
+def test_a_window_of_zero_or_below_neither_alarms_nor_disarms_the_guard() -> None:
     assert fed(DivergenceGuard(), [0.0, 0.0, 0.4]) == []
     assert fed(DivergenceGuard(), [-0.5, -0.2, 0.3]) == []
     # A trainer that replaces a loss that is not finite logs 0; a later jump is still seen.
     assert fed(DivergenceGuard(), [0.3, 0.2, 0.0, 4.0]) == [400]
 
 
-def test_a_loss_that_is_not_finite_raises_the_alarm_at_once():
+def test_a_loss_that_is_not_finite_raises_the_alarm_at_once() -> None:
     for value in (math.nan, math.inf):
         guard = DivergenceGuard(start_step=1000)
         assert fed(guard, [0.3, value]) == [200]
@@ -56,7 +57,7 @@ def test_a_loss_that_is_not_finite_raises_the_alarm_at_once():
     assert fed(first, [math.nan, 0.1, 0.1, 5.0]) == [100]  # the first window, not a disarmed guard
 
 
-def test_the_start_step_ends_the_windows_that_are_ignored():
+def test_the_start_step_ends_the_windows_that_are_ignored() -> None:
     # 0.05 at step 100 would make 0.3 at 300 an alarm; it is before the start and ignored.
     assert fed(DivergenceGuard(start_step=200), [0.05, 0.2, 0.3, 0.35]) == []
     assert fed(DivergenceGuard(start_step=200), [0.05, 0.2, 0.3, 0.6]) == [400]
@@ -64,7 +65,7 @@ def test_the_start_step_ends_the_windows_that_are_ignored():
     assert fed(DivergenceGuard(start_step=100), [0.05, 0.2, 0.39]) == []
 
 
-def test_logged_values_are_pooled_into_windows_by_the_steps_they_cover():
+def test_logged_values_are_pooled_into_windows_by_the_steps_they_cover() -> None:
     guard = DivergenceGuard(window=100)
     for step, value in ((50, 0.2), (100, 0.4), (130, 1.0), (200, 0.5), (200, 9.0), (170, 9.0)):
         guard.observe(step, value)
@@ -79,7 +80,9 @@ def test_logged_values_are_pooled_into_windows_by_the_steps_they_cover():
 
 
 @pytest.mark.parametrize(("action", "stops"), [("warn", False), ("stop", True)])
-def test_an_alarm_warns_or_stops_and_keeps_the_checkpoints(action, stops, caplog):
+def test_an_alarm_warns_or_stops_and_keeps_the_checkpoints(
+    action: str, stops: bool, caplog: pytest.LogCaptureFixture
+) -> None:
     guard = DivergenceGuard(window=200, action=action)
     for step, value in ((100, 0.2), (200, 0.2), (300, 0.15), (400, 0.15), (500, 0.2)):
         args, control = logged(guard, step, value)
@@ -94,7 +97,7 @@ def test_an_alarm_warns_or_stops_and_keeps_the_checkpoints(action, stops, caplog
     assert args.save_total_limit == 3 and not control.should_training_stop
 
 
-def test_a_log_without_the_watched_loss_is_reported_once(caplog):
+def test_a_log_without_the_watched_loss_is_reported_once(caplog: pytest.LogCaptureFixture) -> None:
     guard = DivergenceGuard()
     args, control = SimpleNamespace(save_total_limit=1), TrainerControl()
     with caplog.at_level("WARNING"):
@@ -104,7 +107,7 @@ def test_a_log_without_the_watched_loss_is_reported_once(caplog):
     assert caplog.text.count("has no base_loss") == 1 and guard.windows == []
 
 
-def test_a_resumed_run_rebuilds_its_windows_from_the_log_history():
+def test_a_resumed_run_rebuilds_its_windows_from_the_log_history() -> None:
     history = [{"step": 100, "base_loss": 0.3, "loss": 0.3}, {"step": 200, "base_loss": 0.1}, {"step": 200, "eval": 1}]
     resumed = DivergenceGuard()
     resumed.on_train_begin(SimpleNamespace(save_total_limit=1), SimpleNamespace(log_history=history), TrainerControl())
@@ -116,7 +119,9 @@ def test_a_resumed_run_rebuilds_its_windows_from_the_log_history():
 
 
 @pytest.mark.parametrize(("action", "stops"), [("warn", False), ("stop", True)])
-def test_a_run_resumed_after_its_alarm_keeps_the_checkpoints_again(action, stops, caplog):
+def test_a_run_resumed_after_its_alarm_keeps_the_checkpoints_again(
+    action: str, stops: bool, caplog: pytest.LogCaptureFixture
+) -> None:
     history = [{"step": step, "base_loss": value} for step, value in ((100, 0.2), (200, 0.1), (300, 0.5))]
     guard = DivergenceGuard(action=action)
     args, control = SimpleNamespace(save_total_limit=1), TrainerControl()
@@ -128,7 +133,7 @@ def test_a_run_resumed_after_its_alarm_keeps_the_checkpoints_again(action, stops
     assert "before this start" in caplog.text
 
 
-def test_one_guard_used_for_two_runs_starts_the_second_afresh():
+def test_one_guard_used_for_two_runs_starts_the_second_afresh() -> None:
     guard = DivergenceGuard()
     fed(guard, [0.3, 0.1, 0.1])
     guard.on_train_begin(SimpleNamespace(save_total_limit=1), SimpleNamespace(log_history=[]), TrainerControl())
@@ -150,12 +155,12 @@ def test_one_guard_used_for_two_runs_starts_the_second_afresh():
         {"action": "restart"},
     ],
 )
-def test_settings_out_of_range_are_refused(kwargs):
+def test_settings_out_of_range_are_refused(kwargs: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         DivergenceGuard(**kwargs)
 
 
-def test_the_report_holds_the_settings_the_windows_and_the_alarm():
+def test_the_report_holds_the_settings_the_windows_and_the_alarm() -> None:
     guard = DivergenceGuard(window=10, start_step=5, action="stop")
     fed(guard, [0.4, 0.2, 0.5], every=10)
 

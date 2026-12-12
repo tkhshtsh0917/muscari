@@ -2,22 +2,39 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 import torch.nn.functional as F
-from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows
+from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows, module_at
 
 from muscari import load_sae
 from muscari.sae import save_sae
 
+if TYPE_CHECKING:
+    from sentence_transformers.sparse_encoder import SparseEncoder
+
+    from muscari import ExportedSAE
+
+
 pytest.importorskip("sentence_transformers")
+
 from support_heads_sae import dense_reference, features_for
 
 from muscari.heads import SAEPooling, build_sparse_encoder  # noqa: E402
 
 
+def word_embeddings(model: SparseEncoder) -> torch.Tensor:
+    """The word embeddings of the encoder under ``model``."""
+    embedding = model[0].get_submodule("model.embeddings.word_embeddings")
+    assert isinstance(embedding, torch.nn.Embedding)
+    return embedding.weight
+
+
 @pytest.mark.parametrize("trainable", [False, True])
-def test_gradients_match_the_dense_computation(trainable):
+def test_gradients_match_the_dense_computation(trainable: bool) -> None:
     torch.manual_seed(42)
     head = SAEPooling(8, 64, k=4, special_token_ids=[0], trainable=trainable, chunk_size=3)
     torch.nn.init.normal_(head.encoder_weight)
@@ -44,7 +61,7 @@ def test_gradients_match_the_dense_computation(trainable):
     assert [p.requires_grad for p in head.parameters()] == [trainable, trainable]
 
 
-def test_a_jumprelu_sae_keeps_what_exceeds_its_thresholds(tmp_path):
+def test_a_jumprelu_sae_keeps_what_exceeds_its_thresholds(tmp_path: Path) -> None:
     torch.manual_seed(42)
     sae = load_sae(
         save_sae(
@@ -70,7 +87,9 @@ def test_a_jumprelu_sae_keeps_what_exceeds_its_thresholds(tmp_path):
         assert torch.allclose(pooled[row], expected, atol=1e-6)
 
 
-def test_training_updates_the_encoder_and_leaves_the_sae_frozen(tiny_model_dir, random_sae, tmp_path):
+def test_training_updates_the_encoder_and_leaves_the_sae_frozen(
+    tiny_model_dir: Path, random_sae: ExportedSAE, tmp_path: Path
+) -> None:
     datasets = pytest.importorskip("datasets")
     pytest.importorskip("accelerate")
     from sentence_transformers.sparse_encoder import SparseEncoderTrainer, SparseEncoderTrainingArguments
@@ -89,8 +108,9 @@ def test_training_updates_the_encoder_and_leaves_the_sae_frozen(tiny_model_dir, 
         document_regularizer_weight=1e-3,
         query_regularizer_weight=1e-3,
     )
-    sae_before = model[1].encoder_weight.clone()
-    encoder_before = F.normalize(model[0].model.embeddings.word_embeddings.weight.detach().clone(), dim=-1)
+    head = module_at(model, 1, SAEPooling)
+    sae_before = head.encoder_weight.clone()
+    encoder_before = F.normalize(word_embeddings(model).detach().clone(), dim=-1)
 
     trainer = SparseEncoderTrainer(
         model=model,
@@ -109,7 +129,7 @@ def test_training_updates_the_encoder_and_leaves_the_sae_frozen(tiny_model_dir, 
     )
     trainer.train()
 
-    encoder_after = F.normalize(model[0].model.embeddings.word_embeddings.weight.detach(), dim=-1)
+    encoder_after = F.normalize(word_embeddings(model).detach(), dim=-1)
     assert trainer.state.global_step == 3
-    assert torch.equal(model[1].encoder_weight, sae_before)
+    assert torch.equal(head.encoder_weight, sae_before)
     assert not torch.allclose(encoder_after, encoder_before)

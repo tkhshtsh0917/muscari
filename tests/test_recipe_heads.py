@@ -3,21 +3,32 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from types import ModuleType
+from typing import TYPE_CHECKING
 
 import apis
 import pytest
 import torch
-from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT
+from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, module_at
 
 from muscari import TopKSAE, load_sae, save_topk_sae
 from muscari.analysis.probe import probe_reranking
 
+if TYPE_CHECKING:
+    from muscari import EncoderActivationSource
+
 pytest.importorskip("sentence_transformers")
 pytest.importorskip("accelerate")
+
 from support_recipe import arguments
 
+from muscari.heads import SAEPooling  # noqa: E402
 
-def test_sae_head_starts_at_the_probe_result_and_trains(example, tiny_model_dir, source, data, tmp_path):
+
+def test_sae_head_starts_at_the_probe_result_and_trains(
+    example: ModuleType, tiny_model_dir: Path, source: EncoderActivationSource, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     torch.manual_seed(42)
     sae_dir = save_topk_sae(tmp_path / "sae", TopKSAE(HIDDEN_SIZE, 96, 4), {"max_seq_length": 32})
     args = arguments(example, "sae", tiny_model_dir, data, tmp_path / "out", "--sae", str(sae_dir))
@@ -36,7 +47,9 @@ def test_sae_head_starts_at_the_probe_result_and_trains(example, tiny_model_dir,
     assert (tmp_path / "out" / "model" / "modules.json").exists()
 
 
-def test_mlm_head_trains_with_the_same_recipe(example, tiny_mlm_dir, data, tmp_path):
+def test_mlm_head_trains_with_the_same_recipe(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     result = example.run(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", "--negatives", "2"))
 
     assert result["before"]["reranking"]["dimensions"] == 23  # the tiny vocabulary
@@ -50,12 +63,16 @@ def test_mlm_head_trains_with_the_same_recipe(example, tiny_mlm_dir, data, tmp_p
     assert 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1 and result["train_seconds"] > 0
 
 
-def test_each_head_needs_its_own_argument(example, tiny_model_dir, data, tmp_path):
+def test_each_head_needs_its_own_argument(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     with pytest.raises(SystemExit, match="--sae"):
         example.run(arguments(example, "sae", tiny_model_dir, data, tmp_path / "out"))
 
 
-def test_vocabulary_head_estimates_its_shift_and_trains_with_gradcache(example, tiny_mlm_dir, data, tmp_path):
+def test_vocabulary_head_estimates_its_shift_and_trains_with_gradcache(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     extra = ("--shift", "auto", "--shift-quantile", "0.9", "--fan-out", "4", "--mini-batch-size", "3")
     result = example.run(arguments(example, "vocab", tiny_mlm_dir, data, tmp_path / "out", *extra))
     pooled = example.build_model(
@@ -70,7 +87,9 @@ def test_vocabulary_head_estimates_its_shift_and_trains_with_gradcache(example, 
     assert before["query_active_dims"] > 0 and 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
 
 
-def test_the_capped_probability_head_trains_without_a_regulariser(example, tiny_mlm_dir, data, tmp_path):
+def test_the_capped_probability_head_trains_without_a_regulariser(
+    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     evaluation = apis.retrieval_evaluation()
 
     extra = (
@@ -86,7 +105,9 @@ def test_the_capped_probability_head_trains_without_a_regulariser(example, tiny_
     assert saved.share.sum() > 0 and saved.bias.max() > 0
 
 
-def test_a_trainable_sae_head_changes_its_encoder(example, tiny_model_dir, data, tmp_path):
+def test_a_trainable_sae_head_changes_its_encoder(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     from sentence_transformers.sparse_encoder import SparseEncoder
 
     torch.manual_seed(42)
@@ -100,10 +121,12 @@ def test_a_trainable_sae_head_changes_its_encoder(example, tiny_model_dir, data,
     trained = SparseEncoder(str(tmp_path / "out" / "model"), device="cpu", trust_remote_code=True)
     assert result["head_config"]["trainable"] is True
     assert (result["head_config"]["k"], result["head_config"]["saturation"]) == (3, "none")
-    assert not torch.equal(trained[1].encoder_weight.detach(), load_sae(sae_dir).encoder_weight)
+    assert not torch.equal(module_at(trained, 1, SAEPooling).encoder_weight.detach(), load_sae(sae_dir).encoder_weight)
 
 
-def test_masked_latents_stay_out_of_the_trained_head(example, tiny_model_dir, data, tmp_path):
+def test_masked_latents_stay_out_of_the_trained_head(
+    example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
+) -> None:
     """``--sae-masked-latents`` gives a head whose vectors never hold those latents, also after saving."""
     from muscari.heads import head_of
 

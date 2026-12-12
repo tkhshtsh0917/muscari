@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import torch
 from support_accelerators import ACCELERATORS
-from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, make_rows, perfect_sae
+from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, grad_of, make_rows, perfect_sae
 
 from muscari import (
     EncodedText,
@@ -23,17 +25,18 @@ pytestmark = [
 ]
 
 
-def test_activations_match_the_cpu(tiny_model_dir, device):
+def test_activations_match_the_cpu(tiny_model_dir: Path, device: str) -> None:
     batch = ([DOCUMENT_PROMPT, QUERY_PROMPT], ["東京 求人 検索", "名古屋 営業"])
     on_cpu = EncoderActivationSource.from_pretrained(str(tiny_model_dir), device="cpu").encode_texts(*batch).activations
-    accelerated = EncoderActivationSource.from_pretrained(str(tiny_model_dir), device=device).encode_texts(*batch)
-    accelerated = accelerated.activations
+    accelerated = (
+        EncoderActivationSource.from_pretrained(str(tiny_model_dir), device=device).encode_texts(*batch).activations
+    )
 
     assert accelerated.device.type == device
     assert torch.allclose(accelerated.cpu(), on_cpu, atol=1e-4)
 
 
-def test_text_and_latent_statistics_match_the_cpu(tmp_path, device):
+def test_text_and_latent_statistics_match_the_cpu(tmp_path: Path, device: str) -> None:
     torch.manual_seed(42)
     out = save_topk_sae(tmp_path, TopKSAE(16, 64, 4), {})
     texts = [
@@ -48,7 +51,7 @@ def test_text_and_latent_statistics_match_the_cpu(tmp_path, device):
         assert fast == exact
 
 
-def test_pooled_vectors_and_embeddings_match_the_cpu(tiny_model_dir, tmp_path, device):
+def test_pooled_vectors_and_embeddings_match_the_cpu(tiny_model_dir: Path, tmp_path: Path, device: str) -> None:
     from muscari.analysis.probe import pool_texts
 
     torch.manual_seed(42)
@@ -66,7 +69,7 @@ def test_pooled_vectors_and_embeddings_match_the_cpu(tiny_model_dir, tmp_path, d
         assert torch.allclose(fast.embeddings, exact.embeddings, atol=1e-4)
 
 
-def test_masked_lm_loss_recovered_matches_the_cpu(tiny_mlm_dir, tmp_path, device):
+def test_masked_lm_loss_recovered_matches_the_cpu(tiny_mlm_dir: Path, tmp_path: Path, device: str) -> None:
     from muscari.analysis.mlm import load_masked_lm, mlm_loss_recovered
 
     texts = [(DOCUMENT_PROMPT, str(row["pos"])) for row in make_rows(8)]
@@ -82,7 +85,7 @@ def test_masked_lm_loss_recovered_matches_the_cpu(tiny_mlm_dir, tmp_path, device
         assert results[device][key] == pytest.approx(results["cpu"][key], rel=1e-4)
 
 
-def test_retrieval_head_matches_the_cpu(device):
+def test_retrieval_head_matches_the_cpu(device: str) -> None:
     pytest.importorskip("sentence_transformers")
     from muscari.heads import SAEPooling
 
@@ -109,7 +112,7 @@ def test_retrieval_head_matches_the_cpu(device):
         }
         pooled = head(features)["sentence_embedding"]
         (pooled * target.to(name)).sum().backward()
-        results[name] = (pooled.detach().cpu(), inputs.grad.cpu(), head.encoder_weight.grad.cpu())
+        results[name] = (pooled.detach().cpu(), grad_of(inputs).cpu(), grad_of(head.encoder_weight).cpu())
 
     assert results[device][0].shape == (3, 128)
     for fast, exact in zip(results[device], results["cpu"], strict=True):

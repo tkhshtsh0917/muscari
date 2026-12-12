@@ -2,21 +2,29 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import TYPE_CHECKING
+
 import pytest
 import torch
 import torch.nn.functional as F
-from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT
+from tiny import DOCUMENT_PROMPT, HIDDEN_SIZE, QUERY_PROMPT, module_at
 
 from muscari import TopKSAE, load_sae, save_topk_sae
 
+if TYPE_CHECKING:
+    from muscari import ExportedSAE
+
+
 pytest.importorskip("sentence_transformers")
+
 from sentence_transformers.sparse_encoder import SparseEncoder  # noqa: E402
 from support_heads_sae import SPECIAL, TEXTS, dense_reference, features_for
 
 from muscari.heads import SAEPooling, build_sparse_encoder  # noqa: E402
 
 
-def test_a_saved_model_loads_with_the_same_head(tiny_model_dir, random_sae, tmp_path):
+def test_a_saved_model_loads_with_the_same_head(tiny_model_dir: Path, random_sae: ExportedSAE, tmp_path: Path) -> None:
     model = build_sparse_encoder(
         random_sae,
         str(tiny_model_dir),
@@ -31,17 +39,17 @@ def test_a_saved_model_loads_with_the_same_head(tiny_model_dir, random_sae, tmp_
         SparseEncoder(str(tmp_path / "model"), device="cpu")
     loaded = SparseEncoder(str(tmp_path / "model"), device="cpu", trust_remote_code=True)
 
-    assert isinstance(loaded[1], SAEPooling)
-    assert loaded[1].get_config_dict() == model[1].get_config_dict()
-    assert loaded[1].masked_latents == [3, 5] and not loaded[1].encoder_weight.requires_grad
-    assert torch.equal(loaded[1].encoder_weight, model[1].encoder_weight)
+    head, loaded_head = module_at(model, 1, SAEPooling), module_at(loaded, 1, SAEPooling)
+    assert loaded_head.get_config_dict() == head.get_config_dict()
+    assert loaded_head.masked_latents == [3, 5] and not loaded_head.encoder_weight.requires_grad
+    assert torch.equal(loaded_head.encoder_weight, head.encoder_weight)
     assert torch.equal(
         loaded.encode_query(TEXTS, convert_to_sparse_tensor=False),
         model.encode_query(TEXTS, convert_to_sparse_tensor=False),
     )
 
 
-def test_invalid_heads_are_rejected(random_sae, tmp_path):
+def test_invalid_heads_are_rejected(random_sae: ExportedSAE, tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="activation"):
         SAEPooling(8, 16, k=2, activation="relu")
     with pytest.raises(ValueError, match="needs k"):
@@ -58,7 +66,9 @@ def test_invalid_heads_are_rejected(random_sae, tmp_path):
         build_sparse_encoder(random_sae)
 
 
-def test_the_saturation_and_the_per_token_limit_are_settings_of_the_head(tiny_model_dir, random_sae, tmp_path):
+def test_the_saturation_and_the_per_token_limit_are_settings_of_the_head(
+    tiny_model_dir: Path, random_sae: ExportedSAE, tmp_path: Path
+) -> None:
     """Without ``log1p`` the head emits the raw activations; ``k`` may differ from the SAE's own."""
     states = torch.randn(2, 5, HIDDEN_SIZE)
     input_ids = torch.tensor([[2, 5, 6, 7, 3], [2, 8, 9, 3, 0]])
@@ -92,7 +102,7 @@ def test_the_saturation_and_the_per_token_limit_are_settings_of_the_head(tiny_mo
         SAEPooling.from_sae(random_sae, saturation="sqrt")
 
 
-def test_the_head_scales_states_like_the_sae_it_comes_from(tiny_model_dir, tmp_path):
+def test_the_head_scales_states_like_the_sae_it_comes_from(tiny_model_dir: Path, tmp_path: Path) -> None:
     """An SAE of unit-length activations gives a head whose output ignores the length of a state."""
     torch.manual_seed(42)
     sae = TopKSAE(HIDDEN_SIZE, 64, 4)

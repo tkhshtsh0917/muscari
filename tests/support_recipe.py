@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 import torch
@@ -21,7 +23,7 @@ RECIPE_DIR = EXAMPLES / "train_retriever" / "recipes"
 
 
 @pytest.fixture(scope="module")
-def example():
+def example() -> ModuleType:
     """The recipe package ``examples/train_retriever``, imported as ``train_retriever``."""
     sys.path.insert(0, str(EXAMPLES))
     try:
@@ -31,7 +33,7 @@ def example():
 
 
 @pytest.fixture
-def data(tmp_path):
+def data(tmp_path: Path) -> tuple[Path, Path]:
     train = write_jsonl(tmp_path / "train.jsonl", make_rows(64))
     candidates = [
         {"q_id": f"q{index}", "query": row["anc"], "text": text, "label": label}
@@ -41,7 +43,9 @@ def data(tmp_path):
     return train, write_jsonl(tmp_path / "rerank.jsonl", candidates)
 
 
-def arguments(example, head: str, model: Path, data, out: Path, *extra: str):
+def arguments(
+    example: ModuleType, head: str, model: Path, data: tuple[Path, Path], out: Path, *extra: str
+) -> argparse.Namespace:
     train, rerank = data
     return example.build_parser().parse_args(
         [
@@ -70,5 +74,8 @@ def arguments(example, head: str, model: Path, data, out: Path, *extra: str):
 class _DotLoss(torch.nn.Module):
     """Minus the mean score of each query with its own documents: a loss whose gradient is easy to read."""
 
-    def compute_loss_from_embeddings(self, embeddings, labels=None):
-        return -sum((embeddings[0] * column).sum(dim=1).mean() for column in embeddings[1:])
+    def compute_loss_from_embeddings(
+        self, embeddings: list[torch.Tensor], labels: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        start = torch.zeros((), device=embeddings[0].device)
+        return -sum(((embeddings[0] * column).sum(dim=1).mean() for column in embeddings[1:]), start)
