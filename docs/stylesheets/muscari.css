@@ -1,9 +1,8 @@
-/* The colours of a grape hyacinth: blue-violet bells on a green stem. */
+/* The colours of a grape hyacinth: blue-violet bells. */
 :root {
   --muscari-deep: #2f2a7a;
   --muscari: #4a45b8;
   --muscari-light: #8f8af0;
-  --muscari-stem: #5fa56a;
 }
 
 [data-md-color-scheme="default"] {

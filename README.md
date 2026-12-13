@@ -1,6 +1,11 @@
-![muscari: learned sparse retrieval, built on Sentence Transformers](https://raw.githubusercontent.com/tkhshtsh0917/muscari/main/assets/social-preview.png)
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tkhshtsh0917/muscari/main/assets/wordmark-dark.svg">
+    <img alt="muscari" src="https://raw.githubusercontent.com/tkhshtsh0917/muscari/main/assets/wordmark.svg">
+  </picture>
+</h1>
 
-# muscari
+**Learned sparse retrieval, built on Sentence Transformers.**
 
 [![checks](https://github.com/tkhshtsh0917/muscari/actions/workflows/ci.yml/badge.svg)](https://github.com/tkhshtsh0917/muscari/actions/workflows/ci.yml)
 [![docs](https://img.shields.io/badge/docs-tkhshtsh0917.github.io%2Fmuscari-4a45b8)](https://tkhshtsh0917.github.io/muscari/)

@@ -15,6 +15,7 @@ Documentation:
 
 Development (no change for users):
 
+- A new logo: a spike of round bells over two leaves, with the word "muscari" in drawn letters at the top of the README, in a variant for light and one for dark themes. The social preview and the logo and favicon of the documentation follow it.
 - mypy checks the tests, the examples, the scripts and the benchmarks as well as the package, with the same strict settings.
 
 ## 0.2.1 (2026-12-11)

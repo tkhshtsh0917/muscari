@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 635 160" width="635" height="160" role="img">
+<title>muscari</title>
+<path class="tip" fill="#ffffff" d="M64.5 22.5 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z"/>
+<path class="deep" fill="#aab3ff" fill-rule="evenodd" d="M47 52.8 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z M53.4 52.8 a9.1 9.1 0 1 0 18.2 0 a9.1 9.1 0 1 0 -18.2 0 Z M82 52.8 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z M29.5 83.1 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z M64.5 83.1 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z M99.5 83.1 a15.5 15.5 0 1 0 31 0 a15.5 15.5 0 1 0 -31 0 Z M18 96 Q18 92 21.5 94 L72.5 124 Q76 126 76 130 L76 150 Q76 154 72.7 151.8 L21.3 118.2 Q18 116 18 112 Z M142 112 Q142 116 138.7 118.2 L87.3 151.8 Q84 154 84 150 L84 130 Q84 126 87.5 124 L138.5 94 Q142 92 142 96 Z"/>
+<g transform="translate(172 34) scale(0.91)">
+<path fill="#ffffff" fill-rule="nonzero" d="M0 26 H14 V37 C25.5 15 60 19 60 43 V100 H46 V57 C46 28 14 30 14 59 V100 H0 Z M57 42 L60 37 C71.5 15 106 20 106 55 V100 H92 V57 C92 28 60 30 60 59 L57 62 Z"/>
+<path fill="#ffffff" fill-rule="nonzero" transform="translate(124 0) rotate(180 33 63)" d="M0 26 H14 V37 C27 15 66 20 66 55 V100 H52 V57 C52 28 14 30 14 59 V100 H0 Z"/>
+<path fill="none" stroke="#ffffff" stroke-width="13.6" transform="translate(203 0)" d="M46 45 C44 36 36 31 26 31 C14 31 7 37 7 46 C7 55 15 59 27 62 C39 65 47 70 47 79 C47 89 38 95 26 95 C14 95 6 89 4 80"/>
+<path fill="none" stroke="#ffffff" stroke-width="13.6" transform="translate(267 0)" d="M51 43 A25 32.2 0 1 0 51 83"/>
+<path fill="#ffffff" fill-rule="evenodd" transform="translate(335 0)" d="M3 39 C13 27 23 24 36 24 Q68 24 68 54 V100 H55 V89 Q47 102 27 102 C-8 102 -11 56 29 56 H54 V54 C54 34 28 30 13 48 Z M54 67 H30 C8 67 10 90 29 90 Q54 90 54 67 Z"/>
+<path fill="#ffffff" fill-rule="nonzero" transform="translate(419 0)" d="M0 26 H14 V38 Q21 22 42 25 V39 Q14 35 14 63 V100 H0 Z"/>
+<path fill="#ffffff" fill-rule="nonzero" transform="translate(473 0)" d="M0 26 H14 V100 H0 Z M-2 8 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z"/>
+</g>
+</svg>

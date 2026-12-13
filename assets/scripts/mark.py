@@ -1,42 +1,101 @@
 """The muscari mark, as SVG.
 
-A flower spike of bells on a hexagonal grid. Filled bells are the dimensions of a sparse vector that have a
-weight, the hollow ones its zeros. Flat colours only, so that it reads on light and dark backgrounds and at
-small sizes. Imported by ``make_logo.py`` and ``make_social_preview.py``.
+A spike of round bells over a pair of strap leaves, in two flat tones and a few large shapes, so that it reads
+on light and dark grounds. The bell at the tip is pale, as on the plant. One bell is a ring: a filled bell is a
+dimension of a sparse vector that has a weight, the ring one of its zeros. The outline holds at 16 pixels; the
+hole of the ring shows from about 24. Imported by ``make_logo.py``, ``make_wordmark.py`` and, through the
+latter, ``make_social_preview.py``.
 """
 
 from __future__ import annotations
 
-ROWS = (1, 2, 3, 4, 3)
-COLOURS = ("#c9bcff", "#a1a8ff", "#7681ff", "#4f5cf0", "#3b42c9")  # one per row, pale at the top
-WHITE = ("#ffffff",) * len(ROWS)  # for a coloured ground, such as the header of the documentation
-HOLLOW = frozenset({(1, 0), (2, 2), (3, 1)})  # (row, index) of the bells drawn as outlines
-GREEN = "#2fb67c"
-RADIUS, STEP_X, STEP_Y = 17.0, 38.0, 33.0
-SIZE = 256
+import math
+from dataclasses import dataclass
+
+SIZE = 160
+ROWS = (1, 2, 3)  # bells per row, from the tip down
+TIP, RING = (0, 0), (1, 0)  # (row, index) of the pale bell and of the ring
+RADIUS, GAP, TOP = 15.5, 4.0, 7.0
+RING_WIDTH = 6.4
+LEAF = ((18.0, 92.0), (76.0, 126.0), (76.0, 154.0), (18.0, 116.0))  # the left leaf; the right one mirrors it
+CORNER = 4.0
 
 
-def bell(x: float, y: float, colour: str, hollow: bool) -> str:
-    """One bell: a filled circle, or the outline of one for a zero."""
-    if hollow:
-        return f'<circle cx="{x:g}" cy="{y:g}" r="{RADIUS - 3:g}" fill="none" stroke="{colour}" stroke-width="6"/>'
+@dataclass(frozen=True)
+class Palette:
+    """The two tones of the mark: the bells and leaves, and the bell at the tip."""
 
-    return f'<circle cx="{x:g}" cy="{y:g}" r="{RADIUS:g}" fill="{colour}"/>'
+    deep: str
+    tip: str
 
 
-def mark(x0: float = 0.0, y0: float = 0.0, scale: float = 1.0, colours: tuple[str, ...] = COLOURS) -> str:
-    """The mark as an SVG group, in a ``SIZE`` x ``SIZE`` box placed at (x0, y0) and scaled; ``colours`` has one per row."""
-    parts = [
-        f'<g transform="translate({x0:g} {y0:g}) scale({scale:g})">',
-        f'<path d="M128 178 L 128 246" stroke="{GREEN}" stroke-width="10" stroke-linecap="round" fill="none"/>',
-        f'<path d="M129 240 C 150 236, 174 214, 182 186 C 160 192, 140 212, 129 240 Z" fill="{GREEN}"/>',
-    ]
+COLOUR = Palette(deep="#3f46d6", tip="#98a2ff")
+ON_COLOUR = Palette(deep="#ffffff", tip="#c9ceff")  # on a coloured ground, such as the documentation's header
+ON_DARK = Palette(deep="#aab3ff", tip="#ffffff")  # on a dark ground
 
-    for row, count in enumerate(ROWS):
-        y = 30 + row * STEP_Y
-        for index in range(count):
-            x = SIZE / 2 + (index - (count - 1) / 2) * STEP_X
-            parts.append(bell(x, y, colours[row], (row, index) in HOLLOW))
 
-    parts.append("</g>")
-    return "\n".join(parts)
+def number(value: float) -> str:
+    """A coordinate with at most one decimal and no trailing zero."""
+    return f"{round(value, 1):g}"
+
+
+def rounded(points: tuple[tuple[float, float], ...], radius: float) -> str:
+    """The path of a polygon whose corners are rounded by quadratic curves of about ``radius``."""
+    parts = []
+
+    for index, (x, y) in enumerate(points):
+        (before_x, before_y), (after_x, after_y) = points[index - 1], points[(index + 1) % len(points)]
+        to_before, to_after = math.hypot(before_x - x, before_y - y), math.hypot(after_x - x, after_y - y)
+        cut = min(radius, to_before / 2, to_after / 2)
+
+        start = f"{number(x + (before_x - x) * cut / to_before)} {number(y + (before_y - y) * cut / to_before)}"
+        end = f"{number(x + (after_x - x) * cut / to_after)} {number(y + (after_y - y) * cut / to_after)}"
+        move = "M" if index == 0 else "L"
+        parts.append(f"{move}{start} Q{number(x)} {number(y)} {end}")
+
+    return " ".join(parts) + " Z"
+
+
+def circle(x: float, y: float, radius: float) -> str:
+    """The path of a full circle, as two arcs."""
+    arc = f"a{number(radius)} {number(radius)} 0 1 0"
+    return f"M{number(x - radius)} {number(y)} {arc} {number(2 * radius)} 0 {arc} {number(-2 * radius)} 0 Z"
+
+
+def bell(row: int, index: int) -> str:
+    """One bell as a path: a disc, or for the ring a disc with a hole (filled with the even-odd rule)."""
+    step = 2 * RADIUS + GAP
+    x = SIZE / 2 + (index - (ROWS[row] - 1) / 2) * step
+    y = TOP + RADIUS + row * step * math.sqrt(3) / 2
+
+    if (row, index) == RING:
+        return f"{circle(x, y, RADIUS)} {circle(x, y, RADIUS - RING_WIDTH)}"
+
+    return circle(x, y, RADIUS)
+
+
+def mark(palette: Palette = COLOUR) -> str:
+    """The mark as SVG elements in a ``SIZE`` x ``SIZE`` box.
+
+    The elements carry the classes ``deep`` and ``tip``, which ``dark_scheme`` restyles.
+    """
+    mirrored = tuple((SIZE - x, y) for x, y in reversed(LEAF))
+    deep = [bell(row, index) for row, count in enumerate(ROWS) for index in range(count) if (row, index) != TIP]
+    deep += [rounded(LEAF, CORNER), rounded(mirrored, CORNER)]
+
+    return "\n".join(
+        [
+            f'<path class="tip" fill="{palette.tip}" d="{bell(*TIP)}"/>',
+            f'<path class="deep" fill="{palette.deep}" fill-rule="evenodd" d="{" ".join(deep)}"/>',
+        ]
+    )
+
+
+def dark_scheme() -> str:
+    """A style element that switches the mark to the tones for a dark ground under a dark colour scheme.
+
+    Browsers differ in whether such an image follows the colour scheme of the system or that of the page around
+    it, so this is for the favicon, which sits in the browser's own tab strip, and not for images in a page.
+    """
+    rules = f".deep{{fill:{ON_DARK.deep}}}.tip{{fill:{ON_DARK.tip}}}"
+    return f"<style>@media (prefers-color-scheme:dark){{{rules}}}</style>"

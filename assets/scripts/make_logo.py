@@ -1,7 +1,8 @@
 """Write the muscari mark as a square SVG.
 
     python assets/scripts/make_logo.py assets/logo.svg
-    python assets/scripts/make_logo.py --white docs/assets/logo.svg   # the header of the documentation
+    python assets/scripts/make_logo.py --white docs/assets/logo.svg       # the header of the documentation
+    python assets/scripts/make_logo.py --adaptive docs/assets/favicon.svg  # lighter under a dark colour scheme
     rsvg-convert -w 512 -h 512 assets/logo.svg -o assets/logo.png
 
 An existing file is not overwritten unless ``--force`` is given.
@@ -9,28 +10,39 @@ An existing file is not overwritten unless ``--force`` is given.
 
 from __future__ import annotations
 
-import argparse
-from pathlib import Path
-
-from mark import COLOURS, SIZE, WHITE, mark
+from mark import COLOUR, ON_COLOUR, SIZE, dark_scheme, mark
+from output import output_parser, write_svg
 
 
-def svg(white: bool = False) -> str:
-    """The whole SVG document of the mark, with white bells for a coloured ground if ``white``."""
-    head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" viewBox="0 0 {SIZE} {SIZE}">'
-    return f"{head}\n{mark(colours=WHITE if white else COLOURS)}\n</svg>\n"
+def svg(white: bool = False, adaptive: bool = False) -> str:
+    """The whole SVG document of the mark.
+
+    Args:
+        white: White bells and leaves, for a coloured ground.
+        adaptive: Add the style that switches to lighter tones under a dark colour scheme.
+    """
+    head = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" '
+        f'width="{SIZE}" height="{SIZE}" role="img">'
+    )
+    parts = [head, "<title>muscari</title>"]
+
+    if adaptive:
+        parts.append(dark_scheme())
+
+    parts.append(mark(ON_COLOUR if white else COLOUR))
+    return "\n".join(parts) + "\n</svg>\n"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
-    parser.add_argument("out", type=Path, help="the SVG file to write")
-    parser.add_argument("--white", action="store_true", help="white bells, for a coloured ground")
-    parser.add_argument("--force", action="store_true", help="overwrite the file if it exists")
+    """Read the command line and write the file."""
+    parser = output_parser(__doc__)
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--white", action="store_true", help="white bells and leaves, for a coloured ground")
+    variant.add_argument("--adaptive", action="store_true", help="lighter tones under a dark colour scheme")
     args = parser.parse_args()
 
-    if args.out.exists() and not args.force:
-        parser.error(f"{args.out} exists; pass --force to overwrite it")
-    args.out.write_text(svg(args.white), encoding="utf-8")
+    write_svg(parser, args.out, svg(args.white, args.adaptive), args.force)
 
 
 if __name__ == "__main__":
