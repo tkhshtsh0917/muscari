@@ -38,7 +38,7 @@ LETTERS = (
     (I_PATH, FILL, "", 14),
 )
 WIDTH = sum(advance for *_, advance in LETTERS)
-OVERHANG = 2  # the dot of the i is wider than its stem by this much on each side
+OVERHANG = 2  # the dot of the i (radius 9 around x = 7) is wider than its 14-wide stem by this much on each side
 
 
 def letter(path: str, paint: str, transform: str, x: float, ink: str) -> str:

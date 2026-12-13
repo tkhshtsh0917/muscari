@@ -3,8 +3,8 @@
 A spike of round bells over a pair of strap leaves, in two flat tones and a few large shapes, so that it reads
 on light and dark grounds. The bell at the tip is pale, as on the plant. One bell is a ring: a filled bell is a
 dimension of a sparse vector that has a weight, the ring one of its zeros. The outline holds at 16 pixels; the
-hole of the ring shows from about 24. Imported by ``make_logo.py``, ``make_wordmark.py`` and, through the
-latter, ``make_social_preview.py``.
+hole of the ring shows from about 24. Imported by ``make_logo.py``, ``make_wordmark.py`` and
+``make_social_preview.py``.
 """
 
 from __future__ import annotations

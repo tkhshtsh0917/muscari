@@ -3,8 +3,9 @@
     python assets/scripts/make_wordmark.py assets/wordmark.svg
     python assets/scripts/make_wordmark.py --dark assets/wordmark-dark.svg   # for a dark ground
 
-The two files are fixed in colour: the README chooses between them, so that the logo follows the theme of the
-page and not the colour scheme of the system. An existing file is not overwritten unless ``--force`` is given.
+The two files are fixed in colour, and the README chooses between them with a ``picture`` element; GitHub picks
+the one for its light or dark theme, and other sites show the light one. An existing file is not overwritten
+unless ``--force`` is given.
 """
 
 from __future__ import annotations
