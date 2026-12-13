@@ -11,6 +11,7 @@ Each script says in its first lines what it shows and how to run it; some need a
 | [`train_sae_head.py`](train_sae_head.py) | the plainest training of an SAE-based retriever | `retrieval` |
 | [`train_vocabulary_head.py`](train_vocabulary_head.py) | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | [`train_retriever/`](train_retriever/__init__.py) | the script with every option, run as `python examples/train_retriever`, and [recipes](train_retriever/recipes/README.md) with the published settings of seven methods | `retrieval` |
+| [`muscari_ja_data/`](muscari_ja_data/README.md) | how the training files and selection sets of the published muscari-ja models were made, run as `python examples/muscari_ja_data STEP`; a record, outside the public interface | `retrieval`, a GPU for two steps |
 | [`adapt_bidirectional.py`](adapt_bidirectional.py) | adapting a decoder language model to bidirectional attention before retrieval training | `llm` |
 
 ```bash

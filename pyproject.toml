@@ -60,5 +60,5 @@ no_implicit_optional = true
 follow_imports = "silent"
 
 [[tool.mypy.overrides]]
-module = ["sae_lens.*", "datasets.*", "transformers.*", "sentence_transformers.*", "qdrant_client.*"]
+module = ["sae_lens.*", "datasets.*", "transformers.*", "sentence_transformers.*", "qdrant_client.*", "pyarrow.*"]
 ignore_missing_imports = true

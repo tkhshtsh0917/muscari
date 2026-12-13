@@ -1,0 +1,26 @@
+# The pilot runs of muscari-ja-310m-vocab: the vocabulary head with SPARSEUP's logit shift and
+# fan-out, the contrastive loss alone, 2,000 steps of 16 queries on mixed.parquet. These are the
+# settings of the runs of 2026-12-05 under today's option names; the final run differed only in
+# --max-steps 11000 --batch-size 32 and its data, mixed-same-rows-filtered.parquet.
+#
+# Give on the command line: --model (ruri-v3-pt-310m with the language-model head of
+# modernbert-ja-310m grafted on, the step in README.md), --data-files, --seed, --out-dir and the
+# evaluation.
+
+--head vocab
+--shift auto
+--fan-out 16
+--regularizer-weight 3.33e-5
+--query-prompt "検索クエリ: "
+--document-prompt "検索文書: "
+
+--query-column anc
+--positive-column pos
+--negative-column neg
+--negatives 4
+--max-seq-length 256
+--max-steps 2000
+--batch-size 16
+--mini-batch-size 8
+--learning-rate 2e-5
+--loss-scale 0.2

@@ -1,6 +1,6 @@
 # Changelog
 
-Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`.
+Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`, except `examples/muscari_ja_data`, a record of how the published models' data was made.
 
 ## Unreleased
 
@@ -15,6 +15,7 @@ Documentation:
 
 Development (no change for users):
 
+- `examples/muscari_ja_data`: the steps that made the training files and selection sets of the muscari-ja models, from the download at pinned commits to the filtered training file. A record, outside the public interface.
 - A new logo: a spike of round bells over two leaves, with the word "muscari" in drawn letters at the top of the README, in a variant for light and one for dark themes. The social preview and the logo and favicon of the documentation follow it.
 - mypy checks the tests, the examples, the scripts and the benchmarks as well as the package, with the same strict settings.
 

@@ -11,6 +11,7 @@ The scripts in [`examples/`](https://github.com/tkhshtsh0917/muscari/tree/main/e
 | `train_sae_head.py` | the plainest training of an SAE-based retriever: frozen SAE, contrastive loss, FLOPS | `retrieval` |
 | `train_vocabulary_head.py` | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | `train_retriever/` | the script with every option, and [recipes](../guides/recipes.md) with the published settings of seven methods | `retrieval` |
+| `muscari_ja_data/` | how the training files and selection sets of the published muscari-ja models were made; a record, outside the public interface | `retrieval`, a GPU for two steps |
 | `adapt_bidirectional.py` | adapting a decoder language model to bidirectional attention before retrieval training | `llm` |
 
 ## An SAE on its own
