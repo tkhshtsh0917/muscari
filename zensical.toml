@@ -73,6 +73,7 @@ nav = [
     { "Recipes" = "measurements/recipes.md" },
     { "The muscari-ja models" = "measurements/muscari-ja.md" },
     { "Variants after the muscari-ja models" = "measurements/variants.md" },
+    { "A dense teacher and mined negatives" = "measurements/teacher-negatives.md" },
     { "Runs that diverged" = "measurements/divergence.md" },
   ] },
   { "About" = [

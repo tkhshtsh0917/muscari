@@ -6,6 +6,8 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 Documentation:
 
+- [A dense teacher and mined negatives](https://tkhshtsh0917.github.io/muscari/measurements/teacher-negatives/): 13 short runs with negatives mined by the published SAE model and with the KL divergence to the dense ruri-v3-310m, neither of which met its rule. A teacher temperature of 0.05 cost 0.093 nDCG@10 on the selection set from JaGovFaqs and 0.02 was level; the runs with KL had fewer non-zero weights and a higher FLOPS; and how far the documents of muscari-ja-310m-sae can be cut on MIRACL.
+- [Runs that diverged](https://tkhshtsh0917.github.io/muscari/measurements/divergence/#runs-since-the-rule-was-chosen) and [A run that diverges](https://tkhshtsh0917.github.io/muscari/guides/train-retriever/#a-run-that-diverges): 13 runs since. The guard stopped three runs with mined negatives, and its default missed one run with a KL term that ended low; `--guard-ratio 1.5 --guard-min-gap 0.1` raises an alarm in it, a rule that raised three false alarms on the 62 earlier runs where the default raised one.
 - [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/): the published models' `tokenizer.json` no longer cuts texts at 256 tokens for programs that read it directly; loading with muscari or Sentence Transformers gives the same token ids and vectors as before.
 - The README no longer names the tag the model cards install; the cards name it.
 - [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#two-engines-and-the-whole-query-on-one-machine): a Qdrant server and Seismic on one machine, their index sizes, and the time of a whole query, encoding included.
