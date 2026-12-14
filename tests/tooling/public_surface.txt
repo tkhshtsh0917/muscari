@@ -318,6 +318,9 @@ examples/train_sae_head.py --query-prompt
 examples/train_sae_head.py --regularizer-weight
 examples/train_sae_head.py --sae required
 examples/train_sae_head.py --subsets
+examples/train_tiny.py --device
+examples/train_tiny.py --trainer choices=topk|saelens
+examples/train_tiny.py --workdir
 examples/train_vocabulary_head.py --batch-size
 examples/train_vocabulary_head.py --data-files
 examples/train_vocabulary_head.py --dataset

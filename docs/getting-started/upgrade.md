@@ -69,8 +69,8 @@ From 1.0.0 the version number says what an upgrade can break. This section is th
 The public interface is:
 
 - the `muscari` command: its subcommands and their options;
-- the Python packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`: the names in each package's `__all__`, and the objects the [API reference](../reference/api/index.md) renders, under the paths it gives;
-- the files muscari writes and reads: an exported SAE (`sae.safetensors`, `sae_config.json`), a saved head (its `config.json` and weights), and the keys of the results that `eval-sae`, `eval-retriever` and `examples/train_retriever` write (`metrics.json`, the evaluation JSON, `results.json`, `options.json`);
+- the Python packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`: the names in the `__all__` of each package and of its subpackages, and the objects the [API reference](../reference/api/index.md) renders, under the paths it gives;
+- the files muscari writes and reads: an exported SAE (`sae.safetensors`, `sae_config.json`), a saved head (its `config.json` and weights), and the keys of the results that `train-sae` (`metrics.json`), `eval-sae`, `probe-sae`, `eval-retriever` and `compare-runs` write and that `examples/train_retriever` writes (`results.json`, `options.json`); the listing of `inspect-sae` is for reading, not a format;
 - the published models: the retrievers and SAEs published with muscari, saved by 0.1 or 0.2, load in every 1.x release;
 - the options of the scripts in `examples` and the option names in the recipe files of `examples/train_retriever/recipes` (not `examples/muscari_ja_data`, a record of how the published models' data was made).
 
@@ -90,8 +90,9 @@ The public interface is:
 - **Experimental parts** are outside all of this and may change in a minor release. Each is marked experimental where it is documented:
     - the decoder head: `muscari.heads.DecoderTransformer` and `bidirectional_mask`, a decoder's inner layer as the encoder, `--bidirectional` and `--lora-*` of `examples/train_retriever`, `import-sae --layout qwen-scope`, the `llm` extra and `examples/adapt_bidirectional.py`;
     - the SAELens trainer and the conversion of an SAE SAELens wrote: `train-sae --trainer saelens`, `SAELensTrainerConfig`, `train_with_saelens` and `save_saelens_sae`, and the `saelens` extra;
-    - two heads of this project's own for the vocabulary: the probability threshold (`probability_threshold`, `temperature`, `energy` and `energy_center` of `VocabularyPooling` and `token_scores`, `token_energy`, and the matching options) and the capacity (`TermCapacity`, `capacity`, `capacity_rate` and `capacity_window`, and the matching options). A saved head that holds these settings, as the published vocabulary model does with them unused, still loads in every 1.x release;
+    - two heads of this project's own for the vocabulary: the probability threshold (`probability_threshold`, `temperature`, `energy` and `energy_center` of `VocabularyPooling`, `build_vocabulary_encoder` and `token_scores`, `token_energy`, `estimate_energy_center`, and the matching options) and the capacity (`TermCapacity`, `capacity`, `capacity_rate` and `capacity_window` of `VocabularyPooling` and `build_vocabulary_encoder`, and the matching options). A saved head that holds these settings, as the published vocabulary model does with them unused, still loads in every 1.x release;
     - the values in the recipe files (their option names are inside).
 
-  An experimental name that a stable package also exports (`muscari`, `muscari.heads`) is experimental there too; taking it out of that package's `__all__` is a minor change.
+    An experimental name that a stable package also exports (`muscari`, `muscari.heads`) is experimental there too; taking it out of that package's `__all__` is a minor change.
+
 - **Results.** Scores and the models trained by a recipe are not promised to stay the same across versions, of muscari or of its dependencies.

@@ -37,7 +37,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--shift-quantile", type=float, default=0.999, help="quantile that auto takes")
     parser.add_argument("--fan-out", type=int, default=12, help="logits kept per token")
     parser.add_argument("--fold-vocabulary", action="store_true", help="merge entries differing in case or marker")
-    parser.add_argument("--probability-threshold", type=float, help="normalised scores instead of a shift")
+    parser.add_argument(
+        "--probability-threshold", type=float, help="normalised scores instead of a shift (experimental)"
+    )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dataset", help="Hugging Face dataset id")
     source.add_argument("--data-files", nargs="+", help="local .jsonl, .parquet or .csv files")

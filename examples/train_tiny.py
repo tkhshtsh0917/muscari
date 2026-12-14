@@ -121,16 +121,20 @@ def run(trainer: str, workdir: Path, device: str) -> dict[str, float]:
     return dict(json.loads((out / "eval.json").read_text(encoding="utf-8")))
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
         allow_abbrev=False,
     )
-    parser.add_argument("--trainer", choices=["topk", "saelens"], default="topk")
+    parser.add_argument("--trainer", choices=["topk", "saelens"], default="topk", help="saelens is experimental")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--workdir", help="keep the encoder, data and SAE here instead of a temporary directory")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
 
     if args.workdir:
         workdir = Path(args.workdir)

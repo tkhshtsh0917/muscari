@@ -1,8 +1,8 @@
 """The API reference and the packages' public names agree, and the public surface changes only on purpose.
 
-The public interface is what the documentation describes (CHANGELOG). Its Python part is the set of
-objects the API reference renders with ``::: path`` directives; ``public_api.txt`` holds that set, so a
-name added, renamed or removed shows up in a diff of that file. Constants are left to the pages' prose.
+The upgrade page defines the public interface; one part of it is the set of objects the API reference
+renders with ``::: path`` directives. ``public_api.txt`` holds that set, so a name added, renamed or
+removed shows up in a diff of that file. Constants are left to the pages' prose.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ EXPERIMENTAL = (
     "muscari.sae.conversion.save_saelens_sae",
     "muscari.heads.capacity.TermCapacity",
     "muscari.heads.scores.token_energy",
+    "muscari.heads.vocabulary.calibration.estimate_energy_center",
 )
 # Every file that uses the word: a new one must either mark a part on the list above (and the upgrade
 # page) or use the word in another sense, which is then a change to look at.
@@ -51,12 +52,15 @@ MENTIONS = {
     "docs/reference/api/sae.md",
     "examples/train_retriever/options.py",
     "examples/train_retriever/recipes/README.md",
+    "examples/train_tiny.py",
     "examples/train_vocabulary_head.py",
     "src/muscari/cli/import_sae.py",
     "src/muscari/cli/train_sae_parser.py",
     "src/muscari/heads/capacity.py",
     "src/muscari/heads/decoder.py",
     "src/muscari/heads/scores.py",
+    "src/muscari/heads/vocabulary/build.py",
+    "src/muscari/heads/vocabulary/calibration.py",
     "src/muscari/heads/vocabulary/pooling.py",
     "src/muscari/sae/conversion.py",
     "src/muscari/sae/trainers/saelens.py",

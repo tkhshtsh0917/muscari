@@ -58,6 +58,10 @@ def build_vocabulary_encoder(
     (``muscari.heads.capacity``). ``prompts`` are registered as in ``build_sparse_encoder``:
     ``{"query": ..., "document": ...}``.
 
+    Experimental arguments: ``probability_threshold``, ``temperature``, ``energy``, ``energy_center``,
+    ``capacity``, ``capacity_rate`` and ``capacity_window`` are outside the interface promised to stay
+    stable from 1.0 and may change in a minor release.
+
     Raises:
         ValueError: if a shift, ``"auto"`` included, is given with a ``probability_threshold``,
             if ``"auto"`` is asked for without ``shift_texts``, or if a setting of the head is

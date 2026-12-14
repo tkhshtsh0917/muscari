@@ -27,6 +27,7 @@ SCRIPTS = (
     "use_sae.py",
     "search_engine.py",
     "adapt_bidirectional.py",
+    "train_tiny.py",
 )
 
 

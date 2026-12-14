@@ -103,6 +103,8 @@ def estimate_energy_center(
     """The ``quantile`` of the log-sum-exp of the content-token logits of ``texts`` as documents.
 
     The logits are divided by the head's temperature first, as its forward pass does.
+
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
     """
     temperature = _head(model).temperature
     energies = _content_logits(model, texts, batch_size, lambda logits: token_energy(logits, temperature))
