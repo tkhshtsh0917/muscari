@@ -12,6 +12,10 @@ Fixed:
 
 - `muscari train-sae --help` no longer writes `(default: None)` after options that have no default.
 
+Development (no change for users):
+
+- The snapshot of the public interface records each public callable's parameters and each option's action and `nargs`, so that renaming a keyword argument or changing what an option takes shows in a diff. A test checks each experimental argument and option against its docstring, its help and the upgrade page.
+
 ## 1.0.0 (2026-12-15)
 
 The first stable release, and the first on PyPI: `pip install muscari`. From this release the version number says what an upgrade can break; [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the interface it covers and the experimental parts outside it. Code written for 0.2.1 runs unchanged.
