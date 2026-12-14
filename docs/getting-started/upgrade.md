@@ -1,4 +1,4 @@
-# Upgrading from 0.1
+# Upgrading
 
 0.2 renames arguments, settings and options so that muscari uses the names Sentence Transformers uses for the same thing. Nothing is renamed without a counterpart there or a clash inside muscari, and there are no aliases: code written for 0.1 raises an error at the old name instead of running with a meaning it did not ask for. The full list is in the [changelog](../about/changelog.md).
 

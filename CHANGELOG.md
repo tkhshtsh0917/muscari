@@ -22,6 +22,7 @@ Changed:
 
 Development (no change for users):
 
+- A `release` workflow publishes the wheel and the sdist with Trusted Publishing: to TestPyPI when run by hand, to PyPI for a version tag. The version is 1.0.0rc1, the release candidate.
 - CI installs the built wheel and the sdist, each into an empty environment at the lowest and at the newest dependency versions allowed, and runs the tests and `muscari --help` against the installed package. A separate workflow, run by hand and for a version tag, loads the published models from the Hub with the installed wheel and encodes with them (`scripts/load_published.py`).
 - Tests compare the API reference with the packages' public names and with a list of the documented paths (`tests/tooling/public_api.txt`), every package's `__all__` and the options of every command and example script with `tests/tooling/public_surface.txt`, and the uses of the word experimental with the list of experimental parts. `resolve_device`, `output_size`, `split_marker` and `encode_side` are now in the API reference.
 - The sdist carries the tests' input files, and CI runs the tests from the unpacked sdist; a third compatibility set installs the `retrieval` extra at its lowest versions.
