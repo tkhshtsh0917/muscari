@@ -134,3 +134,13 @@ def test_training_on_unit_length_activations_is_recorded_and_checked_on_resume(
 
     with pytest.raises(SystemExit, match="--normalize-inputs"):
         main([*arguments, "--resume"])
+
+
+def test_help_shows_defaults_only_where_there_is_one() -> None:
+    from muscari.cli.train_sae_parser import build_parser
+
+    text = " ".join(build_parser().format_help().split())
+
+    assert "default: None" not in text
+    assert "shuffle buffer size in tokens (default: 524288)" in text
+    assert text.count("default: max(200000, 32 * latents)") == 1

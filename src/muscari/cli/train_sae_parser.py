@@ -7,6 +7,16 @@ import argparse
 from .options import add_data_arguments, add_encoder_arguments, command_parser
 
 
+class _DefaultsHelpFormatter(argparse.ArgumentDefaultsHelpFormatter):
+    """Shows an option's default, except where there is none or the help already says it."""
+
+    def _get_help_string(self, action: argparse.Action) -> str:
+        if action.default is None or "default" in (action.help or ""):
+            return action.help or ""
+
+        return super()._get_help_string(action) or ""
+
+
 def _add_sae_arguments(parser: argparse.ArgumentParser) -> None:
     group = parser.add_argument_group("SAE")
     group.add_argument("--num-latents", type=int, default=65_536)
@@ -45,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = command_parser(
         "train-sae",
         "Train an SAE on an encoder's token activations, export it and evaluate it on held-out texts.",
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+        formatter_class=_DefaultsHelpFormatter,
     )
     parser.add_argument("--trainer", choices=["topk", "saelens"], required=True, help="saelens is experimental")
     parser.add_argument("--out-dir", required=True, help="output directory")
