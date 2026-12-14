@@ -1229,6 +1229,7 @@ version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "datasets" },
+    { name = "huggingface-hub" },
     { name = "safetensors" },
     { name = "torch" },
     { name = "transformers" },
@@ -1263,6 +1264,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "datasets", specifier = ">=3,<6" },
+    { name = "huggingface-hub", specifier = ">=0.24,<3" },
     { name = "peft", marker = "extra == 'llm'", specifier = ">=0.13,<1" },
     { name = "sae-lens", marker = "extra == 'saelens'", specifier = ">=6.56,<7" },
     { name = "safetensors", specifier = ">=0.4.4,<1" },
