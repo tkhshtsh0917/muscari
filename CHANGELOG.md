@@ -19,6 +19,7 @@ Changed:
 
 Development (no change for users):
 
+- CI installs the built wheel and the sdist, each into an empty environment at the lowest and at the newest dependency versions allowed, and runs the tests and `muscari --help` against the installed package. A separate workflow, run by hand and for a version tag, loads the published models from the Hub with the installed wheel and encodes with them (`scripts/load_published.py`).
 - A test compares the API reference with the packages' public names and with a list of the documented paths, `tests/tooling/public_api.txt`; `muscari.devices.resolve_device` and `muscari.heads.vocabulary.build.output_size` are now in the reference.
 - The tests read the published retrievers' head configs as saved again with 0.2 as well as those of 0.1.
 - `examples/muscari_ja_data`: the steps that made the training files and selection sets of the muscari-ja models, from the download at pinned commits to the filtered training file. A record, outside the public interface.

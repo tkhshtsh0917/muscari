@@ -1,0 +1,33 @@
+name: published models
+# The built wheel, installed into an empty environment, loads the published models from the Hub and
+# encodes with them. It downloads models, so it runs by hand and for a version tag, not on every push.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5
+        with:
+          version: "2026.11.8"
+      - name: Build the wheel and install it into an empty environment
+        run: |
+          uv build --wheel --out-dir dist
+          uv venv --python 3.13 /tmp/venv
+          uv pip install --python /tmp/venv/bin/python --torch-backend=cpu "muscari[retrieval] @ file://$PWD/$(ls dist/*.whl)"
+          uv pip freeze --python /tmp/venv/bin/python
+      - name: Load the published models and encode with them
+        env:
+          HF_HUB_OFFLINE: "0"
+        run: /tmp/venv/bin/python scripts/load_published.py
