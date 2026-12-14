@@ -61,3 +61,23 @@ The sparsity reported next to every metric of `eval-retriever` and `examples/tra
 Not renamed, because they are other quantities: `l0` of `eval-sae` and `train-sae`, the active latents per token of an SAE, which is what SAE work calls it, and the FLOPS of each pair of kinds of text there; `case_space_fold(tokenizer, vocabulary_size)`, which is the size of a vocabulary, not the dimension of a head.
 
 The settings a training run records (`head_config` in `results.json` of `examples/train_retriever`) use the new names too: `chunk_size`, `embedding_dimension`, `saturation`.
+
+## What stays stable from 1.0
+
+From 1.0.0 the version number says what an upgrade can break. The public interface is the `muscari` command, the packages listed in the [API reference](../reference/api/index.md) with the names it renders, the format of an exported SAE, the format of a saved head, and the options of the scripts in `examples` (not `examples/muscari_ja_data`, a record of how the published models' data was made).
+
+| Change | Version |
+| --- | --- |
+| a public name, option or file format removed or given another meaning | major |
+| a new name, option or setting | minor |
+| a name or option deprecated: it still works and warns | minor |
+| a new default value of an option, also in `examples` | minor |
+| a new major version of a dependency allowed (an upper bound raised) | minor |
+| an old version of a dependency no longer allowed (a lower bound raised) | minor |
+| a fix that keeps the documented behaviour | patch |
+
+- **Deprecation.** A name or option to be removed warns with a `DeprecationWarning`, or on the command line with a message, for at least one minor release, and is removed only in the next major release. The changelog lists both steps.
+- **Defaults.** The names and meanings of options are promised; their default values are not, so that a better setting found later can become the default in a minor release. Each change is in the changelog, and a training run records every option it used in its `options.json`. To get the same run across versions, give the options instead of relying on the defaults.
+- **Saved models.** A head saved by a 1.x release loads in every later 1.x release, and an exported SAE keeps its format version. A release that writes an SAE older releases cannot read raises that version, and older releases refuse such an SAE with a message instead of misreading it.
+- **Experimental parts** are outside all of this and may change in a minor release: the decoder head with the `llm` extra and `examples/adapt_bidirectional.py`, the SAELens trainer and the conversion of an SAE SAELens wrote, and the values in the recipe files of `examples/train_retriever/recipes` (their options are inside). The documentation marks each.
+- **Results.** Scores and the models trained by a recipe are not promised to stay the same across versions, of muscari or of its dependencies.
