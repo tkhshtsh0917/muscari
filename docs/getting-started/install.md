@@ -1,9 +1,7 @@
 # Install
 
-muscari is not on PyPI. Install it from the repository:
-
 ```bash
-pip install "git+https://github.com/tkhshtsh0917/muscari.git"
+pip install muscari
 ```
 
 That is enough to train, evaluate and inspect SAEs. The other parts are extras:
@@ -15,11 +13,11 @@ That is enough to train, evaluate and inspect SAEs. The other parts are extras:
 | `llm` | Sentence Transformers and `peft` | low-rank adapters for decoder language models |
 
 ```bash
-pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.git"
+pip install "muscari[retrieval]"
 ```
 
 It needs Python 3.11 or later, PyTorch 2.6 or later and Transformers 4.48 or later. Sentence Transformers 6.3 in turn needs Transformers 5.
 
-To pin a version, add its tag: `git+https://github.com/tkhshtsh0917/muscari.git@v0.2.1`.
+Releases up to 0.2.1 are not on PyPI; install one of them from its tag: `pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.git@v0.2.1"`.
 
 For a development checkout, see [Contributing](../about/contributing.md).

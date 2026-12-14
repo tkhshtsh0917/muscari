@@ -29,7 +29,7 @@ from .sae import (
 )
 from .sae.trainers import SAELensTrainerConfig, TopKTrainer, TopKTrainerConfig, train_with_saelens
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 
 __all__ = [
     "EncodedBatch",

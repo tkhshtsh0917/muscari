@@ -2,7 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version, and an addition, a deprecation, a new default value, a new major version of a dependency allowed or an old one dropped raise the minor version. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the public interface and the experimental parts outside it.
 
-## Unreleased
+## 1.0.0 (2026-12-15)
+
+The first stable release, and the first on PyPI: `pip install muscari`. From this release the version number says what an upgrade can break; [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the interface it covers and the experimental parts outside it. Code written for 0.2.1 runs unchanged.
 
 Documentation:
 
@@ -22,7 +24,7 @@ Changed:
 
 Development (no change for users):
 
-- A `release` workflow publishes the wheel and the sdist with Trusted Publishing: to TestPyPI when run by hand, to PyPI for a version tag. The version is 1.0.0rc1, the release candidate.
+- A `release` workflow publishes the wheel and the sdist with Trusted Publishing: to TestPyPI when run by hand, to PyPI for a version tag. 1.0.0rc1 was published to TestPyPI and installed from it.
 - CI installs the built wheel and the sdist, each into an empty environment at the lowest and at the newest dependency versions allowed, and runs the tests and `muscari --help` against the installed package. A separate workflow, run by hand and for a version tag, loads the published models from the Hub with the installed wheel and encodes with them (`scripts/load_published.py`).
 - Tests compare the API reference with the packages' public names and with a list of the documented paths (`tests/tooling/public_api.txt`), every package's `__all__` and the options of every command and example script with `tests/tooling/public_surface.txt`, and the uses of the word experimental with the list of experimental parts. `resolve_device`, `output_size`, `split_marker` and `encode_side` are now in the API reference.
 - The sdist carries the tests' input files, and CI runs the tests from the unpacked sdist; a third compatibility set installs the `retrieval` extra at its lowest versions.

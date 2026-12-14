@@ -3,7 +3,7 @@
 Four short steps: search with a published SAE, train an SAE of your own, train a retriever on it, and evaluate the result. Each links to the guide with the details.
 
 ```bash
-pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.git"
+pip install "muscari[retrieval]"
 ```
 
 To search with a trained retriever right away, load one of [the muscari-ja models](../measurements/muscari-ja.md); the steps below show how such a model is made.
