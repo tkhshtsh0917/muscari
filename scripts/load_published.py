@@ -16,10 +16,13 @@ DOCUMENTS = ["富士山は標高3776メートルの日本一高い山です。",
 
 
 def check_retriever(name: str) -> str | None:
-    """None if ``name`` loads and ranks the answering document first; otherwise what went wrong."""
-    from sentence_transformers import SparseEncoder
+    """None if ``name`` loads and ranks the answering document first; otherwise what went wrong.
 
-    model = SparseEncoder(name, device="cpu")
+    Loads as the README shows, with ``load_model`` and without ``trust_remote_code``.
+    """
+    from muscari.evaluation.models import load_model
+
+    model = load_model(name, device="cpu")
     scores = model.similarity(model.encode_query([QUERY]), model.encode_document(DOCUMENTS))[0]
     print(name, [round(float(score), 3) for score in scores], flush=True)
     return None if scores[0] > scores[1] else f"{name}: scores {scores.tolist()}"
