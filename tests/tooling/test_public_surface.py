@@ -1,8 +1,9 @@
 """The public names and options are those listed, so that removing or renaming one shows in a diff.
 
-``public_surface.txt`` holds every name in the ``__all__`` of a muscari package, and every option of
-the ``muscari`` subcommands and of the scripts in ``examples`` with whether it is required and its
-choices. A deliberate change updates the file:
+``public_surface.txt`` holds every name in the ``__all__`` of a muscari package with the parameters of
+the callables (name, kind and whether it has a default), and every option of the ``muscari``
+subcommands and of the scripts in ``examples`` with its action, its ``nargs``, whether it is required
+and its choices. A deliberate change updates the file:
 
     python tests/tooling/test_public_surface.py --write
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import importlib.util
+import inspect
 import pkgutil
 import sys
 from pathlib import Path
@@ -31,26 +33,55 @@ SCRIPTS = (
 )
 
 
+KINDS = {
+    inspect.Parameter.POSITIONAL_ONLY: "/",
+    inspect.Parameter.POSITIONAL_OR_KEYWORD: "",
+    inspect.Parameter.VAR_POSITIONAL: "*",
+    inspect.Parameter.KEYWORD_ONLY: "kw:",
+    inspect.Parameter.VAR_KEYWORD: "**",
+}
+
+
+def parameters_of(value: object) -> str:
+    """The parameters of a callable as ``(a, b=, kw:c=, **d)``: kind and name, ``=`` where there is a default.
+
+    Values that are not callable, or whose signature cannot be read, give an empty string.
+    """
+    if not callable(value):
+        return ""
+
+    try:
+        signature = inspect.signature(value)
+    except (TypeError, ValueError):
+        return ""
+    names = [
+        f"{KINDS[parameter.kind]}{name}{'=' if parameter.default is not parameter.empty else ''}"
+        for name, parameter in signature.parameters.items()
+    ]
+    return f"({', '.join(names)})"
+
+
 def exported_names() -> list[str]:
-    """``package.name`` for every name in the ``__all__`` of a muscari package."""
+    """``package.name`` and the parameters of a callable, for every name in the ``__all__`` of a muscari package."""
     import muscari
 
     found = []
     packages = [module.name for module in pkgutil.walk_packages(muscari.__path__, "muscari.") if module.ispkg]
     for package in ["muscari", *packages]:
         module = importlib.import_module(package)
-        found += [f"{package}.{name}" for name in getattr(module, "__all__", [])]
+        found += [f"{package}.{name}{parameters_of(getattr(module, name))}" for name in getattr(module, "__all__", [])]
 
     return sorted(found)
 
 
 def options_of(command: str, parser: argparse.ArgumentParser) -> list[str]:
-    """One line per option: the command, the option strings, ``required`` and the choices if any."""
+    """One line per option: the command, the option strings, the action, ``nargs``, ``required`` and the choices."""
     lines = []
     for action in parser._actions:  # argparse keeps no public list of its options
         if not action.option_strings or isinstance(action, argparse._HelpAction):
             continue
-        line = f"{command} {' '.join(sorted(action.option_strings))}"
+        line = f"{command} {' '.join(sorted(action.option_strings))} action={type(action).__name__.strip('_')}"
+        line += f" nargs={action.nargs}" if action.nargs is not None else ""
         line += " required" if action.required else ""
         line += f" choices={'|'.join(map(str, action.choices))}" if action.choices else ""
         lines.append(line)

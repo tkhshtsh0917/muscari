@@ -1,523 +1,523 @@
 # names
-muscari.EncodedBatch
-muscari.EncodedText
-muscari.EncoderActivationSource
-muscari.ExportedSAE
-muscari.RerankingExample
-muscari.SAELensTrainerConfig
-muscari.TextColumn
-muscari.TopKSAE
-muscari.TopKTrainer
-muscari.TopKTrainerConfig
+muscari.EncodedBatch(activations, tokens_per_text, token_ids, hidden_sums, attended)
+muscari.EncodedText(kind, activations, token_ids)
+muscari.EncoderActivationSource(model, tokenizer, kw:max_seq_length=, kw:text_batch_size=, kw:layer=, kw:include_prompt=, kw:prompts=, kw:device=, kw:amp_dtype=)
+muscari.ExportedSAE(tensors, config)
+muscari.RerankingExample(query, documents, labels, query_id=)
+muscari.SAELensTrainerConfig(architecture=, num_latents=, k=, aux_loss_coefficient=, dead_after_tokens=, lr=, lr_end=, warmup_frac=, adam_betas=, total_tokens=, batch_tokens=, amp=, init_b_dec=, seed=, log_to_wandb=, wandb_project=, device=)
+muscari.TextColumn(name, prompt=, label=)
+muscari.TopKSAE(d_in, num_latents, k)
+muscari.TopKTrainer(cfg, d_in)
+muscari.TopKTrainerConfig(num_latents=, k=, aux_k=, aux_coef=, dead_after_tokens=, lr=, warmup_frac=, adam_betas=, adam_eps=, total_tokens=, batch_tokens=, amp=, log_every=, checkpoint_every=, seed=, device=)
 muscari.__version__
-muscari.analysis.BM25Settings
+muscari.analysis.BM25Settings(k1=, b=, transform=, idf_form=)
 muscari.analysis.IDF_FORMS
-muscari.analysis.LatentTermBM25
-muscari.analysis.RerankingExample
-muscari.analysis.SharedLatent
+muscari.analysis.LatentTermBM25(documents, num_latents, k1=, b=, transform=, idf_form=)
+muscari.analysis.RerankingExample(query, documents, labels, query_id=)
+muscari.analysis.SharedLatent(latent, weight, query_token, document_token)
 muscari.analysis.TRANSFORMS
-muscari.analysis.TokenLatents
-muscari.analysis.evaluate_texts
-muscari.analysis.group_reranking_rows
-muscari.analysis.latent_statistics
-muscari.analysis.load_masked_lm
-muscari.analysis.lucene_idf
-muscari.analysis.mlm_loss_recovered
-muscari.analysis.okapi_idf
-muscari.analysis.pool_texts
-muscari.analysis.probe.BM25Settings
+muscari.analysis.TokenLatents(tokens, features)
+muscari.analysis.evaluate_texts(sae, texts, batch_tokens=)
+muscari.analysis.group_reranking_rows(rows, kw:query_column, kw:document_column, kw:label_column, kw:group_column=, kw:title_column=, kw:max_queries=)
+muscari.analysis.latent_statistics(sae, texts, top_n=, batch_tokens=)
+muscari.analysis.load_masked_lm(model_name_or_path, kw:revision=)
+muscari.analysis.lucene_idf(document_frequency, n_documents)
+muscari.analysis.mlm_loss_recovered(sae, model, source, texts, kw:mask_probability=, kw:batch_size=, kw:seed=)
+muscari.analysis.okapi_idf(document_frequency, n_documents)
+muscari.analysis.pool_texts(source, sae, kind, texts, chunk_size=)
+muscari.analysis.probe.BM25Settings(k1=, b=, transform=, idf_form=)
 muscari.analysis.probe.HYBRID_DENSE_WEIGHTS
-muscari.analysis.probe.PooledCollection
-muscari.analysis.probe.PooledText
-muscari.analysis.probe.RerankingExample
+muscari.analysis.probe.PooledCollection(queries, documents, num_latents)
+muscari.analysis.probe.PooledText(indices, values, embeddings, sums=)
+muscari.analysis.probe.RerankingExample(query, documents, labels, query_id=)
 muscari.analysis.probe.VARIANTS
-muscari.analysis.probe.flops
-muscari.analysis.probe.fuse_scores
-muscari.analysis.probe.group_reranking_rows
-muscari.analysis.probe.pool_collection
-muscari.analysis.probe.pool_texts
-muscari.analysis.probe.probe_collection
-muscari.analysis.probe.probe_reranking
-muscari.analysis.probe.ranking_metrics
-muscari.analysis.probe.reciprocal_rank_fusion
-muscari.analysis.probe.sparse_scores
-muscari.analysis.probe.text_frequencies
-muscari.analysis.probe.without
-muscari.analysis.probe_reranking
-muscari.analysis.shared_latents
-muscari.analysis.token_latents
+muscari.analysis.probe.flops(collection)
+muscari.analysis.probe.fuse_scores(dense, sparse, dense_weight)
+muscari.analysis.probe.group_reranking_rows(rows, kw:query_column, kw:document_column, kw:label_column, kw:group_column=, kw:title_column=, kw:max_queries=)
+muscari.analysis.probe.pool_collection(source, sae, examples, query_kind, document_kind)
+muscari.analysis.probe.pool_texts(source, sae, kind, texts, chunk_size=)
+muscari.analysis.probe.probe_collection(collection, examples, kw:k=, kw:seed=, kw:bm25=)
+muscari.analysis.probe.probe_reranking(source, sae, examples, kw:query_kind=, kw:document_kind=, kw:k=, kw:seed=, kw:bm25=, kw:masked_latents=)
+muscari.analysis.probe.ranking_metrics(scores, labels, k=)
+muscari.analysis.probe.reciprocal_rank_fusion(score_lists, constant=)
+muscari.analysis.probe.sparse_scores(query, documents, weights)
+muscari.analysis.probe.text_frequencies(collection)
+muscari.analysis.probe.without(collection, latents)
+muscari.analysis.probe_reranking(source, sae, examples, kw:query_kind=, kw:document_kind=, kw:k=, kw:seed=, kw:bm25=, kw:masked_latents=)
+muscari.analysis.shared_latents(source, sae, query, document, kw:query_prompt=, kw:document_prompt=, kw:top=)
+muscari.analysis.token_latents(source, sae, text, kw:prompt=)
 muscari.cli.COMMANDS
-muscari.cli.main
+muscari.cli.main(argv=)
 muscari.data.BENCHMARKS
 muscari.data.FILE_LOADERS
 muscari.data.SPLITS
-muscari.data.TextColumn
-muscari.data.is_holdout
-muscari.data.iter_texts
-muscari.data.load_rows
-muscari.data.prompt_of_kind
-muscari.data.public_name
-muscari.data.repeat_texts
-muscari.encoding.EncodedBatch
-muscari.encoding.EncodedText
-muscari.encoding.EncoderActivationSource
-muscari.encoding.group_by_kind
-muscari.encoding.shuffled_batches
-muscari.encoding.unit_length
-muscari.evaluate_sae
-muscari.evaluate_texts
+muscari.data.TextColumn(name, prompt=, label=)
+muscari.data.is_holdout(text, holdout_pct)
+muscari.data.iter_texts(rows, columns, kw:dedup=, kw:min_chars=, kw:holdout_pct=, kw:split=)
+muscari.data.load_rows(kw:dataset, kw:subsets, kw:data_files, kw:split, kw:column_names, kw:seed)
+muscari.data.prompt_of_kind(columns)
+muscari.data.public_name(name)
+muscari.data.repeat_texts(make_iter, max_epochs=)
+muscari.encoding.EncodedBatch(activations, tokens_per_text, token_ids, hidden_sums, attended)
+muscari.encoding.EncodedText(kind, activations, token_ids)
+muscari.encoding.EncoderActivationSource(model, tokenizer, kw:max_seq_length=, kw:text_batch_size=, kw:layer=, kw:include_prompt=, kw:prompts=, kw:device=, kw:amp_dtype=)
+muscari.encoding.group_by_kind(texts)
+muscari.encoding.shuffled_batches(stream, kw:batch_tokens, kw:buffer_tokens, kw:seed=)
+muscari.encoding.unit_length(batches)
+muscari.evaluate_sae(sae, activations, batch_size=)
+muscari.evaluate_texts(sae, texts, batch_tokens=)
 muscari.evaluation.diagnostics.QUANTILES
-muscari.evaluation.diagnostics.contrastive_report
-muscari.evaluation.diagnostics.encode_side
-muscari.evaluation.diagnostics.head_report
-muscari.evaluation.diagnostics.logit_report
-muscari.evaluation.diagnostics.teacher_report
-muscari.geometric_median
+muscari.evaluation.diagnostics.contrastive_report(model, queries, positives, kw:scales=, kw:batch_size=, kw:encode_batch_size=)
+muscari.evaluation.diagnostics.encode_side(model, texts, kind, batch_size)
+muscari.evaluation.diagnostics.head_report(model, queries, documents, kw:batch_size=, kw:dense_share=)
+muscari.evaluation.diagnostics.logit_report(model, documents, kw:quantiles=, kw:shifts=, kw:batch_size=, kw:seed=)
+muscari.evaluation.diagnostics.teacher_report(positive_scores, negative_scores, kw:temperatures=, kw:probabilities=, kw:epsilon=)
+muscari.geometric_median(points, kw:max_iter=, kw:tol=)
 muscari.heads.ACTIVATIONS
-muscari.heads.DecoderTransformer
-muscari.heads.SAEPooling
+muscari.heads.DecoderTransformer(model_name_or_path, kw:state_layer=, kw:bidirectional=, **kwargs)
+muscari.heads.SAEPooling(d_in, num_latents, k=, activation=, saturation=, normalize_states=, include_prompt=, special_token_ids=, masked_latents=, latent_gate=, trainable=, chunk_size=)
 muscari.heads.SATURATIONS
-muscari.heads.TermCapacity
-muscari.heads.VocabularyPooling
-muscari.heads.bidirectional_mask
-muscari.heads.build_asymmetric_sae_encoder
-muscari.heads.build_sparse_encoder
-muscari.heads.build_vocabulary_encoder
-muscari.heads.case_space_fold
-muscari.heads.combine_encoders
-muscari.heads.estimate_energy_center
-muscari.heads.estimate_shift
-muscari.heads.fit_state_map
-muscari.heads.graft_head
-muscari.heads.head_norms
-muscari.heads.head_of
-muscari.heads.is_asymmetric
-muscari.heads.keyed_weights
-muscari.heads.noise_token_ids
-muscari.heads.output_size
-muscari.heads.rescale_head
-muscari.heads.route_modules
+muscari.heads.TermCapacity(size, capacity, rate=, window=)
+muscari.heads.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, probability_threshold=, temperature=, energy=, energy_center=, saturation=, capacity=, capacity_rate=, capacity_window=)
+muscari.heads.bidirectional_mask(attention_mask, dtype)
+muscari.heads.build_asymmetric_sae_encoder(sae, query_model_name_or_path, texts, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:ridge=, kw:text_batch_size=, kw:device=)
+muscari.heads.build_sparse_encoder(sae, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:bidirectional=, **kwargs)
+muscari.heads.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=, kw:saturation=, kw:capacity=, kw:capacity_rate=, kw:capacity_window=, kw:seed=, kw:device=)
+muscari.heads.case_space_fold(tokenizer, vocabulary_size=)
+muscari.heads.combine_encoders(query, document, kw:shared_vocabulary=)
+muscari.heads.estimate_energy_center(model, texts, kw:quantile=, kw:batch_size=)
+muscari.heads.estimate_shift(model, texts, kw:quantile=, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
+muscari.heads.fit_state_map(small, large, texts, kw:ridge=, kw:unit_length=)
+muscari.heads.graft_head(backbone, head_source, **kwargs)
+muscari.heads.head_norms(model)
+muscari.heads.head_of(model, route=)
+muscari.heads.is_asymmetric(model)
+muscari.heads.keyed_weights(vectors, top_k=)
+muscari.heads.noise_token_ids(tokenizer, kw:single_ascii=, kw:extra=)
+muscari.heads.output_size(transformer)
+muscari.heads.rescale_head(model, divisor)
+muscari.heads.route_modules(model, route=)
 muscari.heads.sae.ACTIVATIONS
-muscari.heads.sae.SAEPooling
+muscari.heads.sae.SAEPooling(d_in, num_latents, k=, activation=, saturation=, normalize_states=, include_prompt=, special_token_ids=, masked_latents=, latent_gate=, trainable=, chunk_size=)
 muscari.heads.sae.SATURATIONS
-muscari.heads.sae.build_asymmetric_sae_encoder
-muscari.heads.sae.build_sparse_encoder
-muscari.heads.sae.fit_state_map
-muscari.heads.sae.stitched_query_head
-muscari.heads.sample_content_logits
-muscari.heads.stitched_query_head
-muscari.heads.suppress_tokens
-muscari.heads.token_energy
-muscari.heads.token_scores
-muscari.heads.vocabulary.VocabularyPooling
-muscari.heads.vocabulary.build_vocabulary_encoder
-muscari.heads.vocabulary.case_space_fold
-muscari.heads.vocabulary.estimate_energy_center
-muscari.heads.vocabulary.estimate_shift
-muscari.heads.vocabulary.noise_token_ids
-muscari.heads.vocabulary.output_size
-muscari.heads.vocabulary.sample_content_logits
-muscari.heads.vocabulary.split_marker
-muscari.is_holdout
-muscari.iter_texts
-muscari.latent_statistics
-muscari.load_sae
-muscari.mlm_loss_recovered
-muscari.normalized_mse
-muscari.probe_reranking
-muscari.repeat_texts
-muscari.resolve_device
+muscari.heads.sae.build_asymmetric_sae_encoder(sae, query_model_name_or_path, texts, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:ridge=, kw:text_batch_size=, kw:device=)
+muscari.heads.sae.build_sparse_encoder(sae, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:bidirectional=, **kwargs)
+muscari.heads.sae.fit_state_map(small, large, texts, kw:ridge=, kw:unit_length=)
+muscari.heads.sae.stitched_query_head(sae, weight, offset, kw:k=, **kwargs)
+muscari.heads.sample_content_logits(model, texts, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
+muscari.heads.stitched_query_head(sae, weight, offset, kw:k=, **kwargs)
+muscari.heads.suppress_tokens(model, token_ids, value=)
+muscari.heads.token_energy(logits, temperature=)
+muscari.heads.token_scores(logits, kw:shift=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=)
+muscari.heads.vocabulary.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, probability_threshold=, temperature=, energy=, energy_center=, saturation=, capacity=, capacity_rate=, capacity_window=)
+muscari.heads.vocabulary.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=, kw:saturation=, kw:capacity=, kw:capacity_rate=, kw:capacity_window=, kw:seed=, kw:device=)
+muscari.heads.vocabulary.case_space_fold(tokenizer, vocabulary_size=)
+muscari.heads.vocabulary.estimate_energy_center(model, texts, kw:quantile=, kw:batch_size=)
+muscari.heads.vocabulary.estimate_shift(model, texts, kw:quantile=, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
+muscari.heads.vocabulary.noise_token_ids(tokenizer, kw:single_ascii=, kw:extra=)
+muscari.heads.vocabulary.output_size(transformer)
+muscari.heads.vocabulary.sample_content_logits(model, texts, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
+muscari.heads.vocabulary.split_marker(token)
+muscari.is_holdout(text, holdout_pct)
+muscari.iter_texts(rows, columns, kw:dedup=, kw:min_chars=, kw:holdout_pct=, kw:split=)
+muscari.latent_statistics(sae, texts, top_n=, batch_tokens=)
+muscari.load_sae(sae, device=, kw:revision=)
+muscari.mlm_loss_recovered(sae, model, source, texts, kw:mask_probability=, kw:batch_size=, kw:seed=)
+muscari.normalized_mse(recon, target)
+muscari.probe_reranking(source, sae, examples, kw:query_kind=, kw:document_kind=, kw:k=, kw:seed=, kw:bm25=, kw:masked_latents=)
+muscari.repeat_texts(make_iter, max_epochs=)
+muscari.resolve_device(device=)
 muscari.sae.CONFIG_NAME
-muscari.sae.ExportedSAE
+muscari.sae.ExportedSAE(tensors, config)
 muscari.sae.FORMAT_VERSION
 muscari.sae.LAYOUTS
-muscari.sae.TopKSAE
+muscari.sae.TopKSAE(d_in, num_latents, k)
 muscari.sae.WEIGHTS_NAME
-muscari.sae.evaluate_sae
-muscari.sae.geometric_median
-muscari.sae.import_sae
-muscari.sae.load_sae
-muscari.sae.normalized_mse
-muscari.sae.read_config
-muscari.sae.resolve_sae_dir
-muscari.sae.save_sae
-muscari.sae.save_saelens_sae
-muscari.sae.save_topk_sae
-muscari.sae.sparse_topk
+muscari.sae.evaluate_sae(sae, activations, batch_size=)
+muscari.sae.geometric_median(points, kw:max_iter=, kw:tol=)
+muscari.sae.import_sae(weights, out_dir, kw:k, kw:base_model, kw:max_seq_length, kw:columns=, kw:layer=, kw:layout=, kw:fold_decoder_bias=, kw:normalize_inputs=, kw:source=)
+muscari.sae.load_sae(sae, device=, kw:revision=)
+muscari.sae.normalized_mse(recon, target)
+muscari.sae.read_config(sae_dir)
+muscari.sae.resolve_sae_dir(sae, kw:revision=)
+muscari.sae.save_sae(out_dir, kw:encoder_weight, kw:encoder_bias, kw:decoder_weight, kw:decoder_bias, kw:config, kw:threshold=)
+muscari.sae.save_saelens_sae(out_dir, saelens_inference_dir, config)
+muscari.sae.save_topk_sae(out_dir, sae, config)
+muscari.sae.sparse_topk(x, weight, bias, k)
 muscari.sae.trainers.ARCHITECTURES
 muscari.sae.trainers.CHECKPOINT_NAME
-muscari.sae.trainers.SAELensTrainerConfig
-muscari.sae.trainers.TopKTrainer
-muscari.sae.trainers.TopKTrainerConfig
-muscari.sae.trainers.train_with_saelens
-muscari.sae.trainers.warmup_cosine
-muscari.save_saelens_sae
-muscari.save_topk_sae
-muscari.shared_latents
-muscari.shuffled_batches
-muscari.token_latents
-muscari.train_with_saelens
-muscari.training.losses.ContrastiveWithDistillation
-muscari.training.losses.L1Regularizer
-muscari.training.losses.LoadBalancedSpladeLoss
-muscari.training.losses.MatryoshkaCaps
-muscari.training.losses.TokenPenalty
+muscari.sae.trainers.SAELensTrainerConfig(architecture=, num_latents=, k=, aux_loss_coefficient=, dead_after_tokens=, lr=, lr_end=, warmup_frac=, adam_betas=, total_tokens=, batch_tokens=, amp=, init_b_dec=, seed=, log_to_wandb=, wandb_project=, device=)
+muscari.sae.trainers.TopKTrainer(cfg, d_in)
+muscari.sae.trainers.TopKTrainerConfig(num_latents=, k=, aux_k=, aux_coef=, dead_after_tokens=, lr=, warmup_frac=, adam_betas=, adam_eps=, total_tokens=, batch_tokens=, amp=, log_every=, checkpoint_every=, seed=, device=)
+muscari.sae.trainers.train_with_saelens(cfg, d_in, batches, out_dir, export_config=)
+muscari.sae.trainers.warmup_cosine(step, total_steps, warmup_steps)
+muscari.save_saelens_sae(out_dir, saelens_inference_dir, config)
+muscari.save_topk_sae(out_dir, sae, config)
+muscari.shared_latents(source, sae, query, document, kw:query_prompt=, kw:document_prompt=, kw:top=)
+muscari.shuffled_batches(stream, kw:batch_tokens, kw:buffer_tokens, kw:seed=)
+muscari.token_latents(source, sae, text, kw:prompt=)
+muscari.train_with_saelens(cfg, d_in, batches, out_dir, export_config=)
+muscari.training.losses.ContrastiveWithDistillation(model, kw:scale=, kw:distill_weight=, kw:student_temperature=, kw:teacher_temperature=, kw:squared_temperature_factor=, kw:contrastive_weight=, kw:margin_mse_weight=, kw:soft_label_weight=)
+muscari.training.losses.L1Regularizer(model, threshold=)
+muscari.training.losses.LoadBalancedSpladeLoss(model, loss, kw:load_balance_weight, **kwargs)
+muscari.training.losses.MatryoshkaCaps(loss, caps, cap_weights=)
+muscari.training.losses.TokenPenalty(loss, dimensions, weight=)
 # options
-examples/adapt_bidirectional.py --batch-size
-examples/adapt_bidirectional.py --bf16 --no-bf16
-examples/adapt_bidirectional.py --data-files
-examples/adapt_bidirectional.py --dataset
-examples/adapt_bidirectional.py --device
-examples/adapt_bidirectional.py --learning-rate
-examples/adapt_bidirectional.py --lora-alpha
-examples/adapt_bidirectional.py --lora-dropout
-examples/adapt_bidirectional.py --lora-rank
-examples/adapt_bidirectional.py --lora-targets
-examples/adapt_bidirectional.py --mask-share
-examples/adapt_bidirectional.py --mask-token
-examples/adapt_bidirectional.py --max-seq-length
-examples/adapt_bidirectional.py --max-steps
-examples/adapt_bidirectional.py --model required
-examples/adapt_bidirectional.py --out-dir required
-examples/adapt_bidirectional.py --seed
-examples/adapt_bidirectional.py --split
-examples/adapt_bidirectional.py --subsets
-examples/adapt_bidirectional.py --text-column
-examples/adapt_bidirectional.py --warmup-ratio
-examples/search_engine.py --device
-examples/search_engine.py --document-cap
-examples/search_engine.py --document-prompt
-examples/search_engine.py --documents
-examples/search_engine.py --documents-file
-examples/search_engine.py --model
-examples/search_engine.py --path
-examples/search_engine.py --queries
-examples/search_engine.py --query-cap
-examples/search_engine.py --query-prompt
-examples/search_engine.py --replace
-examples/search_engine.py --sae
-examples/search_engine.py --top
-examples/search_engine.py --trust-remote-code
-examples/search_engine.py --url
-examples/train_retriever --batch-size
-examples/train_retriever --bf16 --no-bf16
-examples/train_retriever --bidirectional --no-bidirectional
-examples/train_retriever --capacity
-examples/train_retriever --capacity-rate
-examples/train_retriever --capacity-window
-examples/train_retriever --contrastive-weight
-examples/train_retriever --data-files
-examples/train_retriever --dataset
-examples/train_retriever --device
-examples/train_retriever --diagnose
-examples/train_retriever --diagnose-only
-examples/train_retriever --distill-weight
-examples/train_retriever --divergence-guard choices=off|warn|stop
-examples/train_retriever --document-prompt
-examples/train_retriever --document-regularizer choices=flops|l1
-examples/train_retriever --document-regularizer-weight
-examples/train_retriever --energy
-examples/train_retriever --energy-center
-examples/train_retriever --eval-batch-size
-examples/train_retriever --eval-benchmark choices=jqara
-examples/train_retriever --eval-caps
-examples/train_retriever --eval-chunk-size
-examples/train_retriever --eval-data-files
-examples/train_retriever --eval-document-column
-examples/train_retriever --eval-group-column
-examples/train_retriever --eval-label-column
-examples/train_retriever --eval-max-queries
-examples/train_retriever --eval-max-retrieval-queries
-examples/train_retriever --eval-query-column
-examples/train_retriever --eval-retrieval
-examples/train_retriever --eval-retrieval-split
-examples/train_retriever --eval-split
-examples/train_retriever --eval-title-column
-examples/train_retriever --eval-top-k
-examples/train_retriever --eval-without-title
-examples/train_retriever --exclude-queries
-examples/train_retriever --fan-out
-examples/train_retriever --fold-vocabulary
-examples/train_retriever --gradient-accumulation
-examples/train_retriever --guard-keep
-examples/train_retriever --guard-min-gap
-examples/train_retriever --guard-ratio
-examples/train_retriever --guard-window
-examples/train_retriever --head required choices=sae|vocab|mlm
-examples/train_retriever --head-divisor
-examples/train_retriever --learning-rate
-examples/train_retriever --load-balance-weight
-examples/train_retriever --logit-temperature
-examples/train_retriever --lora-alpha
-examples/train_retriever --lora-dropout
-examples/train_retriever --lora-rank
-examples/train_retriever --lora-targets
-examples/train_retriever --loss-scale
-examples/train_retriever --loss-scale-end
-examples/train_retriever --loss-scale-warmup-ratio
-examples/train_retriever --lr-scheduler
-examples/train_retriever --margin-mse-weight
-examples/train_retriever --max-grad-norm
-examples/train_retriever --max-seq-length
-examples/train_retriever --max-steps
-examples/train_retriever --mini-batch-size
-examples/train_retriever --model
-examples/train_retriever --negative-column
-examples/train_retriever --negative-score-column
-examples/train_retriever --negatives
-examples/train_retriever --no-saturate
-examples/train_retriever --noise-extra
-examples/train_retriever --noise-penalty-weight
-examples/train_retriever --noise-single-ascii
-examples/train_retriever --noise-tokens choices=off|mask|penalty
-examples/train_retriever --out-dir required
-examples/train_retriever --pool-special-tokens
-examples/train_retriever --positive-column
-examples/train_retriever --positive-score-column
-examples/train_retriever --probability-threshold
-examples/train_retriever --query-column
-examples/train_retriever --query-model
-examples/train_retriever --query-prompt
-examples/train_retriever --query-regularizer choices=flops|l1
-examples/train_retriever --query-regularizer-weight
-examples/train_retriever --regularizer-warmup-ratio
-examples/train_retriever --regularizer-weight
-examples/train_retriever --sae
-examples/train_retriever --sae-k
-examples/train_retriever --sae-latent-gate
-examples/train_retriever --sae-masked-latents
-examples/train_retriever --sae-saturation choices=log1p|none
-examples/train_retriever --seed
-examples/train_retriever --shift
-examples/train_retriever --shift-quantile
-examples/train_retriever --shift-texts
-examples/train_retriever --soft-label-weight
-examples/train_retriever --split
-examples/train_retriever --student-temperature
-examples/train_retriever --subsets
-examples/train_retriever --teacher-probabilities
-examples/train_retriever --teacher-temperature
-examples/train_retriever --train-cap-weights
-examples/train_retriever --train-caps
-examples/train_retriever --trainable-sae
-examples/train_retriever --warmup-ratio
-examples/train_retriever --weight-decay
-examples/train_sae_head.py --batch-size
-examples/train_sae_head.py --data-files
-examples/train_sae_head.py --dataset
-examples/train_sae_head.py --device
-examples/train_sae_head.py --document-prompt
-examples/train_sae_head.py --learning-rate
-examples/train_sae_head.py --max-seq-length
-examples/train_sae_head.py --max-steps
-examples/train_sae_head.py --model
-examples/train_sae_head.py --out-dir required
-examples/train_sae_head.py --positive-column
-examples/train_sae_head.py --query-column
-examples/train_sae_head.py --query-prompt
-examples/train_sae_head.py --regularizer-weight
-examples/train_sae_head.py --sae required
-examples/train_sae_head.py --subsets
-examples/train_tiny.py --device
-examples/train_tiny.py --trainer choices=topk|saelens
-examples/train_tiny.py --workdir
-examples/train_vocabulary_head.py --batch-size
-examples/train_vocabulary_head.py --data-files
-examples/train_vocabulary_head.py --dataset
-examples/train_vocabulary_head.py --device
-examples/train_vocabulary_head.py --document-prompt
-examples/train_vocabulary_head.py --fan-out
-examples/train_vocabulary_head.py --fold-vocabulary
-examples/train_vocabulary_head.py --learning-rate
-examples/train_vocabulary_head.py --max-seq-length
-examples/train_vocabulary_head.py --max-steps
-examples/train_vocabulary_head.py --model required
-examples/train_vocabulary_head.py --out-dir required
-examples/train_vocabulary_head.py --positive-column
-examples/train_vocabulary_head.py --probability-threshold
-examples/train_vocabulary_head.py --query-column
-examples/train_vocabulary_head.py --query-prompt
-examples/train_vocabulary_head.py --regularizer-weight
-examples/train_vocabulary_head.py --shift
-examples/train_vocabulary_head.py --shift-quantile
-examples/train_vocabulary_head.py --subsets
-examples/use_retriever.py --device
-examples/use_retriever.py --documents
-examples/use_retriever.py --model
-examples/use_retriever.py --queries
-examples/use_retriever.py --sae
-examples/use_retriever.py --top
-examples/use_retriever.py --trust-remote-code
-examples/use_sae.py --device
-examples/use_sae.py --document-prompt
-examples/use_sae.py --documents
-examples/use_sae.py --model
-examples/use_sae.py --query
-examples/use_sae.py --query-prompt
-examples/use_sae.py --sae required
-examples/use_sae.py --top
-muscari compare-runs --a required
-muscari compare-runs --b required
-muscari compare-runs --cap
-muscari compare-runs --confidence
-muscari compare-runs --metric
-muscari compare-runs --out
-muscari compare-runs --resample choices=runs-and-queries|queries
-muscari compare-runs --resamples
-muscari compare-runs --seed
-muscari compare-runs --stage choices=before|after
-muscari compare-runs --task
-muscari eval-retriever --batch-size
-muscari eval-retriever --benchmark choices=jqara
-muscari eval-retriever --caps
-muscari eval-retriever --chunk-size
-muscari eval-retriever --data-files
-muscari eval-retriever --device
-muscari eval-retriever --document-column
-muscari eval-retriever --document-prompt
-muscari eval-retriever --group-column
-muscari eval-retriever --label-column
-muscari eval-retriever --max-queries
-muscari eval-retriever --max-retrieval-queries
-muscari eval-retriever --max-seq-length
-muscari eval-retriever --model
-muscari eval-retriever --out required
-muscari eval-retriever --query-column
-muscari eval-retriever --query-prompt
-muscari eval-retriever --retrieval
-muscari eval-retriever --retrieval-split
-muscari eval-retriever --sae
-muscari eval-retriever --seed
-muscari eval-retriever --split
-muscari eval-retriever --title-column
-muscari eval-retriever --top-k
-muscari eval-retriever --trust-remote-code
-muscari eval-retriever --without-title
-muscari eval-sae --columns
-muscari eval-sae --data-files
-muscari eval-sae --dataset
-muscari eval-sae --device
-muscari eval-sae --encoder-amp
-muscari eval-sae --eval-tokens
-muscari eval-sae --holdout-part choices=train|holdout|all
-muscari eval-sae --holdout-pct
-muscari eval-sae --include-prompt
-muscari eval-sae --layer
-muscari eval-sae --max-seq-length
-muscari eval-sae --min-chars
-muscari eval-sae --mlm-probability
-muscari eval-sae --mlm-texts
-muscari eval-sae --model
-muscari eval-sae --out
-muscari eval-sae --revision
-muscari eval-sae --sae required
-muscari eval-sae --seed
-muscari eval-sae --split
-muscari eval-sae --subsets
-muscari eval-sae --text-batch-size
-muscari graft-head --backbone required
-muscari graft-head --divisor
-muscari graft-head --head-from required
-muscari graft-head --out-dir required
-muscari import-sae --columns
-muscari import-sae --fold-decoder-bias
-muscari import-sae --k required
-muscari import-sae --layer
-muscari import-sae --layout choices=muscari|qwen-scope
-muscari import-sae --max-seq-length required
-muscari import-sae --model required
-muscari import-sae --normalize-inputs
-muscari import-sae --out-dir required
-muscari import-sae --source
-muscari import-sae --weights required
-muscari inspect-sae --columns
-muscari inspect-sae --data-files
-muscari inspect-sae --dataset
-muscari inspect-sae --device
-muscari inspect-sae --encoder-amp
-muscari inspect-sae --eval-tokens
-muscari inspect-sae --holdout-part choices=train|holdout|all
-muscari inspect-sae --holdout-pct
-muscari inspect-sae --include-prompt
-muscari inspect-sae --layer
-muscari inspect-sae --max-seq-length
-muscari inspect-sae --min-chars
-muscari inspect-sae --model
-muscari inspect-sae --out
-muscari inspect-sae --revision
-muscari inspect-sae --sae required
-muscari inspect-sae --seed
-muscari inspect-sae --show
-muscari inspect-sae --split
-muscari inspect-sae --subsets
-muscari inspect-sae --text-batch-size
-muscari inspect-sae --top-tokens
-muscari probe-sae --benchmark choices=jqara
-muscari probe-sae --bm25-b
-muscari probe-sae --bm25-idf choices=lucene|okapi
-muscari probe-sae --bm25-k1
-muscari probe-sae --bm25-transform choices=log1p|none|sqrt
-muscari probe-sae --data-files
-muscari probe-sae --dataset
-muscari probe-sae --device
-muscari probe-sae --document-column
-muscari probe-sae --document-prompt
-muscari probe-sae --encoder-amp
-muscari probe-sae --group-column
-muscari probe-sae --include-prompt
-muscari probe-sae --label-column
-muscari probe-sae --layer
-muscari probe-sae --masked-latents
-muscari probe-sae --max-queries
-muscari probe-sae --max-seq-length
-muscari probe-sae --model
-muscari probe-sae --out
-muscari probe-sae --query-column
-muscari probe-sae --query-prompt
-muscari probe-sae --revision
-muscari probe-sae --sae required
-muscari probe-sae --seed
-muscari probe-sae --split
-muscari probe-sae --subsets
-muscari probe-sae --text-batch-size
-muscari probe-sae --title-column
-muscari probe-sae --without-title
-muscari train-sae --adam-eps
-muscari train-sae --amp
-muscari train-sae --architecture choices=topk|batchtopk
-muscari train-sae --aux-coef
-muscari train-sae --aux-k
-muscari train-sae --aux-loss-coefficient
-muscari train-sae --batch-tokens
-muscari train-sae --buffer-tokens
-muscari train-sae --checkpoint-every
-muscari train-sae --columns required
-muscari train-sae --data-files
-muscari train-sae --dataset
-muscari train-sae --dead-after-tokens
-muscari train-sae --device
-muscari train-sae --encoder-amp
-muscari train-sae --eval-tokens
-muscari train-sae --holdout-pct
-muscari train-sae --include-prompt
-muscari train-sae --k
-muscari train-sae --layer
-muscari train-sae --log-every
-muscari train-sae --lr
-muscari train-sae --max-seq-length
-muscari train-sae --min-chars
-muscari train-sae --model required
-muscari train-sae --normalize-inputs
-muscari train-sae --num-latents
-muscari train-sae --out-dir required
-muscari train-sae --resume
-muscari train-sae --revision
-muscari train-sae --seed
-muscari train-sae --split
-muscari train-sae --subsets
-muscari train-sae --text-batch-size
-muscari train-sae --total-tokens
-muscari train-sae --trainer required choices=topk|saelens
-muscari train-sae --wandb
-muscari train-sae --warmup-frac
-muscari train-sae --zero-b-dec
+examples/adapt_bidirectional.py --batch-size action=StoreAction
+examples/adapt_bidirectional.py --bf16 --no-bf16 action=BooleanOptionalAction nargs=0
+examples/adapt_bidirectional.py --data-files action=StoreAction nargs=+
+examples/adapt_bidirectional.py --dataset action=StoreAction
+examples/adapt_bidirectional.py --device action=StoreAction
+examples/adapt_bidirectional.py --learning-rate action=StoreAction
+examples/adapt_bidirectional.py --lora-alpha action=StoreAction
+examples/adapt_bidirectional.py --lora-dropout action=StoreAction
+examples/adapt_bidirectional.py --lora-rank action=StoreAction
+examples/adapt_bidirectional.py --lora-targets action=StoreAction nargs=+
+examples/adapt_bidirectional.py --mask-share action=StoreAction
+examples/adapt_bidirectional.py --mask-token action=StoreAction
+examples/adapt_bidirectional.py --max-seq-length action=StoreAction
+examples/adapt_bidirectional.py --max-steps action=StoreAction
+examples/adapt_bidirectional.py --model action=StoreAction required
+examples/adapt_bidirectional.py --out-dir action=StoreAction required
+examples/adapt_bidirectional.py --seed action=StoreAction
+examples/adapt_bidirectional.py --split action=StoreAction
+examples/adapt_bidirectional.py --subsets action=StoreAction nargs=*
+examples/adapt_bidirectional.py --text-column action=StoreAction
+examples/adapt_bidirectional.py --warmup-ratio action=StoreAction
+examples/search_engine.py --device action=StoreAction
+examples/search_engine.py --document-cap action=StoreAction
+examples/search_engine.py --document-prompt action=StoreAction
+examples/search_engine.py --documents action=StoreAction nargs=+
+examples/search_engine.py --documents-file action=StoreAction
+examples/search_engine.py --model action=StoreAction
+examples/search_engine.py --path action=StoreAction
+examples/search_engine.py --queries action=StoreAction nargs=+
+examples/search_engine.py --query-cap action=StoreAction
+examples/search_engine.py --query-prompt action=StoreAction
+examples/search_engine.py --replace action=StoreTrueAction nargs=0
+examples/search_engine.py --sae action=StoreAction
+examples/search_engine.py --top action=StoreAction
+examples/search_engine.py --trust-remote-code action=StoreTrueAction nargs=0
+examples/search_engine.py --url action=StoreAction
+examples/train_retriever --batch-size action=StoreAction
+examples/train_retriever --bf16 --no-bf16 action=BooleanOptionalAction nargs=0
+examples/train_retriever --bidirectional --no-bidirectional action=BooleanOptionalAction nargs=0
+examples/train_retriever --capacity action=StoreAction
+examples/train_retriever --capacity-rate action=StoreAction
+examples/train_retriever --capacity-window action=StoreAction
+examples/train_retriever --contrastive-weight action=StoreAction
+examples/train_retriever --data-files action=StoreAction nargs=+
+examples/train_retriever --dataset action=StoreAction
+examples/train_retriever --device action=StoreAction
+examples/train_retriever --diagnose action=StoreAction
+examples/train_retriever --diagnose-only action=StoreTrueAction nargs=0
+examples/train_retriever --distill-weight action=StoreAction
+examples/train_retriever --divergence-guard action=StoreAction choices=off|warn|stop
+examples/train_retriever --document-prompt action=StoreAction
+examples/train_retriever --document-regularizer action=StoreAction choices=flops|l1
+examples/train_retriever --document-regularizer-weight action=StoreAction
+examples/train_retriever --energy action=StoreAction
+examples/train_retriever --energy-center action=StoreAction
+examples/train_retriever --eval-batch-size action=StoreAction
+examples/train_retriever --eval-benchmark action=StoreAction choices=jqara
+examples/train_retriever --eval-caps action=StoreAction nargs=+
+examples/train_retriever --eval-chunk-size action=StoreAction
+examples/train_retriever --eval-data-files action=StoreAction nargs=+
+examples/train_retriever --eval-document-column action=StoreAction
+examples/train_retriever --eval-group-column action=StoreAction
+examples/train_retriever --eval-label-column action=StoreAction
+examples/train_retriever --eval-max-queries action=StoreAction
+examples/train_retriever --eval-max-retrieval-queries action=StoreAction
+examples/train_retriever --eval-query-column action=StoreAction
+examples/train_retriever --eval-retrieval action=StoreAction nargs=+
+examples/train_retriever --eval-retrieval-split action=StoreAction
+examples/train_retriever --eval-split action=StoreAction
+examples/train_retriever --eval-title-column action=StoreAction
+examples/train_retriever --eval-top-k action=StoreAction
+examples/train_retriever --eval-without-title action=StoreTrueAction nargs=0
+examples/train_retriever --exclude-queries action=StoreAction nargs=+
+examples/train_retriever --fan-out action=StoreAction
+examples/train_retriever --fold-vocabulary action=StoreTrueAction nargs=0
+examples/train_retriever --gradient-accumulation action=StoreAction
+examples/train_retriever --guard-keep action=StoreAction
+examples/train_retriever --guard-min-gap action=StoreAction
+examples/train_retriever --guard-ratio action=StoreAction
+examples/train_retriever --guard-window action=StoreAction
+examples/train_retriever --head action=StoreAction required choices=sae|vocab|mlm
+examples/train_retriever --head-divisor action=StoreAction
+examples/train_retriever --learning-rate action=StoreAction
+examples/train_retriever --load-balance-weight action=StoreAction
+examples/train_retriever --logit-temperature action=StoreAction
+examples/train_retriever --lora-alpha action=StoreAction
+examples/train_retriever --lora-dropout action=StoreAction
+examples/train_retriever --lora-rank action=StoreAction
+examples/train_retriever --lora-targets action=StoreAction nargs=+
+examples/train_retriever --loss-scale action=StoreAction
+examples/train_retriever --loss-scale-end action=StoreAction
+examples/train_retriever --loss-scale-warmup-ratio action=StoreAction
+examples/train_retriever --lr-scheduler action=StoreAction
+examples/train_retriever --margin-mse-weight action=StoreAction
+examples/train_retriever --max-grad-norm action=StoreAction
+examples/train_retriever --max-seq-length action=StoreAction
+examples/train_retriever --max-steps action=StoreAction
+examples/train_retriever --mini-batch-size action=StoreAction
+examples/train_retriever --model action=StoreAction
+examples/train_retriever --negative-column action=StoreAction
+examples/train_retriever --negative-score-column action=StoreAction
+examples/train_retriever --negatives action=StoreAction
+examples/train_retriever --no-saturate action=StoreTrueAction nargs=0
+examples/train_retriever --noise-extra action=StoreAction nargs=+
+examples/train_retriever --noise-penalty-weight action=StoreAction
+examples/train_retriever --noise-single-ascii action=StoreTrueAction nargs=0
+examples/train_retriever --noise-tokens action=StoreAction choices=off|mask|penalty
+examples/train_retriever --out-dir action=StoreAction required
+examples/train_retriever --pool-special-tokens action=StoreTrueAction nargs=0
+examples/train_retriever --positive-column action=StoreAction
+examples/train_retriever --positive-score-column action=StoreAction
+examples/train_retriever --probability-threshold action=StoreAction
+examples/train_retriever --query-column action=StoreAction
+examples/train_retriever --query-model action=StoreAction
+examples/train_retriever --query-prompt action=StoreAction
+examples/train_retriever --query-regularizer action=StoreAction choices=flops|l1
+examples/train_retriever --query-regularizer-weight action=StoreAction
+examples/train_retriever --regularizer-warmup-ratio action=StoreAction
+examples/train_retriever --regularizer-weight action=StoreAction
+examples/train_retriever --sae action=StoreAction
+examples/train_retriever --sae-k action=StoreAction
+examples/train_retriever --sae-latent-gate action=StoreTrueAction nargs=0
+examples/train_retriever --sae-masked-latents action=StoreAction nargs=+
+examples/train_retriever --sae-saturation action=StoreAction choices=log1p|none
+examples/train_retriever --seed action=StoreAction
+examples/train_retriever --shift action=StoreAction
+examples/train_retriever --shift-quantile action=StoreAction
+examples/train_retriever --shift-texts action=StoreAction
+examples/train_retriever --soft-label-weight action=StoreAction
+examples/train_retriever --split action=StoreAction
+examples/train_retriever --student-temperature action=StoreAction
+examples/train_retriever --subsets action=StoreAction nargs=*
+examples/train_retriever --teacher-probabilities action=StoreTrueAction nargs=0
+examples/train_retriever --teacher-temperature action=StoreAction
+examples/train_retriever --train-cap-weights action=StoreAction nargs=+
+examples/train_retriever --train-caps action=StoreAction nargs=+
+examples/train_retriever --trainable-sae action=StoreTrueAction nargs=0
+examples/train_retriever --warmup-ratio action=StoreAction
+examples/train_retriever --weight-decay action=StoreAction
+examples/train_sae_head.py --batch-size action=StoreAction
+examples/train_sae_head.py --data-files action=StoreAction nargs=+
+examples/train_sae_head.py --dataset action=StoreAction
+examples/train_sae_head.py --device action=StoreAction
+examples/train_sae_head.py --document-prompt action=StoreAction
+examples/train_sae_head.py --learning-rate action=StoreAction
+examples/train_sae_head.py --max-seq-length action=StoreAction
+examples/train_sae_head.py --max-steps action=StoreAction
+examples/train_sae_head.py --model action=StoreAction
+examples/train_sae_head.py --out-dir action=StoreAction required
+examples/train_sae_head.py --positive-column action=StoreAction
+examples/train_sae_head.py --query-column action=StoreAction
+examples/train_sae_head.py --query-prompt action=StoreAction
+examples/train_sae_head.py --regularizer-weight action=StoreAction
+examples/train_sae_head.py --sae action=StoreAction required
+examples/train_sae_head.py --subsets action=StoreAction nargs=*
+examples/train_tiny.py --device action=StoreAction
+examples/train_tiny.py --trainer action=StoreAction choices=topk|saelens
+examples/train_tiny.py --workdir action=StoreAction
+examples/train_vocabulary_head.py --batch-size action=StoreAction
+examples/train_vocabulary_head.py --data-files action=StoreAction nargs=+
+examples/train_vocabulary_head.py --dataset action=StoreAction
+examples/train_vocabulary_head.py --device action=StoreAction
+examples/train_vocabulary_head.py --document-prompt action=StoreAction
+examples/train_vocabulary_head.py --fan-out action=StoreAction
+examples/train_vocabulary_head.py --fold-vocabulary action=StoreTrueAction nargs=0
+examples/train_vocabulary_head.py --learning-rate action=StoreAction
+examples/train_vocabulary_head.py --max-seq-length action=StoreAction
+examples/train_vocabulary_head.py --max-steps action=StoreAction
+examples/train_vocabulary_head.py --model action=StoreAction required
+examples/train_vocabulary_head.py --out-dir action=StoreAction required
+examples/train_vocabulary_head.py --positive-column action=StoreAction
+examples/train_vocabulary_head.py --probability-threshold action=StoreAction
+examples/train_vocabulary_head.py --query-column action=StoreAction
+examples/train_vocabulary_head.py --query-prompt action=StoreAction
+examples/train_vocabulary_head.py --regularizer-weight action=StoreAction
+examples/train_vocabulary_head.py --shift action=StoreAction
+examples/train_vocabulary_head.py --shift-quantile action=StoreAction
+examples/train_vocabulary_head.py --subsets action=StoreAction nargs=*
+examples/use_retriever.py --device action=StoreAction
+examples/use_retriever.py --documents action=StoreAction nargs=+
+examples/use_retriever.py --model action=StoreAction
+examples/use_retriever.py --queries action=StoreAction nargs=+
+examples/use_retriever.py --sae action=StoreAction
+examples/use_retriever.py --top action=StoreAction
+examples/use_retriever.py --trust-remote-code action=StoreTrueAction nargs=0
+examples/use_sae.py --device action=StoreAction
+examples/use_sae.py --document-prompt action=StoreAction
+examples/use_sae.py --documents action=StoreAction nargs=+
+examples/use_sae.py --model action=StoreAction
+examples/use_sae.py --query action=StoreAction
+examples/use_sae.py --query-prompt action=StoreAction
+examples/use_sae.py --sae action=StoreAction required
+examples/use_sae.py --top action=StoreAction
+muscari compare-runs --a action=StoreAction nargs=+ required
+muscari compare-runs --b action=StoreAction nargs=+ required
+muscari compare-runs --cap action=StoreAction
+muscari compare-runs --confidence action=StoreAction
+muscari compare-runs --metric action=StoreAction
+muscari compare-runs --out action=StoreAction
+muscari compare-runs --resample action=StoreAction choices=runs-and-queries|queries
+muscari compare-runs --resamples action=StoreAction
+muscari compare-runs --seed action=StoreAction
+muscari compare-runs --stage action=StoreAction choices=before|after
+muscari compare-runs --task action=StoreAction
+muscari eval-retriever --batch-size action=StoreAction
+muscari eval-retriever --benchmark action=StoreAction choices=jqara
+muscari eval-retriever --caps action=StoreAction nargs=+
+muscari eval-retriever --chunk-size action=StoreAction
+muscari eval-retriever --data-files action=StoreAction nargs=+
+muscari eval-retriever --device action=StoreAction
+muscari eval-retriever --document-column action=StoreAction
+muscari eval-retriever --document-prompt action=StoreAction
+muscari eval-retriever --group-column action=StoreAction
+muscari eval-retriever --label-column action=StoreAction
+muscari eval-retriever --max-queries action=StoreAction
+muscari eval-retriever --max-retrieval-queries action=StoreAction
+muscari eval-retriever --max-seq-length action=StoreAction
+muscari eval-retriever --model action=StoreAction
+muscari eval-retriever --out action=StoreAction required
+muscari eval-retriever --query-column action=StoreAction
+muscari eval-retriever --query-prompt action=StoreAction
+muscari eval-retriever --retrieval action=StoreAction nargs=+
+muscari eval-retriever --retrieval-split action=StoreAction
+muscari eval-retriever --sae action=StoreAction
+muscari eval-retriever --seed action=StoreAction
+muscari eval-retriever --split action=StoreAction
+muscari eval-retriever --title-column action=StoreAction
+muscari eval-retriever --top-k action=StoreAction
+muscari eval-retriever --trust-remote-code action=StoreTrueAction nargs=0
+muscari eval-retriever --without-title action=StoreTrueAction nargs=0
+muscari eval-sae --columns action=StoreAction nargs=+
+muscari eval-sae --data-files action=StoreAction nargs=+
+muscari eval-sae --dataset action=StoreAction
+muscari eval-sae --device action=StoreAction
+muscari eval-sae --encoder-amp action=StoreTrueAction nargs=0
+muscari eval-sae --eval-tokens action=StoreAction
+muscari eval-sae --holdout-part action=StoreAction choices=train|holdout|all
+muscari eval-sae --holdout-pct action=StoreAction
+muscari eval-sae --include-prompt action=StoreTrueAction nargs=0
+muscari eval-sae --layer action=StoreAction
+muscari eval-sae --max-seq-length action=StoreAction
+muscari eval-sae --min-chars action=StoreAction
+muscari eval-sae --mlm-probability action=StoreAction
+muscari eval-sae --mlm-texts action=StoreAction
+muscari eval-sae --model action=StoreAction
+muscari eval-sae --out action=StoreAction
+muscari eval-sae --revision action=StoreAction
+muscari eval-sae --sae action=StoreAction required
+muscari eval-sae --seed action=StoreAction
+muscari eval-sae --split action=StoreAction
+muscari eval-sae --subsets action=StoreAction nargs=*
+muscari eval-sae --text-batch-size action=StoreAction
+muscari graft-head --backbone action=StoreAction required
+muscari graft-head --divisor action=StoreAction
+muscari graft-head --head-from action=StoreAction required
+muscari graft-head --out-dir action=StoreAction required
+muscari import-sae --columns action=StoreAction nargs=+
+muscari import-sae --fold-decoder-bias action=StoreTrueAction nargs=0
+muscari import-sae --k action=StoreAction required
+muscari import-sae --layer action=StoreAction
+muscari import-sae --layout action=StoreAction choices=muscari|qwen-scope
+muscari import-sae --max-seq-length action=StoreAction required
+muscari import-sae --model action=StoreAction required
+muscari import-sae --normalize-inputs action=StoreTrueAction nargs=0
+muscari import-sae --out-dir action=StoreAction required
+muscari import-sae --source action=StoreAction
+muscari import-sae --weights action=StoreAction required
+muscari inspect-sae --columns action=StoreAction nargs=+
+muscari inspect-sae --data-files action=StoreAction nargs=+
+muscari inspect-sae --dataset action=StoreAction
+muscari inspect-sae --device action=StoreAction
+muscari inspect-sae --encoder-amp action=StoreTrueAction nargs=0
+muscari inspect-sae --eval-tokens action=StoreAction
+muscari inspect-sae --holdout-part action=StoreAction choices=train|holdout|all
+muscari inspect-sae --holdout-pct action=StoreAction
+muscari inspect-sae --include-prompt action=StoreTrueAction nargs=0
+muscari inspect-sae --layer action=StoreAction
+muscari inspect-sae --max-seq-length action=StoreAction
+muscari inspect-sae --min-chars action=StoreAction
+muscari inspect-sae --model action=StoreAction
+muscari inspect-sae --out action=StoreAction
+muscari inspect-sae --revision action=StoreAction
+muscari inspect-sae --sae action=StoreAction required
+muscari inspect-sae --seed action=StoreAction
+muscari inspect-sae --show action=StoreAction
+muscari inspect-sae --split action=StoreAction
+muscari inspect-sae --subsets action=StoreAction nargs=*
+muscari inspect-sae --text-batch-size action=StoreAction
+muscari inspect-sae --top-tokens action=StoreAction
+muscari probe-sae --benchmark action=StoreAction choices=jqara
+muscari probe-sae --bm25-b action=StoreAction
+muscari probe-sae --bm25-idf action=StoreAction choices=lucene|okapi
+muscari probe-sae --bm25-k1 action=StoreAction
+muscari probe-sae --bm25-transform action=StoreAction choices=log1p|none|sqrt
+muscari probe-sae --data-files action=StoreAction nargs=+
+muscari probe-sae --dataset action=StoreAction
+muscari probe-sae --device action=StoreAction
+muscari probe-sae --document-column action=StoreAction
+muscari probe-sae --document-prompt action=StoreAction
+muscari probe-sae --encoder-amp action=StoreTrueAction nargs=0
+muscari probe-sae --group-column action=StoreAction
+muscari probe-sae --include-prompt action=StoreTrueAction nargs=0
+muscari probe-sae --label-column action=StoreAction
+muscari probe-sae --layer action=StoreAction
+muscari probe-sae --masked-latents action=StoreAction nargs=*
+muscari probe-sae --max-queries action=StoreAction
+muscari probe-sae --max-seq-length action=StoreAction
+muscari probe-sae --model action=StoreAction
+muscari probe-sae --out action=StoreAction
+muscari probe-sae --query-column action=StoreAction
+muscari probe-sae --query-prompt action=StoreAction
+muscari probe-sae --revision action=StoreAction
+muscari probe-sae --sae action=StoreAction required
+muscari probe-sae --seed action=StoreAction
+muscari probe-sae --split action=StoreAction
+muscari probe-sae --subsets action=StoreAction nargs=*
+muscari probe-sae --text-batch-size action=StoreAction
+muscari probe-sae --title-column action=StoreAction
+muscari probe-sae --without-title action=StoreTrueAction nargs=0
+muscari train-sae --adam-eps action=StoreAction
+muscari train-sae --amp action=StoreTrueAction nargs=0
+muscari train-sae --architecture action=StoreAction choices=topk|batchtopk
+muscari train-sae --aux-coef action=StoreAction
+muscari train-sae --aux-k action=StoreAction
+muscari train-sae --aux-loss-coefficient action=StoreAction
+muscari train-sae --batch-tokens action=StoreAction
+muscari train-sae --buffer-tokens action=StoreAction
+muscari train-sae --checkpoint-every action=StoreAction
+muscari train-sae --columns action=StoreAction nargs=+ required
+muscari train-sae --data-files action=StoreAction nargs=+
+muscari train-sae --dataset action=StoreAction
+muscari train-sae --dead-after-tokens action=StoreAction
+muscari train-sae --device action=StoreAction
+muscari train-sae --encoder-amp action=StoreTrueAction nargs=0
+muscari train-sae --eval-tokens action=StoreAction
+muscari train-sae --holdout-pct action=StoreAction
+muscari train-sae --include-prompt action=StoreTrueAction nargs=0
+muscari train-sae --k action=StoreAction
+muscari train-sae --layer action=StoreAction
+muscari train-sae --log-every action=StoreAction
+muscari train-sae --lr action=StoreAction
+muscari train-sae --max-seq-length action=StoreAction
+muscari train-sae --min-chars action=StoreAction
+muscari train-sae --model action=StoreAction required
+muscari train-sae --normalize-inputs action=StoreTrueAction nargs=0
+muscari train-sae --num-latents action=StoreAction
+muscari train-sae --out-dir action=StoreAction required
+muscari train-sae --resume action=StoreTrueAction nargs=0
+muscari train-sae --revision action=StoreAction
+muscari train-sae --seed action=StoreAction
+muscari train-sae --split action=StoreAction
+muscari train-sae --subsets action=StoreAction nargs=*
+muscari train-sae --text-batch-size action=StoreAction
+muscari train-sae --total-tokens action=StoreAction
+muscari train-sae --trainer action=StoreAction required choices=topk|saelens
+muscari train-sae --wandb action=StoreTrueAction nargs=0
+muscari train-sae --warmup-frac action=StoreAction
+muscari train-sae --zero-b-dec action=StoreTrueAction nargs=0
