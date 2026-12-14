@@ -16,7 +16,12 @@ from .options import command_parser
 def build_parser() -> argparse.ArgumentParser:
     parser = command_parser("import-sae", "Wrap the weights of a Top-K SAE trained elsewhere in muscari's format.")
     parser.add_argument("--weights", required=True, help="safetensors or .pt file of the SAE")
-    parser.add_argument("--layout", choices=sorted(LAYOUTS), default="muscari", help="tensor names of the source")
+    parser.add_argument(
+        "--layout",
+        choices=sorted(LAYOUTS),
+        default="muscari",
+        help="tensor names of the source; qwen-scope is experimental",
+    )
     parser.add_argument("--k", type=int, required=True, help="active latents per token")
     parser.add_argument("--model", required=True, help="the encoder the SAE was trained on")
     parser.add_argument("--max-seq-length", type=int, required=True, help="token limit to read texts with")

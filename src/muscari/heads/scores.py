@@ -29,7 +29,10 @@ import torch
 
 
 def token_energy(logits: torch.Tensor, temperature: float = 1.0) -> torch.Tensor:
-    """``E_i`` of every token: the log-sum-exp of its logits divided by ``temperature``."""
+    """``E_i`` of every token: the log-sum-exp of its logits divided by ``temperature``.
+
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+    """
     return torch.logsumexp(logits / temperature, dim=-1)
 
 
@@ -46,6 +49,9 @@ def token_scores(
 
     Without ``probability_threshold`` this is the shifted logit, ``logits - shift``. With it,
     the logits are divided by ``temperature`` and normalised per token as the module describes.
+
+    Experimental arguments: ``probability_threshold``, ``temperature``, ``energy``, ``energy_center`` are outside the interface promised to stay stable from 1.0
+    and may change in a minor release; a saved config that holds them still loads in every 1.x release.
     """
     if probability_threshold is None:
         return logits - shift

@@ -53,6 +53,10 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
 
     The input ``token_embeddings`` are the logits ``(batch, length, embedding_dimension)`` of a
     ``Transformer`` with ``transformer_task="fill-mask"``. The pooling runs in float32.
+
+    Experimental arguments: ``probability_threshold``, ``temperature``, ``energy``, ``energy_center``, ``capacity``, ``capacity_rate``,
+    ``capacity_window`` are outside the interface promised to stay stable from 1.0
+    and may change in a minor release; a saved config that holds them still loads in every 1.x release.
     """
 
     config_keys: list[str] = [

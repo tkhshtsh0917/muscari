@@ -31,6 +31,8 @@ SHARE_FLOOR = 1e-6
 class TermCapacity(nn.Module):
     """Running shares and biases of ``size`` entries; both are saved with the module.
 
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+
     Args:
         size: number of entries.
         capacity: largest share of the texts an entry should appear in, in (0, 1).

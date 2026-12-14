@@ -28,12 +28,18 @@ jobs:
       fail-fast: false
       matrix:
         artifact: ["whl", "tar.gz"]
-        bounds: ["lowest", "newest"]
+        bounds: ["lowest", "lowest-retrieval", "newest"]
         include:
           - bounds: "lowest"
             python: "3.11"
             extras: ""
             constraints: "torch==2.6.0 transformers==4.48.0 datasets==3.0.0 safetensors==0.4.4"
+          # sentence-transformers 6.3 needs transformers 5.0 or later, so the retrieval extra has a
+          # lowest set of its own.
+          - bounds: "lowest-retrieval"
+            python: "3.11"
+            extras: "[retrieval]"
+            constraints: "torch==2.6.0 transformers==5.0.0 sentence-transformers==6.3.0 datasets==3.0.0 safetensors==0.4.4"
           - bounds: "newest"
             python: "3.13"
             extras: "[saelens,retrieval,llm]"
@@ -60,4 +66,9 @@ jobs:
       - name: The installed package, not the checkout, is the one tested
         run: /tmp/venv/bin/python -c "import muscari, sys; print(muscari.__version__, muscari.__file__); sys.exit('site-packages' not in muscari.__file__)"
       - run: /tmp/venv/bin/muscari --help
-      - run: /tmp/venv/bin/pytest -q
+      - name: The tests, from the unpacked sdist for the sdist, from the checkout for the wheel
+        run: |
+          if [ '${{ matrix.artifact }}' = tar.gz ]; then
+            mkdir /tmp/sdist && tar xzf dist/*.tar.gz -C /tmp/sdist --strip-components 1 && cd /tmp/sdist
+          fi
+          /tmp/venv/bin/pytest -q -p no:cacheprovider

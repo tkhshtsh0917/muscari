@@ -13,6 +13,10 @@ from ...heads.vocabulary import VocabularyPooling, sample_content_logits
 
 
 def encode_side(model: SparseEncoder, texts: Sequence[str], kind: str, batch_size: int) -> torch.Tensor:
+    """Dense float32 vectors ``(len(texts), dimension)`` of ``texts``, on the CPU.
+
+    ``kind="query"`` encodes them as queries, any other ``kind`` as documents.
+    """
     encode = model.encode_query if kind == "query" else model.encode_document
     vectors = encode(list(texts), batch_size=batch_size, convert_to_tensor=True, convert_to_sparse_tensor=False)
 

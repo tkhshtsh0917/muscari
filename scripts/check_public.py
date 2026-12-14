@@ -47,6 +47,10 @@ SDIST_PAYLOAD = {
     "examples/adapt_bidirectional.py",
     "examples/train_retriever/recipes/splare.args",
     "tests/test_sae_forward.py",
+    "tests/tooling/public_api.txt",
+    "tests/tooling/public_surface.txt",
+    "tests/published/README.md",
+    "tests/published/muscari-ja-310m-sae-0.2/1_SAEPooling/config.json",
 }
 
 

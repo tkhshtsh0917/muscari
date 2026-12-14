@@ -15,7 +15,7 @@ Everything here was run by this project and says what happened under the stated 
 | [The muscari-ja models](muscari-ja.md) | the 18 pilot runs and the two final runs behind the published retrievers muscari-ja-310m-sae and muscari-ja-310m-vocab, their test sets and search times |
 | [Variants after the muscari-ja models](variants.md) | 25 short runs of four changes to the muscari-ja recipe, none of which met the rule written for it, and where the sparse models lose to a dense one |
 | [A dense teacher and mined negatives](teacher-negatives.md) | 13 short runs with negatives mined by the published SAE model and with the KL divergence to the dense ruri-v3-310m at two temperatures, none of which met the rule; what the teacher's temperature changes, non-zero weights against FLOPS, and the runs the divergence guard stopped |
-| [Runs that diverged](divergence.md) | how often 68 retrieval runs broke partway through, the five that did, the rule of the divergence guard, 20 runs since, and what one broken model does inside |
+| [Runs that diverged](divergence.md) | how often 68 retrieval runs broke partway through, the five that did, the rule of the divergence guard, 26 runs since, and what one broken model does inside |
 | [Sparse backward pass](../design/pipeline.md#5-sparse-backward-pass) | step time and memory against dense autograd on CPU, MPS and CUDA |
 
 ## In short

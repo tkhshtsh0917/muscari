@@ -103,15 +103,15 @@ The score S of the measurement page is the mean of the nDCG@10 of dev-ft7 and de
 - The step `mine` draws the negatives of all queries with one generator, from ranks computed in bfloat16 on a GPU. Another GPU or library version can move a document across rank 30 or 100, and every draw after that query then changes. The negatives are not expected to match those of 2026-12-05 row for row.
 - The teacher's scores are computed in bfloat16 and can differ in the last digits on other hardware; a negative near the filter's thresholds (the positive's score, and 0) can then be kept or removed the other way.
 - The runs were made with muscari before 0.1.3. Since 0.1.3 the heads keep the first word of a text when the ruri-v3 tokenizer merges it with the prompt's last token, which happens to texts beginning with a Latin word; such a word used to be dropped. In `mixed-filtered.parquet` 9.3% of the questions and 7.6% of the documents begin with a Latin letter, an upper bound on the texts this changes.
-- The files of 2026-12-05 were not kept. The steps above are the code that made them.
+- The files of 2026-12-05 are not published with this folder. The steps above are the code that made them.
 
 ## A rebuild with today's code
 
-On 2026-12-14 every step was run again on one RTX 4090 with the versions of `uv.lock` (torch 2.15.0, transformers 5.24.0, sentence-transformers 6.3.0), and each head was trained with seeds 42, 43 and 44. The bounds were fixed before the runs: the mean S within 0.010 of that of 2026-12-05 and the mean of the documents' non-zero dimensions on dev-ft7 within 15%.
+On 2026-12-14 every step was run again on one RTX 4090 with the versions of `uv.lock` (torch 2.15.0, transformers 5.24.0, sentence-transformers 6.3.0), and each head was trained with seeds 42, 43 and 44. The new files were compared with copies kept outside this repository: of 2026-12-05, the evaluation sets' keys, the leak counts, `ft7.parquet`, the scored mqa pairs and the filtered training file; the mining pools of 2026-12-05 were not kept, and those of a rebuild of 2026-12-11 with the same steps, whose row counts match the logs of 2026-12-05, stood in for them. The bounds were fixed before the runs: the mean S within 0.010 of that of 2026-12-05 and the mean of the documents' non-zero dimensions on dev-ft7 within 15%.
 
-- The evaluation sets, the keys kept out of training, the leak counts, the mining pools, the pairs of mqa and jfwir and the training rows of ft7 came out the same as in 2026-12-05, the ft7 rows in the same order. The 27 latents masked in the SAE head were found again.
+- The evaluation sets, the keys kept out of training, the leak counts, the mining pools, the pairs of mqa and jfwir and the training rows of ft7 came out the same as those copies, the ft7 rows in the same order. The 27 latents masked in the SAE head were found again.
 - With the new scores the filter decided the same for 99.97% of the ft7 negatives, and the rows per source after the filter moved by 30 at most. The mined mqa negatives were other draws (10% of them shared), as the first point above predicts.
-- None of the six runs diverged; one of the SAE head's runs of 2026-12-05 had.
+- None of the six runs raised an alarm of the divergence guard or broke; one of the SAE head's runs of 2026-12-05 had broken.
 
 | Head | Mean S, 2026-12-14 | Mean S, 2026-12-05 | Non-zeros, 2026-12-14 | Non-zeros, 2026-12-05 |
 | --- | --- | --- | --- | --- |

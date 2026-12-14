@@ -64,20 +64,34 @@ The settings a training run records (`head_config` in `results.json` of `example
 
 ## What stays stable from 1.0
 
-From 1.0.0 the version number says what an upgrade can break. The public interface is the `muscari` command, the packages listed in the [API reference](../reference/api/index.md) with the names it renders, the format of an exported SAE, the format of a saved head, and the options of the scripts in `examples` (not `examples/muscari_ja_data`, a record of how the published models' data was made).
+From 1.0.0 the version number says what an upgrade can break. This section is the one definition of the public interface; the changelog points here.
+
+The public interface is:
+
+- the `muscari` command: its subcommands and their options;
+- the Python packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`: the names in each package's `__all__`, and the objects the [API reference](../reference/api/index.md) renders, under the paths it gives;
+- the files muscari writes and reads: an exported SAE (`sae.safetensors`, `sae_config.json`), a saved head (its `config.json` and weights), and the keys of the results that `eval-sae`, `eval-retriever` and `examples/train_retriever` write (`metrics.json`, the evaluation JSON, `results.json`, `options.json`);
+- the published models: the retrievers and SAEs published with muscari, saved by 0.1 or 0.2, load in every 1.x release;
+- the options of the scripts in `examples` and the option names in the recipe files of `examples/train_retriever/recipes` (not `examples/muscari_ja_data`, a record of how the published models' data was made).
 
 | Change | Version |
 | --- | --- |
-| a public name, option or file format removed or given another meaning | major |
-| a new name, option or setting | minor |
+| a public name, option, file key or format removed or given another meaning | major |
+| a new name, option, file key or setting | minor |
 | a name or option deprecated: it still works and warns | minor |
 | a new default value of an option, also in `examples` | minor |
 | a new major version of a dependency allowed (an upper bound raised) | minor |
 | an old version of a dependency no longer allowed (a lower bound raised) | minor |
 | a fix that keeps the documented behaviour | patch |
 
-- **Deprecation.** A name or option to be removed warns with a `DeprecationWarning`, or on the command line with a message, for at least one minor release, and is removed only in the next major release. The changelog lists both steps.
-- **Defaults.** The names and meanings of options are promised; their default values are not, so that a better setting found later can become the default in a minor release. Each change is in the changelog, and a training run records every option it used in its `options.json`. To get the same run across versions, give the options instead of relying on the defaults.
-- **Saved models.** A head saved by a 1.x release loads in every later 1.x release, and an exported SAE keeps its format version. A release that writes an SAE older releases cannot read raises that version, and older releases refuse such an SAE with a message instead of misreading it.
-- **Experimental parts** are outside all of this and may change in a minor release: the decoder head with the `llm` extra and `examples/adapt_bidirectional.py`, the SAELens trainer and the conversion of an SAE SAELens wrote, and the values in the recipe files of `examples/train_retriever/recipes` (their options are inside). The documentation marks each.
+- **Deprecation.** A name or option to be removed warns with a `FutureWarning`, which Python shows by default, or on the command line with a message, for at least one minor release, and is removed only in the next major release. The changelog lists both steps.
+- **Defaults.** The names and meanings of options are promised; their default values are not, so that a better setting found later can become the default in a minor release. Each change is in the changelog. `examples/train_retriever` writes the options that change training to `options.json` (not the divergence guard's settings or the device); the other commands and scripts do not record every option. To get the same run across versions, give the options instead of relying on the defaults.
+- **Saved files.** A head saved by a 1.x release loads in every later 1.x release, and an exported SAE keeps its format version. A release that writes an SAE older releases cannot read raises that version, and older releases refuse such an SAE with a message instead of misreading it.
+- **Experimental parts** are outside all of this and may change in a minor release. Each is marked experimental where it is documented:
+    - the decoder head: `muscari.heads.DecoderTransformer` and `bidirectional_mask`, a decoder's inner layer as the encoder, `--bidirectional` and `--lora-*` of `examples/train_retriever`, `import-sae --layout qwen-scope`, the `llm` extra and `examples/adapt_bidirectional.py`;
+    - the SAELens trainer and the conversion of an SAE SAELens wrote: `train-sae --trainer saelens`, `SAELensTrainerConfig`, `train_with_saelens` and `save_saelens_sae`, and the `saelens` extra;
+    - two heads of this project's own for the vocabulary: the probability threshold (`probability_threshold`, `temperature`, `energy` and `energy_center` of `VocabularyPooling` and `token_scores`, `token_energy`, and the matching options) and the capacity (`TermCapacity`, `capacity`, `capacity_rate` and `capacity_window`, and the matching options). A saved head that holds these settings, as the published vocabulary model does with them unused, still loads in every 1.x release;
+    - the values in the recipe files (their option names are inside).
+
+  An experimental name that a stable package also exports (`muscari`, `muscari.heads`) is experimental there too; taking it out of that package's `__all__` is a minor change.
 - **Results.** Scores and the models trained by a recipe are not promised to stay the same across versions, of muscari or of its dependencies.

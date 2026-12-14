@@ -1,6 +1,6 @@
 # Changelog
 
-Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version; an addition, a deprecation, a new default value of an option, allowing a new major version of a dependency and dropping an old one raise the minor version; a fix raises the patch version. A name or option to be removed warns for at least one minor release first, and goes only in the next major one. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) says what this covers. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`, except `examples/muscari_ja_data`, a record of how the published models' data was made. Parts marked experimental in the documentation are outside it: the decoder head with its `llm` extra and `examples/adapt_bidirectional.py`, the SAELens trainer and the conversion of an SAE SAELens wrote, and the values in the recipe files (their options are inside).
+Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version, and an addition, a deprecation, a new default value, a new major version of a dependency allowed or an old one dropped raise the minor version. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the public interface and the experimental parts outside it.
 
 ## Unreleased
 
@@ -16,12 +16,13 @@ Documentation:
 
 Changed:
 
-- The decoder head, the SAELens trainer and the recipe files are marked experimental in their documentation, and `train-sae --help` says so of `--trainer saelens`: they are outside the interface promised to stay stable from 1.0.
+- The decoder head, the SAELens trainer, the probability threshold and the capacity of the vocabulary head, and the values in the recipe files are marked experimental in their documentation and in the `--help` of their options: they are outside the interface promised to stay stable from 1.0. A saved head that holds the vocabulary head's experimental settings still loads in every 1.x release.
 
 Development (no change for users):
 
 - CI installs the built wheel and the sdist, each into an empty environment at the lowest and at the newest dependency versions allowed, and runs the tests and `muscari --help` against the installed package. A separate workflow, run by hand and for a version tag, loads the published models from the Hub with the installed wheel and encodes with them (`scripts/load_published.py`).
-- A test compares the API reference with the packages' public names and with a list of the documented paths, `tests/tooling/public_api.txt`; `muscari.devices.resolve_device` and `muscari.heads.vocabulary.build.output_size` are now in the reference.
+- Tests compare the API reference with the packages' public names and with a list of the documented paths (`tests/tooling/public_api.txt`), every package's `__all__` and the options of every command and example script with `tests/tooling/public_surface.txt`, and the uses of the word experimental with the list of experimental parts. `resolve_device`, `output_size`, `split_marker` and `encode_side` are now in the API reference.
+- The sdist carries the tests' input files, and CI runs the tests from the unpacked sdist; a third compatibility set installs the `retrieval` extra at its lowest versions.
 - The tests read the published retrievers' head configs as saved again with 0.2 as well as those of 0.1.
 - `examples/muscari_ja_data`: the steps that made the training files and selection sets of the muscari-ja models, from the download at pinned commits to the filtered training file. A record, outside the public interface.
 - A new logo: a spike of round bells over two leaves, with the word "muscari" in drawn letters at the top of the README, in a variant for light and one for dark themes. The social preview and the logo and favicon of the documentation follow it.

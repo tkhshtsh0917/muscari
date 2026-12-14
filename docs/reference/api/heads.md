@@ -38,6 +38,10 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
     options:
       heading_level: 3
 
+::: muscari.heads.vocabulary.tokens.split_marker
+    options:
+      heading_level: 3
+
 ::: muscari.heads.vocabulary.tokens.noise_token_ids
     options:
       heading_level: 3

@@ -76,6 +76,10 @@ Evaluate sparse encoders: reranking, retrieval from a corpus, caps on the vector
 
 ## Diagnostics
 
+::: muscari.evaluation.diagnostics.vectors.encode_side
+    options:
+      heading_level: 3
+
 ::: muscari.evaluation.diagnostics.vectors.head_report
     options:
       heading_level: 3

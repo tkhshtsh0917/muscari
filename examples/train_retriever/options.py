@@ -35,18 +35,22 @@ def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
         "--bidirectional",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="--head sae on a decoder language model: let every token attend to the whole text, as SPLARE does",
+        help="--head sae on a decoder language model: let every token attend to the whole text, as SPLARE does"
+        " (experimental)",
     )
     parser.add_argument(
         "--lora-rank",
         type=int,
         default=0,
-        help="train low-rank adapters of this rank instead of the encoder's weights (SPLARE: 64); needs peft",
+        help="train low-rank adapters of this rank instead of the encoder's weights (SPLARE: 64); needs peft (experimental)",
     )
-    parser.add_argument("--lora-alpha", type=float, help="scale of the adapters; default: the rank")
-    parser.add_argument("--lora-dropout", type=float, default=0.0)
+    parser.add_argument("--lora-alpha", type=float, help="scale of the adapters; default: the rank (experimental)")
+    parser.add_argument("--lora-dropout", type=float, default=0.0, help="dropout of the adapters (experimental)")
     parser.add_argument(
-        "--lora-targets", nargs="+", metavar="MODULE", help="modules that get an adapter; default: peft's choice"
+        "--lora-targets",
+        nargs="+",
+        metavar="MODULE",
+        help="modules that get an adapter; default: peft's choice (experimental)",
     )
     parser.add_argument(
         "--sae-masked-latents",
@@ -70,17 +74,27 @@ def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
         type=float,
         help="--head vocab: normalise each token's logits and keep entries above this probability (ours, experimental)",
     )
-    parser.add_argument("--logit-temperature", type=float, default=1.0, help="divides the logits before that")
-    parser.add_argument("--energy", type=float, default=0.0, help="share of the token's log-sum-exp added back")
-    parser.add_argument("--energy-center", default="auto", help='subtracted from the log-sum-exp, or "auto"')
+    parser.add_argument(
+        "--logit-temperature", type=float, default=1.0, help="divides the logits before that (experimental)"
+    )
+    parser.add_argument(
+        "--energy", type=float, default=0.0, help="share of the token's log-sum-exp added back (experimental)"
+    )
+    parser.add_argument(
+        "--energy-center", default="auto", help='subtracted from the log-sum-exp, or "auto" (experimental)'
+    )
     parser.add_argument("--no-saturate", action="store_true", help="--head vocab: pool ReLU(x), not log(1 + ReLU(x))")
     parser.add_argument(
         "--capacity",
         type=float,
         help="--head vocab: largest share of the texts an entry should appear in (ours, experimental)",
     )
-    parser.add_argument("--capacity-rate", type=float, default=0.25, help="how fast the biases that hold it move")
-    parser.add_argument("--capacity-window", type=int, default=2000, help="texts the running shares remember")
+    parser.add_argument(
+        "--capacity-rate", type=float, default=0.25, help="how fast the biases that hold it move (experimental)"
+    )
+    parser.add_argument(
+        "--capacity-window", type=int, default=2000, help="texts the running shares remember (experimental)"
+    )
     parser.add_argument(
         "--pool-special-tokens",
         action="store_true",

@@ -1,0 +1,520 @@
+# names
+muscari.EncodedBatch
+muscari.EncodedText
+muscari.EncoderActivationSource
+muscari.ExportedSAE
+muscari.RerankingExample
+muscari.SAELensTrainerConfig
+muscari.TextColumn
+muscari.TopKSAE
+muscari.TopKTrainer
+muscari.TopKTrainerConfig
+muscari.__version__
+muscari.analysis.BM25Settings
+muscari.analysis.IDF_FORMS
+muscari.analysis.LatentTermBM25
+muscari.analysis.RerankingExample
+muscari.analysis.SharedLatent
+muscari.analysis.TRANSFORMS
+muscari.analysis.TokenLatents
+muscari.analysis.evaluate_texts
+muscari.analysis.group_reranking_rows
+muscari.analysis.latent_statistics
+muscari.analysis.load_masked_lm
+muscari.analysis.lucene_idf
+muscari.analysis.mlm_loss_recovered
+muscari.analysis.okapi_idf
+muscari.analysis.pool_texts
+muscari.analysis.probe.BM25Settings
+muscari.analysis.probe.HYBRID_DENSE_WEIGHTS
+muscari.analysis.probe.PooledCollection
+muscari.analysis.probe.PooledText
+muscari.analysis.probe.RerankingExample
+muscari.analysis.probe.VARIANTS
+muscari.analysis.probe.flops
+muscari.analysis.probe.fuse_scores
+muscari.analysis.probe.group_reranking_rows
+muscari.analysis.probe.pool_collection
+muscari.analysis.probe.pool_texts
+muscari.analysis.probe.probe_collection
+muscari.analysis.probe.probe_reranking
+muscari.analysis.probe.ranking_metrics
+muscari.analysis.probe.reciprocal_rank_fusion
+muscari.analysis.probe.sparse_scores
+muscari.analysis.probe.text_frequencies
+muscari.analysis.probe.without
+muscari.analysis.probe_reranking
+muscari.analysis.shared_latents
+muscari.analysis.token_latents
+muscari.cli.COMMANDS
+muscari.cli.main
+muscari.data.BENCHMARKS
+muscari.data.FILE_LOADERS
+muscari.data.SPLITS
+muscari.data.TextColumn
+muscari.data.is_holdout
+muscari.data.iter_texts
+muscari.data.load_rows
+muscari.data.prompt_of_kind
+muscari.data.public_name
+muscari.data.repeat_texts
+muscari.encoding.EncodedBatch
+muscari.encoding.EncodedText
+muscari.encoding.EncoderActivationSource
+muscari.encoding.group_by_kind
+muscari.encoding.shuffled_batches
+muscari.encoding.unit_length
+muscari.evaluate_sae
+muscari.evaluate_texts
+muscari.evaluation.diagnostics.QUANTILES
+muscari.evaluation.diagnostics.contrastive_report
+muscari.evaluation.diagnostics.encode_side
+muscari.evaluation.diagnostics.head_report
+muscari.evaluation.diagnostics.logit_report
+muscari.evaluation.diagnostics.teacher_report
+muscari.geometric_median
+muscari.heads.ACTIVATIONS
+muscari.heads.DecoderTransformer
+muscari.heads.SAEPooling
+muscari.heads.SATURATIONS
+muscari.heads.TermCapacity
+muscari.heads.VocabularyPooling
+muscari.heads.bidirectional_mask
+muscari.heads.build_asymmetric_sae_encoder
+muscari.heads.build_sparse_encoder
+muscari.heads.build_vocabulary_encoder
+muscari.heads.case_space_fold
+muscari.heads.combine_encoders
+muscari.heads.estimate_energy_center
+muscari.heads.estimate_shift
+muscari.heads.fit_state_map
+muscari.heads.graft_head
+muscari.heads.head_norms
+muscari.heads.head_of
+muscari.heads.is_asymmetric
+muscari.heads.keyed_weights
+muscari.heads.noise_token_ids
+muscari.heads.output_size
+muscari.heads.rescale_head
+muscari.heads.route_modules
+muscari.heads.sae.ACTIVATIONS
+muscari.heads.sae.SAEPooling
+muscari.heads.sae.SATURATIONS
+muscari.heads.sae.build_asymmetric_sae_encoder
+muscari.heads.sae.build_sparse_encoder
+muscari.heads.sae.fit_state_map
+muscari.heads.sae.stitched_query_head
+muscari.heads.sample_content_logits
+muscari.heads.stitched_query_head
+muscari.heads.suppress_tokens
+muscari.heads.token_energy
+muscari.heads.token_scores
+muscari.heads.vocabulary.VocabularyPooling
+muscari.heads.vocabulary.build_vocabulary_encoder
+muscari.heads.vocabulary.case_space_fold
+muscari.heads.vocabulary.estimate_energy_center
+muscari.heads.vocabulary.estimate_shift
+muscari.heads.vocabulary.noise_token_ids
+muscari.heads.vocabulary.output_size
+muscari.heads.vocabulary.sample_content_logits
+muscari.heads.vocabulary.split_marker
+muscari.is_holdout
+muscari.iter_texts
+muscari.latent_statistics
+muscari.load_sae
+muscari.mlm_loss_recovered
+muscari.normalized_mse
+muscari.probe_reranking
+muscari.repeat_texts
+muscari.resolve_device
+muscari.sae.CONFIG_NAME
+muscari.sae.ExportedSAE
+muscari.sae.FORMAT_VERSION
+muscari.sae.LAYOUTS
+muscari.sae.TopKSAE
+muscari.sae.WEIGHTS_NAME
+muscari.sae.evaluate_sae
+muscari.sae.geometric_median
+muscari.sae.import_sae
+muscari.sae.load_sae
+muscari.sae.normalized_mse
+muscari.sae.read_config
+muscari.sae.resolve_sae_dir
+muscari.sae.save_sae
+muscari.sae.save_saelens_sae
+muscari.sae.save_topk_sae
+muscari.sae.sparse_topk
+muscari.sae.trainers.ARCHITECTURES
+muscari.sae.trainers.CHECKPOINT_NAME
+muscari.sae.trainers.SAELensTrainerConfig
+muscari.sae.trainers.TopKTrainer
+muscari.sae.trainers.TopKTrainerConfig
+muscari.sae.trainers.train_with_saelens
+muscari.sae.trainers.warmup_cosine
+muscari.save_saelens_sae
+muscari.save_topk_sae
+muscari.shared_latents
+muscari.shuffled_batches
+muscari.token_latents
+muscari.train_with_saelens
+muscari.training.losses.ContrastiveWithDistillation
+muscari.training.losses.L1Regularizer
+muscari.training.losses.LoadBalancedSpladeLoss
+muscari.training.losses.MatryoshkaCaps
+muscari.training.losses.TokenPenalty
+# options
+examples/adapt_bidirectional.py --batch-size
+examples/adapt_bidirectional.py --bf16 --no-bf16
+examples/adapt_bidirectional.py --data-files
+examples/adapt_bidirectional.py --dataset
+examples/adapt_bidirectional.py --device
+examples/adapt_bidirectional.py --learning-rate
+examples/adapt_bidirectional.py --lora-alpha
+examples/adapt_bidirectional.py --lora-dropout
+examples/adapt_bidirectional.py --lora-rank
+examples/adapt_bidirectional.py --lora-targets
+examples/adapt_bidirectional.py --mask-share
+examples/adapt_bidirectional.py --mask-token
+examples/adapt_bidirectional.py --max-seq-length
+examples/adapt_bidirectional.py --max-steps
+examples/adapt_bidirectional.py --model required
+examples/adapt_bidirectional.py --out-dir required
+examples/adapt_bidirectional.py --seed
+examples/adapt_bidirectional.py --split
+examples/adapt_bidirectional.py --subsets
+examples/adapt_bidirectional.py --text-column
+examples/adapt_bidirectional.py --warmup-ratio
+examples/search_engine.py --device
+examples/search_engine.py --document-cap
+examples/search_engine.py --document-prompt
+examples/search_engine.py --documents
+examples/search_engine.py --documents-file
+examples/search_engine.py --model
+examples/search_engine.py --path
+examples/search_engine.py --queries
+examples/search_engine.py --query-cap
+examples/search_engine.py --query-prompt
+examples/search_engine.py --replace
+examples/search_engine.py --sae
+examples/search_engine.py --top
+examples/search_engine.py --trust-remote-code
+examples/search_engine.py --url
+examples/train_retriever --batch-size
+examples/train_retriever --bf16 --no-bf16
+examples/train_retriever --bidirectional --no-bidirectional
+examples/train_retriever --capacity
+examples/train_retriever --capacity-rate
+examples/train_retriever --capacity-window
+examples/train_retriever --contrastive-weight
+examples/train_retriever --data-files
+examples/train_retriever --dataset
+examples/train_retriever --device
+examples/train_retriever --diagnose
+examples/train_retriever --diagnose-only
+examples/train_retriever --distill-weight
+examples/train_retriever --divergence-guard choices=off|warn|stop
+examples/train_retriever --document-prompt
+examples/train_retriever --document-regularizer choices=flops|l1
+examples/train_retriever --document-regularizer-weight
+examples/train_retriever --energy
+examples/train_retriever --energy-center
+examples/train_retriever --eval-batch-size
+examples/train_retriever --eval-benchmark choices=jqara
+examples/train_retriever --eval-caps
+examples/train_retriever --eval-chunk-size
+examples/train_retriever --eval-data-files
+examples/train_retriever --eval-document-column
+examples/train_retriever --eval-group-column
+examples/train_retriever --eval-label-column
+examples/train_retriever --eval-max-queries
+examples/train_retriever --eval-max-retrieval-queries
+examples/train_retriever --eval-query-column
+examples/train_retriever --eval-retrieval
+examples/train_retriever --eval-retrieval-split
+examples/train_retriever --eval-split
+examples/train_retriever --eval-title-column
+examples/train_retriever --eval-top-k
+examples/train_retriever --eval-without-title
+examples/train_retriever --exclude-queries
+examples/train_retriever --fan-out
+examples/train_retriever --fold-vocabulary
+examples/train_retriever --gradient-accumulation
+examples/train_retriever --guard-keep
+examples/train_retriever --guard-min-gap
+examples/train_retriever --guard-ratio
+examples/train_retriever --guard-window
+examples/train_retriever --head required choices=sae|vocab|mlm
+examples/train_retriever --head-divisor
+examples/train_retriever --learning-rate
+examples/train_retriever --load-balance-weight
+examples/train_retriever --logit-temperature
+examples/train_retriever --lora-alpha
+examples/train_retriever --lora-dropout
+examples/train_retriever --lora-rank
+examples/train_retriever --lora-targets
+examples/train_retriever --loss-scale
+examples/train_retriever --loss-scale-end
+examples/train_retriever --loss-scale-warmup-ratio
+examples/train_retriever --lr-scheduler
+examples/train_retriever --margin-mse-weight
+examples/train_retriever --max-grad-norm
+examples/train_retriever --max-seq-length
+examples/train_retriever --max-steps
+examples/train_retriever --mini-batch-size
+examples/train_retriever --model
+examples/train_retriever --negative-column
+examples/train_retriever --negative-score-column
+examples/train_retriever --negatives
+examples/train_retriever --no-saturate
+examples/train_retriever --noise-extra
+examples/train_retriever --noise-penalty-weight
+examples/train_retriever --noise-single-ascii
+examples/train_retriever --noise-tokens choices=off|mask|penalty
+examples/train_retriever --out-dir required
+examples/train_retriever --pool-special-tokens
+examples/train_retriever --positive-column
+examples/train_retriever --positive-score-column
+examples/train_retriever --probability-threshold
+examples/train_retriever --query-column
+examples/train_retriever --query-model
+examples/train_retriever --query-prompt
+examples/train_retriever --query-regularizer choices=flops|l1
+examples/train_retriever --query-regularizer-weight
+examples/train_retriever --regularizer-warmup-ratio
+examples/train_retriever --regularizer-weight
+examples/train_retriever --sae
+examples/train_retriever --sae-k
+examples/train_retriever --sae-latent-gate
+examples/train_retriever --sae-masked-latents
+examples/train_retriever --sae-saturation choices=log1p|none
+examples/train_retriever --seed
+examples/train_retriever --shift
+examples/train_retriever --shift-quantile
+examples/train_retriever --shift-texts
+examples/train_retriever --soft-label-weight
+examples/train_retriever --split
+examples/train_retriever --student-temperature
+examples/train_retriever --subsets
+examples/train_retriever --teacher-probabilities
+examples/train_retriever --teacher-temperature
+examples/train_retriever --train-cap-weights
+examples/train_retriever --train-caps
+examples/train_retriever --trainable-sae
+examples/train_retriever --warmup-ratio
+examples/train_retriever --weight-decay
+examples/train_sae_head.py --batch-size
+examples/train_sae_head.py --data-files
+examples/train_sae_head.py --dataset
+examples/train_sae_head.py --device
+examples/train_sae_head.py --document-prompt
+examples/train_sae_head.py --learning-rate
+examples/train_sae_head.py --max-seq-length
+examples/train_sae_head.py --max-steps
+examples/train_sae_head.py --model
+examples/train_sae_head.py --out-dir required
+examples/train_sae_head.py --positive-column
+examples/train_sae_head.py --query-column
+examples/train_sae_head.py --query-prompt
+examples/train_sae_head.py --regularizer-weight
+examples/train_sae_head.py --sae required
+examples/train_sae_head.py --subsets
+examples/train_vocabulary_head.py --batch-size
+examples/train_vocabulary_head.py --data-files
+examples/train_vocabulary_head.py --dataset
+examples/train_vocabulary_head.py --device
+examples/train_vocabulary_head.py --document-prompt
+examples/train_vocabulary_head.py --fan-out
+examples/train_vocabulary_head.py --fold-vocabulary
+examples/train_vocabulary_head.py --learning-rate
+examples/train_vocabulary_head.py --max-seq-length
+examples/train_vocabulary_head.py --max-steps
+examples/train_vocabulary_head.py --model required
+examples/train_vocabulary_head.py --out-dir required
+examples/train_vocabulary_head.py --positive-column
+examples/train_vocabulary_head.py --probability-threshold
+examples/train_vocabulary_head.py --query-column
+examples/train_vocabulary_head.py --query-prompt
+examples/train_vocabulary_head.py --regularizer-weight
+examples/train_vocabulary_head.py --shift
+examples/train_vocabulary_head.py --shift-quantile
+examples/train_vocabulary_head.py --subsets
+examples/use_retriever.py --device
+examples/use_retriever.py --documents
+examples/use_retriever.py --model
+examples/use_retriever.py --queries
+examples/use_retriever.py --sae
+examples/use_retriever.py --top
+examples/use_retriever.py --trust-remote-code
+examples/use_sae.py --device
+examples/use_sae.py --document-prompt
+examples/use_sae.py --documents
+examples/use_sae.py --model
+examples/use_sae.py --query
+examples/use_sae.py --query-prompt
+examples/use_sae.py --sae required
+examples/use_sae.py --top
+muscari compare-runs --a required
+muscari compare-runs --b required
+muscari compare-runs --cap
+muscari compare-runs --confidence
+muscari compare-runs --metric
+muscari compare-runs --out
+muscari compare-runs --resample choices=runs-and-queries|queries
+muscari compare-runs --resamples
+muscari compare-runs --seed
+muscari compare-runs --stage choices=before|after
+muscari compare-runs --task
+muscari eval-retriever --batch-size
+muscari eval-retriever --benchmark choices=jqara
+muscari eval-retriever --caps
+muscari eval-retriever --chunk-size
+muscari eval-retriever --data-files
+muscari eval-retriever --device
+muscari eval-retriever --document-column
+muscari eval-retriever --document-prompt
+muscari eval-retriever --group-column
+muscari eval-retriever --label-column
+muscari eval-retriever --max-queries
+muscari eval-retriever --max-retrieval-queries
+muscari eval-retriever --max-seq-length
+muscari eval-retriever --model
+muscari eval-retriever --out required
+muscari eval-retriever --query-column
+muscari eval-retriever --query-prompt
+muscari eval-retriever --retrieval
+muscari eval-retriever --retrieval-split
+muscari eval-retriever --sae
+muscari eval-retriever --seed
+muscari eval-retriever --split
+muscari eval-retriever --title-column
+muscari eval-retriever --top-k
+muscari eval-retriever --trust-remote-code
+muscari eval-retriever --without-title
+muscari eval-sae --columns
+muscari eval-sae --data-files
+muscari eval-sae --dataset
+muscari eval-sae --device
+muscari eval-sae --encoder-amp
+muscari eval-sae --eval-tokens
+muscari eval-sae --holdout-part choices=train|holdout|all
+muscari eval-sae --holdout-pct
+muscari eval-sae --include-prompt
+muscari eval-sae --layer
+muscari eval-sae --max-seq-length
+muscari eval-sae --min-chars
+muscari eval-sae --mlm-probability
+muscari eval-sae --mlm-texts
+muscari eval-sae --model
+muscari eval-sae --out
+muscari eval-sae --revision
+muscari eval-sae --sae required
+muscari eval-sae --seed
+muscari eval-sae --split
+muscari eval-sae --subsets
+muscari eval-sae --text-batch-size
+muscari graft-head --backbone required
+muscari graft-head --divisor
+muscari graft-head --head-from required
+muscari graft-head --out-dir required
+muscari import-sae --columns
+muscari import-sae --fold-decoder-bias
+muscari import-sae --k required
+muscari import-sae --layer
+muscari import-sae --layout choices=muscari|qwen-scope
+muscari import-sae --max-seq-length required
+muscari import-sae --model required
+muscari import-sae --normalize-inputs
+muscari import-sae --out-dir required
+muscari import-sae --source
+muscari import-sae --weights required
+muscari inspect-sae --columns
+muscari inspect-sae --data-files
+muscari inspect-sae --dataset
+muscari inspect-sae --device
+muscari inspect-sae --encoder-amp
+muscari inspect-sae --eval-tokens
+muscari inspect-sae --holdout-part choices=train|holdout|all
+muscari inspect-sae --holdout-pct
+muscari inspect-sae --include-prompt
+muscari inspect-sae --layer
+muscari inspect-sae --max-seq-length
+muscari inspect-sae --min-chars
+muscari inspect-sae --model
+muscari inspect-sae --out
+muscari inspect-sae --revision
+muscari inspect-sae --sae required
+muscari inspect-sae --seed
+muscari inspect-sae --show
+muscari inspect-sae --split
+muscari inspect-sae --subsets
+muscari inspect-sae --text-batch-size
+muscari inspect-sae --top-tokens
+muscari probe-sae --benchmark choices=jqara
+muscari probe-sae --bm25-b
+muscari probe-sae --bm25-idf choices=lucene|okapi
+muscari probe-sae --bm25-k1
+muscari probe-sae --bm25-transform choices=log1p|none|sqrt
+muscari probe-sae --data-files
+muscari probe-sae --dataset
+muscari probe-sae --device
+muscari probe-sae --document-column
+muscari probe-sae --document-prompt
+muscari probe-sae --encoder-amp
+muscari probe-sae --group-column
+muscari probe-sae --include-prompt
+muscari probe-sae --label-column
+muscari probe-sae --layer
+muscari probe-sae --masked-latents
+muscari probe-sae --max-queries
+muscari probe-sae --max-seq-length
+muscari probe-sae --model
+muscari probe-sae --out
+muscari probe-sae --query-column
+muscari probe-sae --query-prompt
+muscari probe-sae --revision
+muscari probe-sae --sae required
+muscari probe-sae --seed
+muscari probe-sae --split
+muscari probe-sae --subsets
+muscari probe-sae --text-batch-size
+muscari probe-sae --title-column
+muscari probe-sae --without-title
+muscari train-sae --adam-eps
+muscari train-sae --amp
+muscari train-sae --architecture choices=topk|batchtopk
+muscari train-sae --aux-coef
+muscari train-sae --aux-k
+muscari train-sae --aux-loss-coefficient
+muscari train-sae --batch-tokens
+muscari train-sae --buffer-tokens
+muscari train-sae --checkpoint-every
+muscari train-sae --columns required
+muscari train-sae --data-files
+muscari train-sae --dataset
+muscari train-sae --dead-after-tokens
+muscari train-sae --device
+muscari train-sae --encoder-amp
+muscari train-sae --eval-tokens
+muscari train-sae --holdout-pct
+muscari train-sae --include-prompt
+muscari train-sae --k
+muscari train-sae --layer
+muscari train-sae --log-every
+muscari train-sae --lr
+muscari train-sae --max-seq-length
+muscari train-sae --min-chars
+muscari train-sae --model required
+muscari train-sae --normalize-inputs
+muscari train-sae --num-latents
+muscari train-sae --out-dir required
+muscari train-sae --resume
+muscari train-sae --revision
+muscari train-sae --seed
+muscari train-sae --split
+muscari train-sae --subsets
+muscari train-sae --text-batch-size
+muscari train-sae --total-tokens
+muscari train-sae --trainer required choices=topk|saelens
+muscari train-sae --wandb
+muscari train-sae --warmup-frac
+muscari train-sae --zero-b-dec

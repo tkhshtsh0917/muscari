@@ -25,7 +25,7 @@ New to sparse retrieval? [What is learned sparse retrieval?](https://tkhshtsh091
 pip install "muscari[retrieval] @ git+https://github.com/tkhshtsh0917/muscari.git"
 ```
 
-Python 3.11 or later. Without `[retrieval]` you get SAE training and analysis only; `[saelens]` adds a second training backend and `[llm]` adapters for decoder language models. muscari is not on PyPI.
+Python 3.11 or later. Without `[retrieval]` you get SAE training and analysis only; `[saelens]` adds a second training backend and `[llm]` adapters for decoder language models; both are experimental. muscari is not on PyPI.
 
 ## Usage
 
@@ -162,7 +162,7 @@ muscari eval-retriever --model runs/retriever/model --benchmark jqara \
 | A smaller encoder for queries than for documents | `muscari.heads.combine_encoders`, `build_asymmetric_sae_encoder` |
 | Losses, schedules, training under caps | `muscari.training` |
 | Evaluation at several vector sizes, comparison of runs, diagnostics | `muscari eval-retriever`, `compare-runs`, `muscari.evaluation` |
-| Published SAEs and decoder language models | `muscari import-sae`, `muscari.heads.DecoderTransformer` |
+| Published SAEs and decoder language models (experimental) | `muscari import-sae`, `muscari.heads.DecoderTransformer` |
 | Runnable examples and recipes | [`examples/`](examples/README.md) |
 
 ## Status

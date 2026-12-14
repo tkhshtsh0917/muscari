@@ -4,7 +4,7 @@ include uv.lock
 recursive-include docs *.md *.css *.svg
 recursive-include examples *.py *.md *.args
 recursive-include benchmarks *.py
-recursive-include tests *.py
+recursive-include tests *.py *.json *.txt *.md
 recursive-include scripts *.py
 recursive-include assets *.py *.md *.svg *.png
 prune .private

@@ -46,6 +46,7 @@ muscari.encoding.tokenization.ContentTokenizer
 muscari.evaluation.comparison.compare
 muscari.evaluation.diagnostics.losses.contrastive_report
 muscari.evaluation.diagnostics.losses.teacher_report
+muscari.evaluation.diagnostics.vectors.encode_side
 muscari.evaluation.diagnostics.vectors.head_report
 muscari.evaluation.diagnostics.vectors.logit_report
 muscari.evaluation.models.load_model
@@ -92,6 +93,7 @@ muscari.heads.vocabulary.calibration.sample_content_logits
 muscari.heads.vocabulary.pooling.VocabularyPooling
 muscari.heads.vocabulary.tokens.case_space_fold
 muscari.heads.vocabulary.tokens.noise_token_ids
+muscari.heads.vocabulary.tokens.split_marker
 muscari.sae.conversion.save_saelens_sae
 muscari.sae.conversion.save_topk_sae
 muscari.sae.encode.sparse_topk
