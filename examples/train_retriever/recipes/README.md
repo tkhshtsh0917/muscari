@@ -9,7 +9,7 @@ python examples/train_retriever @examples/train_retriever/recipes/slideon.args \
   --positive-score-column positive_score --negative-score-column negative_scores
 ```
 
-Options given after the file override it. A recipe states where its values come from; it does not promise a good model. The [recipes guide](https://tkhshtsh0917.github.io/muscari/guides/recipes/) lists the sources and what each recipe leaves open, and the [measurements](https://tkhshtsh0917.github.io/muscari/measurements/recipes/) report one small run of seven of them.
+Options given after the file override it. The recipe files are experimental: none was run at the scale of its source, and their values may change in a minor release. A recipe states where its values come from; it does not promise a good model. The [recipes guide](https://tkhshtsh0917.github.io/muscari/guides/recipes/) lists the sources and what each recipe leaves open, and the [measurements](https://tkhshtsh0917.github.io/muscari/measurements/recipes/) report one small run of seven of them.
 
 | Recipe | Source |
 | --- | --- |

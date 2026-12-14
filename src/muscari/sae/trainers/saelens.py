@@ -78,6 +78,8 @@ def train_with_saelens(
 ) -> Path:
     """Run ``SAETrainer.fit()`` and write the result in muscari's common format.
 
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+
     Args:
         cfg: hyperparameters.
         d_in: width of the activations.

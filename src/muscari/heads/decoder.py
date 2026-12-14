@@ -37,6 +37,8 @@ def decoder_blocks(model: nn.Module) -> tuple[nn.Module, str]:
 def bidirectional_mask(attention_mask: torch.Tensor, dtype: torch.dtype) -> torch.Tensor:
     """The ``(batch, 1, length, length)`` mask that lets every token attend to every attended token.
 
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+
     It is additive: zero where attention is allowed and the most negative value of ``dtype``
     at padding. Decoders of the ``transformers`` library use a mask of this shape as it is, in
     place of their causal mask.
@@ -47,6 +49,8 @@ def bidirectional_mask(attention_mask: torch.Tensor, dtype: torch.dtype) -> torc
 
 class DecoderTransformer(Transformer):
     """``Transformer`` that returns the residual stream after a chosen block, optionally bidirectional.
+
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
 
     Args:
         model_name_or_path: the language model, loaded without its language-model head.

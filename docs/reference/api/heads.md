@@ -22,6 +22,10 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
     options:
       heading_level: 3
 
+::: muscari.heads.vocabulary.build.output_size
+    options:
+      heading_level: 3
+
 ::: muscari.heads.vocabulary.calibration.estimate_shift
     options:
       heading_level: 3
@@ -103,6 +107,8 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
       heading_level: 3
 
 ## Decoder language models
+
+These parts are experimental: they are outside the interface promised to stay stable from 1.0 and may change in a minor release. They have run on randomly initialised models only.
 
 ::: muscari.heads.decoder.DecoderTransformer
     options:

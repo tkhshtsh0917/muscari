@@ -11,6 +11,8 @@ ARCHITECTURES = ("topk", "batchtopk")
 class SAELensTrainerConfig:
     """Hyperparameters passed on to SAELens.
 
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+
     Attributes:
         architecture: ``"topk"`` or ``"batchtopk"``.
         num_latents: dictionary size (``d_sae`` in SAELens).

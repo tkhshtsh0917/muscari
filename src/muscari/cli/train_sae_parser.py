@@ -47,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
         "Train an SAE on an encoder's token activations, export it and evaluate it on held-out texts.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("--trainer", choices=["topk", "saelens"], required=True)
+    parser.add_argument("--trainer", choices=["topk", "saelens"], required=True, help="saelens is experimental")
     parser.add_argument("--out-dir", required=True, help="output directory")
     add_encoder_arguments(parser, for_training=True)
     add_data_arguments(parser, for_training=True)

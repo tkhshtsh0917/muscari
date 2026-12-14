@@ -2,6 +2,8 @@
 
 A recipe is a file of options for [`examples/train_retriever`](train-retriever.md) that copies the published settings of one method. Every line names the setting of the source it copies; a line marked "ours" is a choice the source does not make. A recipe states where its values come from. It does not promise a good model: the values were chosen for the sources' encoders, data and teachers, and published values for the same quantity differ by orders of magnitude between sources. Measure before you trust one; `--diagnose` reports the quantities these settings act on.
 
+The recipe files are experimental: none was run at the scale of its source, and their values may change in a minor release when one is. The options they set are part of the stable interface; the files are not.
+
 Run a recipe by naming its file with `@` and adding what is yours. Options given after the file override it:
 
 ```bash

@@ -34,6 +34,8 @@ def save_saelens_sae(
 ) -> Path:
     """Convert a directory written by SAELens ``save_inference_model``.
 
+    Experimental: outside the interface promised to stay stable from 1.0; it may change in a minor release.
+
     SAELens stores ``W_enc`` as ``(d_in, d_sae)`` and ``W_dec`` as ``(d_sae, d_in)``; its
     inference export has already folded the decoder norms into the weights. A BatchTopK SAE
     arrives as a JumpReLU SAE with a per-latent ``threshold``.

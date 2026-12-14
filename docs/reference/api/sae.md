@@ -46,6 +46,8 @@ Sparse autoencoders: the Top-K model, its trainers, and the common on-disk forma
     options:
       heading_level: 3
 
+The SAELens trainer and the conversion of an SAE that SAELens wrote are experimental: they are outside the interface promised to stay stable from 1.0 and may change in a minor release.
+
 ::: muscari.sae.trainers.saelens_config.SAELensTrainerConfig
     options:
       heading_level: 3

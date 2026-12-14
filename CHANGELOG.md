@@ -1,6 +1,6 @@
 # Changelog
 
-Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`, except `examples/muscari_ja_data`, a record of how the published models' data was made.
+Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. The public interface is what the documentation and the docstrings describe: the `muscari` command, the packages `muscari`, `muscari.data`, `muscari.encoding`, `muscari.sae`, `muscari.analysis`, `muscari.heads`, `muscari.training` and `muscari.evaluation`, the format of an exported SAE, and the options of the scripts and recipe files in `examples`, except `examples/muscari_ja_data`, a record of how the published models' data was made. Parts marked experimental in the documentation are outside it: the decoder head with its `llm` extra and `examples/adapt_bidirectional.py`, the SAELens trainer and the conversion of an SAE SAELens wrote, and the values in the recipe files (their options are inside).
 
 ## Unreleased
 
@@ -13,8 +13,14 @@ Documentation:
 - [The muscari-ja models](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#two-engines-and-the-whole-query-on-one-machine): a Qdrant server and Seismic on one machine, their index sizes, and the time of a whole query, encoding included.
 - [Search with an engine](https://tkhshtsh0917.github.io/muscari/guides/search-engine/): what the Qdrant server and Seismic gave with the published models, and how large a Seismic index of them is.
 
+Changed:
+
+- The decoder head, the SAELens trainer and the recipe files are marked experimental in their documentation, and `train-sae --help` says so of `--trainer saelens`: they are outside the interface promised to stay stable from 1.0.
+
 Development (no change for users):
 
+- A test compares the API reference with the packages' public names and with a list of the documented paths, `tests/tooling/public_api.txt`; `muscari.devices.resolve_device` and `muscari.heads.vocabulary.build.output_size` are now in the reference.
+- The tests read the published retrievers' head configs as saved again with 0.2 as well as those of 0.1.
 - `examples/muscari_ja_data`: the steps that made the training files and selection sets of the muscari-ja models, from the download at pinned commits to the filtered training file. A record, outside the public interface.
 - A new logo: a spike of round bells over two leaves, with the word "muscari" in drawn letters at the top of the README, in a variant for light and one for dark themes. The social preview and the logo and favicon of the documentation follow it.
 - mypy checks the tests, the examples, the scripts and the benchmarks as well as the package, with the same strict settings.

@@ -43,3 +43,9 @@ Token activations of a frozen encoder: the content tokens of each text, streamed
 ::: muscari.encoding.streams.unit_length
     options:
       heading_level: 3
+
+## Devices
+
+::: muscari.devices.resolve_device
+    options:
+      heading_level: 3

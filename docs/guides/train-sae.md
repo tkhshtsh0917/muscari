@@ -17,7 +17,7 @@ The subsets of a dataset can come under different licenses. The dataset card lis
 
 `--columns` lists the dataset columns to read and the prompt the encoder expects for each. Statistics are reported per prompt, which separates queries from documents. For an encoder that takes no prompt, label the columns instead: `--columns "anc:query=" "pos:document=" "neg:document="`. The defaults are 65,536 latents, `k = 16` and one billion tokens, the values reported on the [model card of the SAE used by Shizuku](https://huggingface.co/mahiyama/modernbert-ja-310m-sae). For a first look, shrink the run with `--num-latents`, `--total-tokens` and a smaller model such as `cl-nagoya/ruri-v3-30m`.
 
-The same activations through SAELens:
+The same activations through SAELens (experimental: `--trainer saelens` is outside the interface promised to stay stable from 1.0 and may change in a minor release):
 
 ```bash
 muscari train-sae --trainer saelens --architecture topk ...
