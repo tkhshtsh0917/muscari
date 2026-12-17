@@ -22,3 +22,17 @@ muscari compare-runs \
   --a runs/sae-seed*/results.json --b runs/vocab-seed*/results.json \
   --task reranking --cap full --metric ndcg@10
 ```
+
+A mean can hide where two models differ. `--strata` takes a JSON file that names groups of query ids, and the same comparison is then also reported within each group and within `others`, the compared queries in no group. A useful split is by whether BM25 finds a relevant document in its top 10: learned sparse and dense models differ most on the queries it misses.
+
+```bash
+muscari compare-runs \
+  --a runs/dense/results.json --b runs/sae/results.json \
+  --task retrieval/faq --strata bm25-missed.json
+```
+
+```json
+{"bm25-missed": ["q12", "q31", "q57"]}
+```
+
+muscari does not run BM25; the ids come from any tool that does. A group with no compared query is reported with `"queries": 0`.

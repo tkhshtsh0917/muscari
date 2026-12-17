@@ -13,6 +13,10 @@ difference, the two-sided p-value of a paired sign-flip randomization test on th
 values, and the mean of every run with the spread between the runs of an arm
 (``muscari.evaluation.comparison``). Only queries present in every run are compared; how many
 were dropped is reported. The resampling uses ``--seed`` and is reproducible.
+
+``--strata`` names a JSON file of ``{"name": [query ids]}``, for example the queries BM25 misses;
+the same comparison is then also reported within each named group and within ``others``, the
+compared queries in no group.
 """
 
 from __future__ import annotations
@@ -44,8 +48,30 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--resamples", type=int, default=10_000)
     parser.add_argument("--confidence", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--strata", help='JSON file of {"name": [query ids]}: also compare within each group')
     parser.add_argument("--out", help="also write the comparison to this JSON file")
     return parser
+
+
+def _strata(path: str, runs: list[dict[str, float]]) -> dict[str, set[str]]:
+    """The groups of ``path`` and ``others``, the queries of the first run that are in no group.
+
+    Raises:
+        ValueError: if the file is not an object of lists, or uses the name ``others``.
+    """
+    groups = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(groups, dict) or not all(isinstance(ids, list) for ids in groups.values()):
+        raise ValueError(f'{path} must hold an object of lists: {{"name": [query ids]}}.')
+    if "others" in groups:
+        raise ValueError(f"{path} names a group 'others', which is kept for the queries in no group.")
+
+    strata = {name: {str(query_id) for query_id in ids} for name, ids in groups.items()}
+    strata["others"] = set(runs[0]) - set().union(*strata.values())
+    return strata
+
+
+def _within(runs: list[dict[str, float]], query_ids: set[str]) -> list[dict[str, float]]:
+    return [{query_id: value for query_id, value in run.items() if query_id in query_ids} for run in runs]
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
@@ -69,14 +95,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "runs_a": len(arms["a"]),
         "runs_b": len(arms["b"]),
     }
-    result |= compare(
-        arms["a"],
-        arms["b"],
-        resample=args.resample,
-        resamples=args.resamples,
-        confidence=args.confidence,
-        seed=args.seed,
-    )
+    settings = {
+        "resample": args.resample,
+        "resamples": args.resamples,
+        "confidence": args.confidence,
+        "seed": args.seed,
+    }
+    result |= compare(arms["a"], arms["b"], **settings)
+
+    if args.strata:
+        result["strata"] = {}
+        for name, query_ids in _strata(args.strata, arms["a"]).items():
+            a, b = _within(arms["a"], query_ids), _within(arms["b"], query_ids)
+            shared = set(a[0]).intersection(*a[1:], *b)
+            result["strata"][name] = compare(a, b, **settings) if shared else {"queries": 0}
 
     result["queries_dropped"] = max(len(run) for runs in arms.values() for run in runs) - result["queries"]
     if args.out:

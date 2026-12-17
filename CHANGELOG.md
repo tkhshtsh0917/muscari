@@ -4,6 +4,10 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 ## Unreleased
 
+Added:
+
+- `muscari compare-runs --strata FILE` also reports the comparison within named groups of queries, for example the queries BM25 misses, and within the rest. The result gains a `strata` key only when the option is given.
+
 Changed:
 
 - muscari declares `huggingface-hub` (0.24 or later, below 3) among its dependencies. It imports it to download models from the Hub and was installed through Transformers before, so nothing changes in an environment that already has muscari.

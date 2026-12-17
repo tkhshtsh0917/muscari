@@ -102,3 +102,38 @@ def test_runs_are_read_averaged_over_seeds_and_paired(compare_runs: SimpleNamesp
         compare_runs.per_query(_result({"q1": 0.3}), task="reranking", cap="4/4", metric="ndcg@10", stage="after")
     with pytest.raises(KeyError, match="retrieval/other"):
         compare_runs.per_query(_result({"q1": 0.3}), task="retrieval/other", cap="8/8", metric="x", stage="after")
+
+
+def test_strata_compare_within_each_group_and_the_rest(compare_runs: SimpleNamespace, tmp_path: Path) -> None:
+    base = {f"q{i}": 0.5 for i in range(40)}
+    shifted = {query: value + (0.2 if int(query[1:]) < 10 else 0.0) for query, value in base.items()}
+    for name, values in (("a", base), ("b", shifted)):
+        (tmp_path / f"{name}.json").write_text(json.dumps(_result(values)), encoding="utf-8")
+    (tmp_path / "strata.json").write_text(json.dumps({"hard": [f"q{i}" for i in range(10)] + ["absent"]}))
+
+    files = ["--a", str(tmp_path / "a.json"), "--b", str(tmp_path / "b.json")]
+    args = compare_runs.build_parser().parse_args(
+        [*files, "--resamples", "200", "--strata", str(tmp_path / "strata.json")]
+    )
+    result = compare_runs.run(args)
+
+    assert result["queries"] == 40 and result["difference"] == pytest.approx(0.05)
+    assert result["strata"]["hard"]["queries"] == 10
+    assert result["strata"]["hard"]["difference"] == pytest.approx(0.2)
+    assert result["strata"]["hard"]["b_better"] == 10
+    assert result["strata"]["others"]["queries"] == 30
+    assert result["strata"]["others"]["difference"] == pytest.approx(0.0)
+
+
+def test_strata_report_an_empty_group_and_refuse_the_name_others(compare_runs: SimpleNamespace, tmp_path: Path) -> None:
+    for name in ("a", "b"):
+        (tmp_path / f"{name}.json").write_text(json.dumps(_result({"q0": 0.1, "q1": 0.2})), encoding="utf-8")
+    files = ["--a", str(tmp_path / "a.json"), "--b", str(tmp_path / "b.json"), "--resamples", "50"]
+
+    (tmp_path / "none.json").write_text(json.dumps({"absent": ["x"]}))
+    result = compare_runs.run(compare_runs.build_parser().parse_args([*files, "--strata", str(tmp_path / "none.json")]))
+    assert result["strata"]["absent"] == {"queries": 0}
+
+    (tmp_path / "bad.json").write_text(json.dumps({"others": ["q0"]}))
+    with pytest.raises(ValueError, match="others"):
+        compare_runs.run(compare_runs.build_parser().parse_args([*files, "--strata", str(tmp_path / "bad.json")]))

@@ -366,6 +366,7 @@ muscari compare-runs --resample action=StoreAction choices=runs-and-queries|quer
 muscari compare-runs --resamples action=StoreAction
 muscari compare-runs --seed action=StoreAction
 muscari compare-runs --stage action=StoreAction choices=before|after
+muscari compare-runs --strata action=StoreAction
 muscari compare-runs --task action=StoreAction
 muscari eval-retriever --batch-size action=StoreAction
 muscari eval-retriever --benchmark action=StoreAction choices=jqara
