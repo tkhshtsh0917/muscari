@@ -49,7 +49,7 @@ A way into the documentation from the task or the problem at hand. Every row nam
 | You want to | Read | Use |
 | --- | --- | --- |
 | evaluate any `SparseEncoder`, at several vector sizes | [Evaluate a retriever](../guides/evaluate-retriever.md) | `muscari eval-retriever --caps ...` |
-| put a model's vectors into a search engine | [Search with an engine](../guides/search-engine.md) | `examples/search_engine.py`, `keyed_weights` |
+| put a model's vectors into a search engine | [Search with an engine](../guides/search-engine.md) | `examples/search_engine.py`, `examples/search_lucene.py`, `keyed_weights` |
 | know whether two models differ, given seeds and queries | [Evaluate a retriever](../guides/evaluate-retriever.md) | `muscari compare-runs` |
 | know what this project has measured, and under which conditions | [Measurements](../measurements/index.md) | |
 | know what is tested and what is not | [What is verified](../design/verification.md) | |
@@ -57,7 +57,7 @@ A way into the documentation from the task or the problem at hand. Every row nam
 
 ## What muscari does not do
 
-- **Build or serve an index.** A model trained here is a Sentence Transformers `SparseEncoder`; index it with the [helper functions](https://sbert.net/docs/package_reference/sparse_encoder/search_engines.html) of that library or with your search engine. [Search with an engine](../guides/search-engine.md) shows the step from vectors to an engine.
+- **Build or serve an index.** A model trained here is a Sentence Transformers `SparseEncoder`; index it with your search engine. [Search with an engine](../guides/search-engine.md) shows the step from vectors to Qdrant, OpenSearch and Elasticsearch.
 - **Encode queries without a model.** Sentence Transformers has that configuration; muscari adds nothing to it.
 - **Train on several GPUs**, or read a dataset in streaming mode.
 - **Promise a recipe's results.** A recipe copies a source's settings; the [measurements](../measurements/index.md) say what happened with them here.

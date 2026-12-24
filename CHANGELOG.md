@@ -6,6 +6,7 @@ Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to t
 
 Added:
 
+- `examples/search_lucene.py` indexes and searches a model's vectors in OpenSearch or Elasticsearch, and prints the exact score next to the engine's.
 - `muscari compare-runs --strata FILE` also reports the comparison within named groups of queries, for example the queries BM25 misses, and within the rest. The result gains a `strata` key only when the option is given.
 
 Changed:
@@ -15,6 +16,12 @@ Changed:
 Fixed:
 
 - `muscari train-sae --help` no longer writes `(default: None)` after options that have no default.
+
+Documentation:
+
+- [Search with an engine](https://tkhshtsh0917.github.io/muscari/guides/search-engine/): the steps for OpenSearch and Elasticsearch, run on servers with both muscari-ja models and within 0.0004 nDCG@10 of an exact search ([the values](https://tkhshtsh0917.github.io/muscari/measurements/muscari-ja/#opensearch-and-elasticsearch)). The page recommended the Elasticsearch helper function of Sentence Transformers before; it does not score by the dot product, and returned 84% of the exact top 10.
+- The same page: muscari-ja-310m-sae as the first stage of the multi-vector model astilbe-ja-310m, with a link to astilbe's guide.
+- [A dense teacher and mined negatives](https://tkhshtsh0917.github.io/muscari/measurements/teacher-negatives/#a-teacher-alone): one run on a reranker's scores alone, without the contrastive loss, was 0.032 nDCG@10 lower on the selection set from JaGovFaqs.
 
 Development (no change for users):
 

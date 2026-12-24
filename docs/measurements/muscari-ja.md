@@ -335,6 +335,22 @@ The whole query: the first 200 queries of each set, encoded on the processor wit
 - **Most of the time of a whole query is its encoding.** Encoding takes 70 to 122 ms on four threads for the muscari-ja models and 31 to 42 ms for japanese-splade-v2, against about 3 ms at most (mean) for a search in the table above.
 - **The engine's share cannot be read from this table.** On four threads the same encoding took different times in different runs (84 and 122 ms for the SAE model on JaCWIR), more than any search takes, and japanese-splade-v2's whole query is sometimes faster than its encoding alone. On one thread the encoding of the same queries differed by about 3 ms at most between runs. The row marked † is from the second machine; on the first it was 210 and 90 ms for the encoding and 109 ms for the whole query with Qdrant.
 
+## OpenSearch and Elasticsearch
+
+Measured in December 2026 on one set, JaGovFaqs (22,794 documents, 2,048 queries, a test task of these models), with vectors encoded beforehand at 512 tokens, those of the SAE model on a GPU and those of the vocabulary model on a processor. OpenSearch 3.10.1 held the weights in a `rank_features` field, searched with `neural_sparse` and the query's weights; Elasticsearch 9.6.0 in a `sparse_vector` field with pruning turned off. The requests are those of `examples/search_lucene.py`. A rule was fixed beforehand: an engine is confirmed if its nDCG@10 is within 0.002 of an exact search over the same vectors.
+
+| nDCG@10 (share of the exact top 10) | Exact | OpenSearch 3.10.1 | Elasticsearch 9.6.0 |
+| --- | ---: | ---: | ---: |
+| muscari-ja-310m-sae, 64 / 256 | 0.7294 | 0.7293 (99.9%) | 0.7293 (99.9%) |
+| muscari-ja-310m-vocab, no cap | 0.7331 | 0.7331 (99.9%) | 0.7332 (99.9%) |
+| the same, 64 / 256 | 0.7134 | 0.7130 (99.9%) | 0.7132 (99.9%) |
+
+- **Both engines are confirmed** for both models. No value is more than 0.0004 from the exact one.
+- **Equal scores move the value more than the engines do.** 1,123 documents of the set share their text with another one, so they have the same score. The table puts documents with equal scores in the order of the corpus, as the two engines nearly always do. In the reverse order the exact value of the first row is 0.7277, and between the worst and the best order it runs from 0.7244 to 0.7328.
+- **The engines' scores are slightly lower than the exact ones**, by 0.1% to 0.25% over 50 hits of each model. Elasticsearch [keeps 9 significant bits](https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/sparse-vector) of a weight, and OpenSearch gave the same scores.
+- **The helper functions of Sentence Transformers 6.3.0**, with the SAE model: `semantic_search_opensearch` gave the values of the table. `semantic_search_elasticsearch` does not score by the dot product; it returned 84% of the exact top 10, and its nDCG@10 was 0.7242.
+- **Time**: for the SAE model, on 8 virtual cores of an AMD EPYC 4564P, a search for 10 documents took a median of 1.4 ms in both engines, the client included, with the index merged into one segment. Encoding a query took 83 ms on four threads.
+
 ## Hardware
 
 One NVIDIA RTX 4090 per run. A pilot run took 57 to 61 minutes with the SAE head and 67 to 75 minutes with the vocabulary head, evaluation included; the final runs about 3.1 to 3.5 seconds per step with the SAE head and 3.6 to 4.1 with the vocabulary head.

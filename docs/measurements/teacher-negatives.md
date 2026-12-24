@@ -1,6 +1,6 @@
 # A dense teacher and mined negatives
 
-After the [variants](variants.md), 13 more short runs with the SAE head asked whether two other changes would close the gap to the dense ruri-v3-310m on dev-jagov, the selection set from JaGovFaqs: negatives mined with the published SAE model, and the KL divergence to the dense model's own scores. Neither met the rule written before the runs were read. With the teacher's temperature set by a rule fixed beforehand, 0.05, the KL term cost 0.093 nDCG@10 on that set; with a sharper teacher, 0.02, tried afterwards under the same rule, the runs were level with the references. The runs with KL had fewer non-zero weights and a higher FLOPS than the references. Three of the four runs with mined negatives were stopped by the [divergence guard](../guides/train-retriever.md#a-run-that-diverges), and one run with KL lost ground without an alarm. This page gives a check made before training, the runs, the rule and the results.
+After the [variants](variants.md), 13 more short runs with the SAE head asked whether two other changes would close the gap to the dense ruri-v3-310m on dev-jagov, the selection set from JaGovFaqs: negatives mined with the published SAE model, and the KL divergence to the dense model's own scores. Neither met the rule written before the runs were read. With the teacher's temperature set by a rule fixed beforehand, 0.05, the KL term cost 0.093 nDCG@10 on that set; with a sharper teacher, 0.02, tried afterwards under the same rule, the runs were level with the references. The runs with KL had fewer non-zero weights and a higher FLOPS than the references. Three of the four runs with mined negatives were stopped by the [divergence guard](../guides/train-retriever.md#a-run-that-diverges), and one run with KL lost ground without an alarm. A later run with a teacher alone, without the contrastive loss, was worse than its reference too. This page gives a check made before training, the runs, the rule and the results.
 
 ## Before training: the reranker against the dense model
 
@@ -161,9 +161,31 @@ So two of the four runs were breaking in the way seen before when they were stop
 
 None of the nine runs with KL raised an alarm. One of them went wrong all the same: with mined negatives, the teacher at 0.05 and seed 44, the windows ending at steps 1,300 and 1,400 were 0.709 and 0.712 against a lowest 0.400 at step 1,100, a ratio of 1.77 and so under the 2.0 of the rule. The window after was back at 0.446, and the last ones were at 0.51 to 0.54. After training it scored 0.693 / 0.580 on the selection sets against 0.777 / 0.723 and 0.776 / 0.706 for the other two seeds, and 0.821 on the 200 development questions it reports against 0.916 for the best of the three, 0.896 times as much (0.868 times the best of all nine runs with KL): inside the definition of a broken run that the page [Runs that diverged](divergence.md#the-runs) uses for its 68 runs, though no window of its loss passed 1.0. A rule of 1.5 times the lowest window and 0.10 above it, G1 on that page, raises an alarm at step 1,300 when the guard is replayed on the logged losses; on the other 12 runs it raises the same three alarms at the same steps as the default and no other. Checkpoints were kept only for runs with an alarm, so what this run did inside is not known.
 
+## A teacher alone
+
+One more run, on 24 December 2026, left the contrastive loss out. Wherever the runs above and the pilot runs of the muscari-ja models used a KL term, it was added to that loss. For a [multi-vector model](https://tkhshtsh0917.github.io/astilbe/reproduce/#the-weight-of-the-contrastive-term) trained on the same rows, dropping it had helped.
+
+The settings are those of the references, with `--contrastive-weight 0`, `--distill-weight 1` and `--teacher-temperature 4`. The teacher is the reranker cl-nagoya/ruri-v3-reranker-310m, whose scores are in the training file. At that temperature it gives the positive a median probability of 0.86 among the five passages, between the two temperatures of the dense teacher above. The run used muscari 0.2.1 and seed 43.
+
+The rule was fixed before the run. S is the mean of dev-ft7 and dev-jagov without a cap. Two more seeds would follow if S was not more than 0.010 below the reference of seed 43. If it was, the run would still have been looked into if Recall@10 on a synthetic set of 50,000 job postings, for queries with several conditions, reached 0.62. That set is not published.
+
+| | Teacher alone | Reference, seed 43 | Difference |
+| --- | ---: | ---: | ---: |
+| dev-ft7, no cap | 0.7844 | 0.7755 | +0.009 |
+| dev-jagov, no cap | 0.7343 | 0.7665 | −0.032 (−0.042 to −0.022) |
+| S, no cap | 0.7594 | 0.7710 | −0.012 |
+| S, 64 / 256 | 0.7609 | 0.7725 | −0.012 |
+| dev-jagov, the 491 questions on which BM25 misses | 0.277 | 0.386 | −0.109 |
+| dev-jagov, the other 1,509 | 0.883 | 0.890 | −0.007 |
+
+- **The rule ended it there.** S was 0.012 below the reference, and Recall@10 on the job postings was 0.311. The published SAE model reaches 0.521 on them; it was trained longer and at another length, so that comparison is only a rough one.
+- **The loss sits in the questions that share no words with their answer.** The model copied the teacher's order of the five passages well: its KL loss fell from 0.454 to 0.051. A row of five passages does not show the model the rest of the corpus, and the contrastive loss does show it the other rows of the batch. That may be the reason; it was not tested.
+- **FLOPS rose again**: 5.6 on dev-jagov at 64 / 256, against 3.05 to 4.46 for the references.
+- This is one seed of one head, at one temperature. The interval resamples the questions only.
+
 ## What this does not show
 
-- All runs are 2,000 steps of 16 queries with the SAE head; the vocabulary head was not run. Two temperatures of one teacher were tried, both with weight 1 and with the KL divergence only. The rule that chose 0.05 was this project's own, and 0.02 was chosen after the first results.
+- All runs are 2,000 steps of 16 queries with the SAE head; the vocabulary head was not run. The points below are about the 13 runs, not the later one with a teacher alone. Two temperatures of one teacher were tried, both with weight 1 and with the KL divergence only. The rule that chose 0.05 was this project's own, and 0.02 was chosen after the first results.
 - The mined negatives were not measured: one pair of runs is left. Nor does that pair show that harder negatives would not help, since by the training loss these were not harder; one depth, one filter and one mining model were tried.
 - "Level" for the teacher at 0.02 is a bootstrap interval of −0.008 to +0.012 over three seeds; the t interval over the seeds, −0.016 to +0.021, does not exclude the 0.015 the rule asked for.
 - The references were trained with the release before the one the new runs used, and only the first two windows of one seed were compared between the two.

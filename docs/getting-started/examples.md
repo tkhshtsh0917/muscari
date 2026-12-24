@@ -8,6 +8,7 @@ The scripts in [`examples/`](https://github.com/tkhshtsh0917/muscari/tree/main/e
 | `use_sae.py` | an SAE on its own: the latents of every token, the reconstruction error, and how texts compare by their pooled latents | base install |
 | `use_retriever.py` | loading a sparse retriever, searching a few documents and showing the dimensions a query rests on; with `--sae`, an untrained SAE head | `retrieval` |
 | `search_engine.py` | indexing a model's document vectors in Qdrant, in memory or on a server, and searching them; checks the engine's ranking against the model's own | `retrieval`, `qdrant-client` |
+| `search_lucene.py` | the same in OpenSearch or Elasticsearch, on a running server; prints the exact score next to the engine's | `retrieval`, `opensearch-py` or `elasticsearch` |
 | `train_sae_head.py` | the plainest training of an SAE-based retriever: frozen SAE, contrastive loss, FLOPS | `retrieval` |
 | `train_vocabulary_head.py` | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | `train_retriever/` | the script with every option, and [recipes](../guides/recipes.md) with the published settings of seven methods | `retrieval` |
@@ -40,7 +41,15 @@ pip install qdrant-client
 python examples/search_engine.py --sae tkhshtsh0917/modernbert-ja-310m-sae-65k
 ```
 
-The documents go into a Qdrant collection in memory and the queries are answered by the engine. [Search with an engine](../guides/search-engine.md) explains the steps and the other engines.
+The documents go into a Qdrant collection in memory and the queries are answered by the engine. OpenSearch and Elasticsearch need a running server:
+
+```bash
+pip install opensearch-py  # or elasticsearch
+python examples/search_lucene.py --engine opensearch --url http://localhost:9200 \
+  --model tkhshtsh0917/muscari-ja-310m-sae --query-cap 64 --document-cap 256
+```
+
+[Search with an engine](../guides/search-engine.md) explains the steps.
 
 ## Train, one method per script
 
