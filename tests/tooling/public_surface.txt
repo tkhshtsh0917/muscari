@@ -199,6 +199,18 @@ examples/search_engine.py --sae action=StoreAction
 examples/search_engine.py --top action=StoreAction
 examples/search_engine.py --trust-remote-code action=StoreTrueAction nargs=0
 examples/search_engine.py --url action=StoreAction
+examples/search_lucene.py --device action=StoreAction
+examples/search_lucene.py --document-cap action=StoreAction
+examples/search_lucene.py --documents-file action=StoreAction
+examples/search_lucene.py --engine action=StoreAction required choices=elasticsearch|opensearch
+examples/search_lucene.py --index action=StoreAction
+examples/search_lucene.py --model action=StoreAction
+examples/search_lucene.py --queries action=StoreAction nargs=+
+examples/search_lucene.py --query-cap action=StoreAction
+examples/search_lucene.py --replace action=StoreTrueAction nargs=0
+examples/search_lucene.py --sae action=StoreAction
+examples/search_lucene.py --top action=StoreAction
+examples/search_lucene.py --url action=StoreAction
 examples/train_retriever --batch-size action=StoreAction
 examples/train_retriever --bf16 --no-bf16 action=BooleanOptionalAction nargs=0
 examples/train_retriever --bidirectional --no-bidirectional action=BooleanOptionalAction nargs=0

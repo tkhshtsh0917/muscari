@@ -28,6 +28,7 @@ SCRIPTS = (
     "use_retriever.py",
     "use_sae.py",
     "search_engine.py",
+    "search_lucene.py",
     "adapt_bidirectional.py",
     "train_tiny.py",
 )

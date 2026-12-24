@@ -8,6 +8,7 @@ Each script says in its first lines what it shows and how to run it; some need a
 | [`use_sae.py`](use_sae.py) | an SAE on its own: the latents of every token, the reconstruction error, and how texts compare by their pooled latents | base install |
 | [`use_retriever.py`](use_retriever.py) | loading a sparse retriever, searching a few documents and showing the dimensions a query rests on; with `--sae`, an untrained SAE head | `retrieval` |
 | [`search_engine.py`](search_engine.py) | indexing a model's document vectors in Qdrant, in memory or on a server, and searching them | `retrieval`, `qdrant-client` |
+| [`search_lucene.py`](search_lucene.py) | the same in OpenSearch or Elasticsearch, on a running server; prints the exact score next to the engine's | `retrieval`, `opensearch-py` or `elasticsearch` |
 | [`train_sae_head.py`](train_sae_head.py) | the plainest training of an SAE-based retriever | `retrieval` |
 | [`train_vocabulary_head.py`](train_vocabulary_head.py) | the same for a SPLADE-style head with SPARSEUP's shift and fan-out | `retrieval` |
 | [`train_retriever/`](train_retriever/__init__.py) | the script with every option, run as `python examples/train_retriever`, and [recipes](train_retriever/recipes/README.md) with the published settings of seven methods | `retrieval` |

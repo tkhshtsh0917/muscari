@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
+from typing import Any
 
 import pytest
 from tiny import DOCUMENT_PROMPT, QUERY_PROMPT, make_rows, perfect_sae, write_jsonl
@@ -151,3 +152,70 @@ def test_an_existing_collection_is_kept_unless_replacing_is_asked_for(
 
     search_engine.main([*arguments, "--replace"])
     assert capsys.readouterr().out.count("2 documents indexed") == 2
+
+
+class FakeEngine:
+    """The calls ``search_lucene.py`` makes, answered from memory: dot products of the stored and the asked weights."""
+
+    def __init__(self) -> None:
+        self.indexes: dict[str, dict[str, dict[str, float]]] = {}
+        self.indices = SimpleNamespace(
+            exists=lambda index: index in self.indexes,
+            create=lambda index, body: self.indexes.update({index: {}}),
+            delete=lambda index: self.indexes.pop(index),
+            refresh=lambda index: None,
+        )
+        self.asked: list[dict[str, Any]] = []
+
+    def bulk(self, client: FakeEngine, actions: Any) -> None:
+        for action in actions:
+            self.indexes[action["_index"]][action["_id"]] = action["sparse"]
+
+    def search(self, index: str, body: dict[str, Any]) -> dict[str, Any]:
+        self.asked.append(body["query"])
+        ((kind, clause),) = body["query"].items()
+        weights = clause["sparse"]["query_tokens"] if kind == "neural_sparse" else clause["query_vector"]
+        scores = {
+            key: sum(weight * row.get(name, 0.0) for name, weight in weights.items())
+            for key, row in self.indexes[index].items()
+        }
+        best = sorted(scores, key=lambda key: -scores[key])[: body["size"]]
+        return {"hits": {"hits": [{"_id": key, "_score": scores[key]} for key in best]}}
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.mark.parametrize("engine", ["opensearch", "elasticsearch"])
+def test_the_lucene_engines_are_asked_for_the_dot_product(
+    engine: str,
+    tiny_model_dir: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("sentence_transformers")
+    perfect_sae(tmp_path / "sae")
+    passages = tmp_path / "passages.txt"
+    passages.write_text("\n".join([*DOCUMENTS, "", "名古屋 開発 正社員"]) + "\n", encoding="utf-8")
+    script, server = load("search_lucene"), FakeEngine()
+    monkeypatch.setattr(script, "connect", lambda engine, url: (server, server))
+    arguments = [
+        *("--engine", engine, "--sae", str(tmp_path / "sae"), "--model", str(tiny_model_dir), "--device", "cpu"),
+        *("--queries", QUERY, "--documents-file", str(passages), "--query-cap", "8", "--top", "3"),
+    ]
+
+    script.main(arguments)
+    lines = [line for line in capsys.readouterr().out.splitlines() if "(exact" in line]
+    assert len(lines) == 3
+    for line in lines:  # the engine's score is the exact one
+        assert line.split()[1] == line.split("(exact")[1].split(")")[0].strip()
+
+    if engine == "elasticsearch":
+        assert server.asked[0]["sparse_vector"]["prune"] is False
+        assert script.FIELD_TYPES[engine]["index_options"] == {"prune": False}
+
+    with pytest.raises(SystemExit, match="exists already"):
+        script.main(arguments)
+    script.main([*arguments, "--replace"])
+    assert [len(rows) for rows in server.indexes.values()] == [3]
