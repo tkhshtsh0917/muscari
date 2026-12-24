@@ -2,7 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version, and an addition, a deprecation, a new default value, a new major version of a dependency allowed or an old one dropped raise the minor version. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the public interface and the experimental parts outside it.
 
-## Unreleased
+## 1.1.0 (2026-12-25)
+
+Searching in OpenSearch and Elasticsearch, and a comparison within groups of queries. Code written for 1.0.0 runs unchanged.
 
 Added:
 
