@@ -229,7 +229,18 @@ Mintaka, split by question (2,312 questions over 1,592 documents, each with one 
 | Middle third (7 to 10 characters) | 770 | 0.303 | 0.203 | 0.164 |
 | Longest third (10 to 71 characters) | 772 | 0.349 | 0.312 | 0.294 |
 
-The thirds were cut by rank, so documents of exactly 7 or 10 characters fall on both sides of a boundary. The documents of Mintaka are the names of the answers. The shorter they are, the further the sparse models fall behind the dense one: by 0.17 and 0.24 on the shortest third, and by 0.04 and 0.06 on the longest. A likely reason, not tested, is that a document of a few tokens has few non-zero weights to match.
+The thirds were cut by rank, so documents of exactly 7 or 10 characters fall on both sides of a boundary. The documents of Mintaka are the names of the answers. The shorter they are, the further the sparse models fall behind the dense one: by 0.17 and 0.24 on the shortest third, and by 0.04 and 0.06 on the longest. The gap comes from the query's side. The name of the answer is in the question for 7% of the questions, and a sparse query scores a document only through the dimensions both have.
+
+| Questions whose relevant document is not first, by its length | Count | Share no dimension with it | No weights on the query's own dimensions put it first | Non-zero weights, query / relevant document (median) |
+| --- | ---: | ---: | ---: | ---: |
+| SAE, shortest third | 681 | 302 | 60% | 83 / 28 |
+| SAE, middle third | 671 | 143 | 57% | 87 / 46 |
+| SAE, longest third | 640 | 78 | 40% | 86 / 60 |
+| Vocabulary, shortest third | 719 | 52 | 40% | 94 / 30 |
+| Vocabulary, middle third | 698 | 12 | 31% | 101 / 45 |
+| Vocabulary, longest third | 641 | 6 | 22% | 101 / 60 |
+
+The queries do not run out of non-zero weights; they lack the answer's. A shorter name has fewer dimensions, so an overlap is less likely. The fourth column was computed with the relevant document known, by a linear program over non-negative weights, on vectors without a cap; the first of its two possible cases, no shared dimension, is counted in the third column and included in the fourth.
 
 ## Search time
 
