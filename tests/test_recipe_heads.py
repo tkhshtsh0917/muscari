@@ -87,24 +87,6 @@ def test_vocabulary_head_estimates_its_shift_and_trains_with_gradcache(
     assert before["query_active_dims"] > 0 and 0 <= result["after"]["reranking"]["caps"]["full"]["ndcg@10"] <= 1
 
 
-def test_the_capped_probability_head_trains_without_a_regulariser(
-    example: ModuleType, tiny_mlm_dir: Path, data: tuple[Path, Path], tmp_path: Path
-) -> None:
-    evaluation = apis.retrieval_evaluation()
-
-    extra = (
-        *("--probability-threshold", "0.02", "--energy", "0.25", "--no-saturate", "--fan-out", "4"),
-        *("--capacity", "0.1", "--capacity-window", "40", "--regularizer-weight", "0", "--mini-batch-size", "4"),
-    )
-    result = example.run(arguments(example, "vocab", tiny_mlm_dir, data, tmp_path / "out", *extra))
-
-    config = result["head_config"]
-    assert config["capacity"] == 0.1 and config["capacity_window"] == 40
-    loading = ["--model", str(tmp_path / "out" / "model"), "--device", "cpu", "--out", str(tmp_path / "eval.json")]
-    saved = evaluation.load_model(evaluation.build_parser().parse_args(loading))[-1].term_capacity
-    assert saved.share.sum() > 0 and saved.bias.max() > 0
-
-
 def test_a_trainable_sae_head_changes_its_encoder(
     example: ModuleType, tiny_model_dir: Path, data: tuple[Path, Path], tmp_path: Path
 ) -> None:

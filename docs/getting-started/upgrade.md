@@ -1,12 +1,18 @@
 # Upgrading
 
+## From 1.1 to 1.2
+
+1.2 removes two experimental parts of the vocabulary head, both this project's own: the probability threshold and the capacity (the [changelog](../about/changelog.md) lists the names). The shift does the same job, and on a 310M encoder the shifted head was the more accurate one. A head saved by an earlier release loads as before unless it was trained with one of the two; the published models were not. To load such a head, stay on `muscari==1.1.0`.
+
+## From 0.1 to 0.2
+
 0.2 renames arguments, settings and options so that muscari uses the names Sentence Transformers uses for the same thing. Nothing is renamed without a counterpart there or a clash inside muscari, and there are no aliases: code written for 0.1 raises an error at the old name instead of running with a meaning it did not ask for. The full list is in the [changelog](../about/changelog.md).
 
-## Saved models load as they are
+### Saved models load as they are
 
 A head saved by 0.1, in a model directory or on the Hugging Face Hub, loads in 0.2 without changes: the old setting names in its `config.json` are read under the new ones (`token_chunk` as `chunk_size`, `vocabulary_size` as `embedding_dimension`, `saturate` as `saturation`). The model is saved with the new names the next time it is saved, and from then on it loads only in 0.2 or later: keep a copy saved by 0.1 for anyone who installs 0.1. An exported SAE (`sae.safetensors`, `sae_config.json`) has the same format in both versions.
 
-## Python
+### Python
 
 Prompts are one mapping, as `SparseEncoder` takes them:
 
@@ -37,7 +43,7 @@ With a `threshold`, `L1Regularizer` adds nothing for a vector with that many non
 
 `muscari.analysis.shared_latents` keeps its `query_prompt` and `document_prompt`: they are the texts of the two prompts, not the prompts of a model.
 
-## Command line and scripts
+### Command line and scripts
 
 | Command | 0.1 | 0.2 |
 | --- | --- | --- |
@@ -54,7 +60,7 @@ Options are no longer taken abbreviated, so an old name is not read as the begin
 
 Recipe files in `examples/train_retriever/recipes` use the 0.2 names; a recipe file written for 0.1 with one of the renamed options stops with an error. Finish a run of `examples/train_retriever` with the version that started it: a run started by 0.1 and continued by 0.2 compares only the options whose names are the same in both, so a renamed option that changed would go unnoticed.
 
-## Evaluation results
+### Evaluation results
 
 The sparsity reported next to every metric of `eval-retriever` and `examples/train_retriever`, in `sparse` of `probe-sae` and in `head_report` (the `--diagnose` of `examples/train_retriever`) is under the keys of the sparse evaluators of Sentence Transformers: `l0_query` is `query_active_dims`, `l0_document` is `document_active_dims` (their `corpus_active_dims`; muscari says document throughout) and `flops` is `avg_flops`. The ranking metrics (`ndcg@10`, `mrr@10`, `recall@100`) and the per-query values keep their names, so `compare-runs` reads result files of 0.1 and 0.2 alike. In `probe-sae` the 0.1 keys were `sparse.l0.query`, `sparse.l0.document` and `sparse.flops`, and each masked latent had a `flops`. A script that reads the sparsity of result files of both versions has to accept both names.
 
@@ -86,11 +92,10 @@ The public interface is:
 
 - **Deprecation.** A name or option to be removed warns with a `FutureWarning`, which Python shows by default, or on the command line with a message, for at least one minor release, and is removed only in the next major release. The changelog lists both steps.
 - **Defaults.** The names and meanings of options are promised; their default values are not, so that a better setting found later can become the default in a minor release. Each change is in the changelog. `examples/train_retriever` writes the options that change training to `options.json` (not the divergence guard's settings or the device); the other commands and scripts do not record every option. To get the same run across versions, give the options instead of relying on the defaults.
-- **Saved files.** A head saved by a 1.x release loads in every later 1.x release, and an exported SAE keeps its format version. A release that writes an SAE older releases cannot read raises that version, and older releases refuse such an SAE with a message instead of misreading it.
+- **Saved files.** A head saved by a 1.x release loads in every later 1.x release, and an exported SAE keeps its format version. A release that writes an SAE older releases cannot read raises that version, and older releases refuse such an SAE with a message instead of misreading it. One exception for heads: a vocabulary head trained with the probability threshold or the capacity, experimental parts that 1.2 removed, loads in 1.0 and 1.1 only, and later releases refuse it with a message that says so.
 - **Experimental parts** are outside all of this and may change in a minor release. Each is marked experimental where it is documented:
     - the decoder head: `muscari.heads.DecoderTransformer` and `bidirectional_mask`, a decoder's inner layer as the encoder, `--bidirectional` and `--lora-*` of `examples/train_retriever`, `import-sae --layout qwen-scope`, the `llm` extra and `examples/adapt_bidirectional.py`;
     - the SAELens trainer and the conversion of an SAE SAELens wrote: `train-sae --trainer saelens`, `SAELensTrainerConfig`, `train_with_saelens` and `save_saelens_sae`, and the `saelens` extra;
-    - two heads of this project's own for the vocabulary: the probability threshold (`probability_threshold`, `temperature`, `energy` and `energy_center` of `VocabularyPooling`, `build_vocabulary_encoder` and `token_scores`, `token_energy`, `estimate_energy_center`, and the matching options) and the capacity (`TermCapacity`, `capacity`, `capacity_rate` and `capacity_window` of `VocabularyPooling` and `build_vocabulary_encoder`, and the matching options). A saved head that holds these settings, as the published vocabulary model does with them unused, still loads in every 1.x release;
     - the values in the recipe files (their option names are inside).
 
     An experimental name that a stable package also exports (`muscari`, `muscari.heads`) is experimental there too; taking it out of that package's `__all__` is a minor change.

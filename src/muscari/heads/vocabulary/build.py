@@ -9,7 +9,7 @@ from sentence_transformers.sparse_encoder.modules import Transformer
 
 from ..mlm import rescale_head
 from ..prompts import registered_prompts
-from .calibration import estimate_energy_center, estimate_shift
+from .calibration import estimate_shift
 from .pooling import VocabularyPooling
 from .tokens import case_space_fold
 
@@ -34,14 +34,7 @@ def build_vocabulary_encoder(
     head_divisor: float = 1.0,
     masked_tokens: Sequence[int] | None = None,
     fold: bool = False,
-    probability_threshold: float | None = None,
-    temperature: float = 1.0,
-    energy: float = 0.0,
-    energy_center: float | str = 0.0,
     saturation: str = "log1p",
-    capacity: float | None = None,
-    capacity_rate: float = 0.25,
-    capacity_window: int = 2000,
     seed: int = 42,
     device: str | None = None,
 ) -> SparseEncoder:
@@ -52,23 +45,15 @@ def build_vocabulary_encoder(
     logits of ``shift_texts`` (documents, with the document prompt). ``fold`` merges the entries
     that differ in case or word-boundary marker (``case_space_fold``).
 
-    ``probability_threshold`` switches the head to normalised scores (``muscari.heads.scores``);
-    ``energy_center="auto"`` then takes the median log-sum-exp of the content tokens of
-    ``shift_texts``. ``capacity`` caps the share of texts an entry appears in
-    (``muscari.heads.capacity``). ``prompts`` are registered as in ``build_sparse_encoder``:
-    ``{"query": ..., "document": ...}``.
-
-    Experimental arguments: ``probability_threshold``, ``temperature``, ``energy``, ``energy_center``,
-    ``capacity``, ``capacity_rate`` and ``capacity_window`` are outside the interface promised to stay
-    stable from 1.0 and may change in a minor release.
+    ``prompts`` are registered as in ``build_sparse_encoder``: ``{"query": ..., "document": ...}``.
 
     Raises:
-        ValueError: if a shift, ``"auto"`` included, is given with a ``probability_threshold``,
-            if ``"auto"`` is asked for without ``shift_texts``, or if a setting of the head is
-            out of its range (``VocabularyPooling``). The first two are checked before the model
-            is loaded.
+        ValueError: if ``shift="auto"`` is asked for without ``shift_texts``, which is checked before
+            the model is loaded, or if a setting of the head is out of its range (``VocabularyPooling``).
     """
-    _check_calibration(shift, energy_center, shift_texts, probability_threshold)
+    if shift == "auto" and not shift_texts:
+        raise ValueError('shift="auto" needs shift_texts.')
+
     transformer = Transformer(model_name_or_path, transformer_task="fill-mask", max_seq_length=max_seq_length)
     rescale_head(transformer, head_divisor)
 
@@ -79,13 +64,7 @@ def build_vocabulary_encoder(
         special_token_ids=[] if keep_special_tokens else None,
         masked_tokens=masked_tokens,
         fold=fold,
-        probability_threshold=probability_threshold,
-        temperature=temperature,
-        energy=energy,
         saturation=saturation,
-        capacity=capacity,
-        capacity_rate=capacity_rate,
-        capacity_window=capacity_window,
     )
     if fold:
         head.set_fold(case_space_fold(transformer.tokenizer, head.embedding_dimension))
@@ -97,48 +76,10 @@ def build_vocabulary_encoder(
         device=device,
     )
 
-    _calibrate(model, head, shift, energy_center, shift_texts, shift_quantile=shift_quantile, seed=seed)
-    return model
-
-
-def _check_calibration(
-    shift: float | str,
-    energy_center: float | str,
-    texts: Sequence[str] | None,
-    probability_threshold: float | None,
-) -> None:
-    """Refuse a shift next to a probability threshold, which the head could not be loaded with, and "auto" without texts."""
-    if probability_threshold is not None and (shift == "auto" or float(shift) != 0):
-        raise ValueError("Use either a shift or a probability_threshold, not both.")
-    if "auto" in (shift, energy_center) and not texts:
-        raise ValueError('shift="auto" and energy_center="auto" need shift_texts.')
-
-
-def _calibrate(
-    model: SparseEncoder,
-    head: VocabularyPooling,
-    shift: float | str,
-    energy_center: float | str,
-    texts: Sequence[str] | None,
-    *,
-    shift_quantile: float,
-    seed: int,
-) -> None:
-    """Set the shift and the energy center, estimating those given as ``"auto"`` from ``texts``.
-
-    Raises:
-        ValueError: as ``_check_calibration``.
-    """
-    _check_calibration(shift, energy_center, texts, head.probability_threshold)
-
     if shift == "auto":
-        assert texts
-        head.shift = estimate_shift(model, texts, quantile=shift_quantile, seed=seed)
+        assert shift_texts
+        head.shift = estimate_shift(model, shift_texts, quantile=shift_quantile, seed=seed)
     else:
         head.shift = float(shift)
 
-    if energy_center == "auto":
-        assert texts
-        head.energy_center = estimate_energy_center(model, texts)
-    else:
-        head.energy_center = float(energy_center)
+    return model

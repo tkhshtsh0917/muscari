@@ -8,7 +8,7 @@ The 68 runs whose training logs were at hand when the guard was set, each of at 
 
 | Runs | Encoder | SAE, contrastive | SAE, with KL | Vocabulary, contrastive | Vocabulary, with KL | Broken |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| The heads compared, the probability threshold and capacity ([Retrieval training](retrieval.md), [Probability threshold](probability-head.md), [Capacity](capacity.md)) | modernbert-ja-310m | 6 | | 9 | | 0 |
+| The heads compared ([Retrieval training](retrieval.md)), and two variants of the vocabulary head that muscari 1.2 removed | modernbert-ja-310m | 6 | | 9 | | 0 |
 | The pilot and final runs of the [muscari-ja models](muscari-ja.md) | ruri-v3-pt-310m, modernbert-ja-310m | 4 | 7 | 4 | 5 | 1 |
 | [Variants after the muscari-ja models](variants.md) | ruri-v3-pt-310m | 16 | | 9 | | 3 |
 | Runs logged at every step to watch for a break | ruri-v3-pt-310m | 8 | | | | 1 |

@@ -22,46 +22,31 @@ PAGES = ROOT / "docs" / "reference" / "api"
 LISTED = Path(__file__).with_name("public_api.txt")
 PACKAGES = ("muscari", "muscari.data", "muscari.encoding", "muscari.sae", "muscari.analysis", "muscari.heads")
 # The experimental parts that are objects of their own; each says so in its docstring and is named on the
-# upgrade page's list. Experimental arguments of stable objects are named in those objects' docstrings.
+# upgrade page's list.
 EXPERIMENTAL = (
     "muscari.heads.decoder.DecoderTransformer",
     "muscari.heads.decoder.bidirectional_mask",
     "muscari.sae.trainers.saelens_config.SAELensTrainerConfig",
     "muscari.sae.trainers.saelens.train_with_saelens",
     "muscari.sae.conversion.save_saelens_sae",
-    "muscari.heads.capacity.TermCapacity",
-    "muscari.heads.scores.token_energy",
-    "muscari.heads.vocabulary.calibration.estimate_energy_center",
 )
 # Every file that uses the word: a new one must either mark a part on the list above (and the upgrade
 # page) or use the word in another sense, which is then a change to look at.
 MENTIONS = {
     "CHANGELOG.md",
     "README.md",
-    "docs/concepts/methods.md",
     "docs/getting-started/upgrade.md",
     "docs/guides/decoder-models.md",
     "docs/guides/recipes.md",
-    "docs/guides/train-retriever.md",
     "docs/guides/train-sae.md",
-    "docs/guides/vocabulary-head.md",
-    "docs/measurements/capacity.md",
-    "docs/measurements/index.md",
-    "docs/measurements/probability-head.md",
     "docs/reference/api/heads.md",
     "docs/reference/api/sae.md",
     "examples/train_retriever/options.py",
     "examples/train_retriever/recipes/README.md",
     "examples/train_tiny.py",
-    "examples/train_vocabulary_head.py",
     "src/muscari/cli/import_sae.py",
     "src/muscari/cli/train_sae_parser.py",
-    "src/muscari/heads/capacity.py",
     "src/muscari/heads/decoder.py",
-    "src/muscari/heads/scores.py",
-    "src/muscari/heads/vocabulary/build.py",
-    "src/muscari/heads/vocabulary/calibration.py",
-    "src/muscari/heads/vocabulary/pooling.py",
     "src/muscari/sae/conversion.py",
     "src/muscari/sae/trainers/saelens.py",
     "src/muscari/sae/trainers/saelens_config.py",

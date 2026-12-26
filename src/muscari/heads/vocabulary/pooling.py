@@ -7,11 +7,11 @@ from typing import Any
 
 import torch
 
-from ..capacity import TermCapacity
 from ..content import ContentTokens
 from ..persistence import SavedHead, drop_agreeing
 from ..sae.pooling import SATURATIONS
 from .forward import VocabularyForward
+from .removed import drop_removed_settings
 
 
 class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
@@ -36,27 +36,12 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
             of the group and the others become zero. SPARSEUP merges entries that differ in
             case or in the word-boundary marker this way, in training and at inference
             (``case_space_fold`` builds that index). The index is saved with the module.
-        probability_threshold: normalise the logits of every token to log-probabilities and
-            keep the entries whose probability exceeds this value, instead of shifting the
-            logits (``muscari.heads.scores``). ``shift`` must then be 0.
-        temperature: divides the logits before that normalisation.
-        energy: share of the token's log-sum-exp that is added back to the normalised scores.
-        energy_center: subtracted from the log-sum-exp first.
         saturation: ``"log1p"`` applies ``log(1 + x)`` after the ReLU, as SPLADE does; ``"none"``
-            pools the ReLU as it is, for normalised scores, which are log-ratios already. The same
-            setting as in ``SAEPooling``; a saved head of muscari 0.1 with ``saturate`` loads with it.
-        capacity: largest share of the texts an entry should appear in. In training the head
-            then keeps one bias per entry that holds the entry at this limit
-            (``muscari.heads.capacity``); the biases are saved with the module.
-        capacity_rate: how fast those biases move.
-        capacity_window: number of texts the running shares remember.
+            pools the ReLU as it is. The same setting as in ``SAEPooling``; a saved head of muscari
+            0.1 with ``saturate`` loads with it.
 
     The input ``token_embeddings`` are the logits ``(batch, length, embedding_dimension)`` of a
     ``Transformer`` with ``transformer_task="fill-mask"``. The pooling runs in float32.
-
-    Experimental arguments: ``probability_threshold``, ``temperature``, ``energy``, ``energy_center``, ``capacity``, ``capacity_rate``,
-    ``capacity_window`` are outside the interface promised to stay stable from 1.0
-    and may change in a minor release; a saved config that holds them still loads in every 1.x release.
     """
 
     config_keys: list[str] = [
@@ -67,14 +52,7 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
         "special_token_ids",
         "masked_tokens",
         "fold",
-        "probability_threshold",
-        "temperature",
-        "energy",
-        "energy_center",
         "saturation",
-        "capacity",
-        "capacity_rate",
-        "capacity_window",
     ]
     config_key_renames = {"vocabulary_size": "embedding_dimension"}
     fold_index: torch.Tensor | None
@@ -88,17 +66,11 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
         special_token_ids: Sequence[int] | None = None,
         masked_tokens: Sequence[int] | None = None,
         fold: bool = False,
-        probability_threshold: float | None = None,
-        temperature: float = 1.0,
-        energy: float = 0.0,
-        energy_center: float = 0.0,
         saturation: str = "log1p",
-        capacity: float | None = None,
-        capacity_rate: float = 0.25,
-        capacity_window: int = 2000,
     ) -> None:
         super().__init__()
-        _check_settings(embedding_dimension, shift, fan_out, probability_threshold, temperature)
+        if fan_out is not None and not 0 < fan_out <= embedding_dimension:
+            raise ValueError("fan_out must be between 1 and embedding_dimension, or None.")
         if saturation not in SATURATIONS:
             raise ValueError(f"saturation must be one of {SATURATIONS}, got {saturation!r}.")
 
@@ -111,21 +83,10 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
 
         self.shift = float(shift)
         self.fan_out = fan_out
-        self.probability_threshold = probability_threshold
-        self.temperature = float(temperature)
-        self.energy = float(energy)
-        self.energy_center = float(energy_center)
         self.saturation = saturation
 
         self.fold = fold
         self.register_buffer("fold_index", torch.arange(embedding_dimension) if fold else None)
-
-        self.capacity = capacity
-        self.capacity_rate = float(capacity_rate)
-        self.capacity_window = int(capacity_window)
-        self.term_capacity = (
-            None if capacity is None else TermCapacity(embedding_dimension, capacity, capacity_rate, capacity_window)
-        )
 
     def set_fold(self, index: torch.Tensor | Sequence[int]) -> None:
         """Use ``index`` ``(embedding_dimension,)`` as the entry that stands for each entry.
@@ -150,12 +111,13 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
 
     @classmethod
     def load_config(cls, *args: Any, **kwargs: Any) -> dict[str, Any]:
-        """The saved settings, with ``saturate`` (a flag in muscari 0.1) read as ``saturation``.
+        """The saved settings: ``saturate`` (a flag in muscari 0.1) read as ``saturation``, without the removed ones.
 
         Raises:
-            ValueError: if a config holds both and they disagree.
+            ValueError: if a config holds ``saturate`` and ``saturation`` and they disagree, or if the head
+                used a setting that muscari 1.2 removed.
         """
-        config = super().load_config(*args, **kwargs)
+        config = drop_removed_settings(super().load_config(*args, **kwargs))
         if "saturate" not in config:
             return config
         if "saturation" not in config:
@@ -165,22 +127,5 @@ class VocabularyPooling(ContentTokens, VocabularyForward, SavedHead):
         return config
 
     def stores_weights(self) -> bool:
-        """The fold index and the capacity biases are tensors; without them the config is enough."""
-        return self.fold or self.term_capacity is not None
-
-
-def _check_settings(
-    embedding_dimension: int,
-    shift: float,
-    fan_out: int | None,
-    probability_threshold: float | None,
-    temperature: float,
-) -> None:
-    if fan_out is not None and not 0 < fan_out <= embedding_dimension:
-        raise ValueError("fan_out must be between 1 and embedding_dimension, or None.")
-    if probability_threshold is not None and not 0 < probability_threshold < 1:
-        raise ValueError("probability_threshold must be between 0 and 1, or None.")
-    if probability_threshold is not None and shift:
-        raise ValueError("Use either a shift or a probability_threshold, not both.")
-    if temperature <= 0:
-        raise ValueError("temperature must be positive.")
+        """The fold index is a tensor; without it the config is enough."""
+        return self.fold

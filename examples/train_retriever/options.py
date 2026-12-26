@@ -69,32 +69,7 @@ def _add_head_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--shift-quantile", type=float, default=0.999, help="quantile that auto takes")
     parser.add_argument("--shift-texts", type=int, default=256, help="training documents auto samples")
     parser.add_argument("--fan-out", type=int, help="--head vocab: logits kept per token; default: all")
-    parser.add_argument(
-        "--probability-threshold",
-        type=float,
-        help="--head vocab: normalise each token's logits and keep entries above this probability (ours, experimental)",
-    )
-    parser.add_argument(
-        "--logit-temperature", type=float, default=1.0, help="divides the logits before that (experimental)"
-    )
-    parser.add_argument(
-        "--energy", type=float, default=0.0, help="share of the token's log-sum-exp added back (experimental)"
-    )
-    parser.add_argument(
-        "--energy-center", default="auto", help='subtracted from the log-sum-exp, or "auto" (experimental)'
-    )
     parser.add_argument("--no-saturate", action="store_true", help="--head vocab: pool ReLU(x), not log(1 + ReLU(x))")
-    parser.add_argument(
-        "--capacity",
-        type=float,
-        help="--head vocab: largest share of the texts an entry should appear in (ours, experimental)",
-    )
-    parser.add_argument(
-        "--capacity-rate", type=float, default=0.25, help="how fast the biases that hold it move (experimental)"
-    )
-    parser.add_argument(
-        "--capacity-window", type=int, default=2000, help="texts the running shares remember (experimental)"
-    )
     parser.add_argument(
         "--pool-special-tokens",
         action="store_true",

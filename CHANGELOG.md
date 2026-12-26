@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version, and an addition, a deprecation, a new default value, a new major version of a dependency allowed or an old one dropped raise the minor version. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the public interface and the experimental parts outside it.
 
+## Unreleased
+
+Removed (experimental parts, outside the interface promised to stay stable from 1.0):
+
+- The probability threshold of the vocabulary head, this project's own alternative to the logit shift: `probability_threshold`, `temperature`, `energy` and `energy_center` of `VocabularyPooling`, `build_vocabulary_encoder` and `token_scores`, the functions `token_energy` and `estimate_energy_center`, `--probability-threshold`, `--logit-temperature`, `--energy` and `--energy-center` of `examples/train_retriever`, and `--probability-threshold` of `examples/train_vocabulary_head.py`. It was ahead of the shift on a 30M encoder and 0.036 nDCG@10 behind it on a 310M one.
+- The cap on the share of texts an entry appears in, also this project's own: `TermCapacity`, `capacity`, `capacity_rate` and `capacity_window` of `VocabularyPooling` and `build_vocabulary_encoder`, and the matching options. It was measured only together with the probability threshold.
+- A vocabulary head that was trained with either of the two is refused with a message; load it with muscari 1.1.0. Every other saved head, the published models included, loads and gives the same vectors. The pages with their measurements stay in the [documentation of 1.1.0](https://github.com/tkhshtsh0917/muscari/tree/v1.1.0/docs/measurements).
+
 ## 1.1.0 (2026-12-25)
 
 Searching in OpenSearch and Elasticsearch, and a comparison within groups of queries. Code written for 1.0.0 runs unchanged.

@@ -77,15 +77,13 @@ muscari.heads.ACTIVATIONS
 muscari.heads.DecoderTransformer(model_name_or_path, kw:state_layer=, kw:bidirectional=, **kwargs)
 muscari.heads.SAEPooling(d_in, num_latents, k=, activation=, saturation=, normalize_states=, include_prompt=, special_token_ids=, masked_latents=, latent_gate=, trainable=, chunk_size=)
 muscari.heads.SATURATIONS
-muscari.heads.TermCapacity(size, capacity, rate=, window=)
-muscari.heads.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, probability_threshold=, temperature=, energy=, energy_center=, saturation=, capacity=, capacity_rate=, capacity_window=)
+muscari.heads.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, saturation=)
 muscari.heads.bidirectional_mask(attention_mask, dtype)
 muscari.heads.build_asymmetric_sae_encoder(sae, query_model_name_or_path, texts, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:ridge=, kw:text_batch_size=, kw:device=)
 muscari.heads.build_sparse_encoder(sae, model_name_or_path=, kw:prompts=, kw:max_seq_length=, kw:head_kwargs=, kw:bidirectional=, **kwargs)
-muscari.heads.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=, kw:saturation=, kw:capacity=, kw:capacity_rate=, kw:capacity_window=, kw:seed=, kw:device=)
+muscari.heads.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:saturation=, kw:seed=, kw:device=)
 muscari.heads.case_space_fold(tokenizer, vocabulary_size=)
 muscari.heads.combine_encoders(query, document, kw:shared_vocabulary=)
-muscari.heads.estimate_energy_center(model, texts, kw:quantile=, kw:batch_size=)
 muscari.heads.estimate_shift(model, texts, kw:quantile=, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
 muscari.heads.fit_state_map(small, large, texts, kw:ridge=, kw:unit_length=)
 muscari.heads.graft_head(backbone, head_source, **kwargs)
@@ -107,12 +105,10 @@ muscari.heads.sae.stitched_query_head(sae, weight, offset, kw:k=, **kwargs)
 muscari.heads.sample_content_logits(model, texts, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
 muscari.heads.stitched_query_head(sae, weight, offset, kw:k=, **kwargs)
 muscari.heads.suppress_tokens(model, token_ids, value=)
-muscari.heads.token_energy(logits, temperature=)
-muscari.heads.token_scores(logits, kw:shift=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=)
-muscari.heads.vocabulary.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, probability_threshold=, temperature=, energy=, energy_center=, saturation=, capacity=, capacity_rate=, capacity_window=)
-muscari.heads.vocabulary.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:probability_threshold=, kw:temperature=, kw:energy=, kw:energy_center=, kw:saturation=, kw:capacity=, kw:capacity_rate=, kw:capacity_window=, kw:seed=, kw:device=)
+muscari.heads.token_scores(logits, kw:shift=)
+muscari.heads.vocabulary.VocabularyPooling(embedding_dimension, shift=, fan_out=, include_prompt=, special_token_ids=, masked_tokens=, fold=, saturation=)
+muscari.heads.vocabulary.build_vocabulary_encoder(model_name_or_path, kw:shift=, kw:fan_out=, kw:include_prompt=, kw:keep_special_tokens=, kw:prompts=, kw:max_seq_length=, kw:shift_texts=, kw:shift_quantile=, kw:head_divisor=, kw:masked_tokens=, kw:fold=, kw:saturation=, kw:seed=, kw:device=)
 muscari.heads.vocabulary.case_space_fold(tokenizer, vocabulary_size=)
-muscari.heads.vocabulary.estimate_energy_center(model, texts, kw:quantile=, kw:batch_size=)
 muscari.heads.vocabulary.estimate_shift(model, texts, kw:quantile=, kw:samples_per_batch=, kw:batch_size=, kw:seed=)
 muscari.heads.vocabulary.noise_token_ids(tokenizer, kw:single_ascii=, kw:extra=)
 muscari.heads.vocabulary.output_size(transformer)
@@ -214,9 +210,6 @@ examples/search_lucene.py --url action=StoreAction
 examples/train_retriever --batch-size action=StoreAction
 examples/train_retriever --bf16 --no-bf16 action=BooleanOptionalAction nargs=0
 examples/train_retriever --bidirectional --no-bidirectional action=BooleanOptionalAction nargs=0
-examples/train_retriever --capacity action=StoreAction
-examples/train_retriever --capacity-rate action=StoreAction
-examples/train_retriever --capacity-window action=StoreAction
 examples/train_retriever --contrastive-weight action=StoreAction
 examples/train_retriever --data-files action=StoreAction nargs=+
 examples/train_retriever --dataset action=StoreAction
@@ -228,8 +221,6 @@ examples/train_retriever --divergence-guard action=StoreAction choices=off|warn|
 examples/train_retriever --document-prompt action=StoreAction
 examples/train_retriever --document-regularizer action=StoreAction choices=flops|l1
 examples/train_retriever --document-regularizer-weight action=StoreAction
-examples/train_retriever --energy action=StoreAction
-examples/train_retriever --energy-center action=StoreAction
 examples/train_retriever --eval-batch-size action=StoreAction
 examples/train_retriever --eval-benchmark action=StoreAction choices=jqara
 examples/train_retriever --eval-caps action=StoreAction nargs=+
@@ -259,7 +250,6 @@ examples/train_retriever --head action=StoreAction required choices=sae|vocab|ml
 examples/train_retriever --head-divisor action=StoreAction
 examples/train_retriever --learning-rate action=StoreAction
 examples/train_retriever --load-balance-weight action=StoreAction
-examples/train_retriever --logit-temperature action=StoreAction
 examples/train_retriever --lora-alpha action=StoreAction
 examples/train_retriever --lora-dropout action=StoreAction
 examples/train_retriever --lora-rank action=StoreAction
@@ -286,7 +276,6 @@ examples/train_retriever --out-dir action=StoreAction required
 examples/train_retriever --pool-special-tokens action=StoreTrueAction nargs=0
 examples/train_retriever --positive-column action=StoreAction
 examples/train_retriever --positive-score-column action=StoreAction
-examples/train_retriever --probability-threshold action=StoreAction
 examples/train_retriever --query-column action=StoreAction
 examples/train_retriever --query-model action=StoreAction
 examples/train_retriever --query-prompt action=StoreAction
@@ -346,7 +335,6 @@ examples/train_vocabulary_head.py --max-steps action=StoreAction
 examples/train_vocabulary_head.py --model action=StoreAction required
 examples/train_vocabulary_head.py --out-dir action=StoreAction required
 examples/train_vocabulary_head.py --positive-column action=StoreAction
-examples/train_vocabulary_head.py --probability-threshold action=StoreAction
 examples/train_vocabulary_head.py --query-column action=StoreAction
 examples/train_vocabulary_head.py --query-prompt action=StoreAction
 examples/train_vocabulary_head.py --regularizer-weight action=StoreAction

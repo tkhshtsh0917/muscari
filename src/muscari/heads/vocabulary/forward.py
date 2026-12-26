@@ -1,4 +1,4 @@
-"""The forward pass of ``VocabularyPooling``: score, cap, fan out, max-pool per text and fold."""
+"""The forward pass of ``VocabularyPooling``: score, fan out, max-pool per text and fold."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 
-from ..capacity import TermCapacity
 from ..pooled import pool_device
 from ..scores import token_scores
 
@@ -19,14 +18,8 @@ class VocabularyForward:
     shift: float
     fan_out: int | None
     masked_tokens: list[int]
-    probability_threshold: float | None
-    temperature: float
-    energy: float
-    energy_center: float
     saturation: str
-    term_capacity: TermCapacity | None
     fold_index: torch.Tensor | None
-    training: bool
 
     def _content_tokens(self, features: dict[str, Any]) -> tuple[torch.Tensor, torch.Tensor, int]:
         raise NotImplementedError
@@ -35,17 +28,6 @@ class VocabularyForward:
         """The positive part of ``scores``, through ``log(1 + x)`` when the head saturates."""
         positive = F.relu(scores)
         return torch.log1p(positive) if self.saturation == "log1p" else positive
-
-    def _capped(self, scores: torch.Tensor) -> torch.Tensor:
-        """``scores`` less the bias of every entry that is over its capacity."""
-        if self.term_capacity is None:
-            return scores
-
-        bias = self.term_capacity.bias
-        if self.fold_index is not None:
-            bias = bias[self.fold_index]
-
-        return scores - bias.to(scores.device)
 
     def forward(self, features: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         """Add ``sentence_embedding`` ``(batch, embedding_dimension)`` to ``features``."""
@@ -57,11 +39,6 @@ class VocabularyForward:
             pooled = self._pool(weights, keys, rows, batch_size, pool_device(device))
             pooled = self._fold(pooled).to(device)
 
-        # Only passes that build a graph count: GradCache first encodes every mini-batch without
-        # gradients and then again with them, and each text must be seen once.
-        if self.training and self.term_capacity is not None and torch.is_grad_enabled():
-            self.term_capacity.observe(pooled)
-
         features["sentence_embedding"] = pooled
         return features
 
@@ -70,15 +47,7 @@ class VocabularyForward:
 
         Without a fan-out the weights cover the whole vocabulary and the entries are ``None``.
         """
-        scores = token_scores(
-            logits.float(),
-            shift=self.shift,
-            probability_threshold=self.probability_threshold,
-            temperature=self.temperature,
-            energy=self.energy,
-            energy_center=self.energy_center,
-        )
-        scores = self._capped(scores)
+        scores = token_scores(logits.float(), shift=self.shift)
 
         if self.masked_tokens:
             masked = torch.tensor(self.masked_tokens, dtype=torch.long, device=logits.device)

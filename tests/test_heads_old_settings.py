@@ -1,4 +1,4 @@
-"""Heads saved by muscari 0.1 load after their settings were renamed after Sentence Transformers."""
+"""Heads saved by earlier releases load: settings renamed after Sentence Transformers in 0.2, and removed in 1.2."""
 
 from __future__ import annotations
 
@@ -84,3 +84,33 @@ def test_an_old_and_a_new_name_that_disagree_are_refused_by_name(
 
     with pytest.raises(ValueError, match=old):
         type(head).load(str(tmp_path))
+
+
+UNUSED: dict[str, object] = {
+    "probability_threshold": None,
+    "temperature": 1.0,
+    "energy": 0.0,
+    "energy_center": 0.0,
+    "capacity": None,
+    "capacity_rate": 0.25,
+    "capacity_window": 2000,
+}
+
+
+def test_a_vocabulary_head_saved_with_the_removed_settings_unused_loads(tmp_path: Path) -> None:
+    head = VocabularyPooling(40, shift=1.0, fan_out=4, special_token_ids=[0])
+    _saved_config(head, tmp_path, UNUSED)
+
+    loaded = VocabularyPooling.load(str(tmp_path))
+
+    assert loaded.get_config_dict() == head.get_config_dict()
+
+
+@pytest.mark.parametrize("used", [{"probability_threshold": 0.02}, {"capacity": 0.05}])
+def test_a_vocabulary_head_that_used_a_removed_setting_names_the_release_to_load_it_with(
+    tmp_path: Path, used: dict[str, object]
+) -> None:
+    _saved_config(VocabularyPooling(40, fan_out=4), tmp_path, UNUSED | used)
+
+    with pytest.raises(ValueError, match=rf"{next(iter(used))}.*muscari\[retrieval\]==1\.1\.0"):
+        VocabularyPooling.load(str(tmp_path))

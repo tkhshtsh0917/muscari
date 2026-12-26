@@ -6,8 +6,7 @@ head: the logits of the content tokens are shifted down by ``theta`` (``--shift 
 ``--shift-quantile`` of the logits of training documents), each token keeps its ``--fan-out``
 largest, and entries that differ only in case or word-boundary marker are merged
 (``--fold-vocabulary``). SPARSEUP (arXiv 2611.09680) reports ``theta = 15`` for ModernBERT and a
-fan-out of 12. ``--probability-threshold`` replaces the shift by this project's experimental
-normalised scores. The encoder must still have its language-model head.
+fan-out of 12. The encoder must still have its language-model head.
 
     python examples/train_vocabulary_head.py --model sbintuitions/modernbert-ja-30m \\
         --dataset cl-nagoya/ruri-v3-dataset-ft --subsets jsquad \\
@@ -37,9 +36,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--shift-quantile", type=float, default=0.999, help="quantile that auto takes")
     parser.add_argument("--fan-out", type=int, default=12, help="logits kept per token")
     parser.add_argument("--fold-vocabulary", action="store_true", help="merge entries differing in case or marker")
-    parser.add_argument(
-        "--probability-threshold", type=float, help="normalised scores instead of a shift (experimental)"
-    )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--dataset", help="Hugging Face dataset id")
     source.add_argument("--data-files", nargs="+", help="local .jsonl, .parquet or .csv files")
@@ -79,23 +75,14 @@ def pairs(args: argparse.Namespace) -> Dataset:
     )
 
 
-def shift(args: argparse.Namespace) -> float | str:
-    """The shift the head starts with; normalised scores take none."""
-    if args.probability_threshold is not None:
-        return 0.0
-
-    return "auto" if args.shift == "auto" else float(args.shift)
-
-
 def main(argv: Sequence[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     dataset = pairs(args)
     model = build_vocabulary_encoder(
         args.model,
-        shift=shift(args),
+        shift="auto" if args.shift == "auto" else float(args.shift),
         fan_out=args.fan_out,
         fold=args.fold_vocabulary,
-        probability_threshold=args.probability_threshold,
         shift_texts=dataset["positive"][:256],
         shift_quantile=args.shift_quantile,
         prompts={"query": args.query_prompt or None, "document": args.document_prompt or None},

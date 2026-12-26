@@ -25,7 +25,7 @@ of the collection and does not say which positions it counts.
 """
 
 from .build import build_vocabulary_encoder, output_size
-from .calibration import estimate_energy_center, estimate_shift, sample_content_logits
+from .calibration import estimate_shift, sample_content_logits
 from .pooling import VocabularyPooling
 from .tokens import case_space_fold, noise_token_ids, split_marker
 
@@ -33,7 +33,6 @@ __all__ = [
     "VocabularyPooling",
     "build_vocabulary_encoder",
     "case_space_fold",
-    "estimate_energy_center",
     "estimate_shift",
     "noise_token_ids",
     "output_size",

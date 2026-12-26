@@ -125,8 +125,19 @@ def test_the_estimated_shift_is_the_quantile_of_the_content_logits(head_module: 
     sampled = head_module.estimate_shift(built, TEXTS, quantile=0.9, samples_per_batch=50)
     assert built[-1].shift == pytest.approx(shift, rel=1e-5)
     assert abs(sampled - shift) < 1.0  # a small sample lands near the exact quantile
-    with pytest.raises(ValueError, match="shift_texts"):
-        head_module.build_vocabulary_encoder(str(tiny_mlm_dir), shift="auto")
+
+
+def test_an_automatic_shift_without_texts_is_refused_before_loading(
+    head_module: ModuleType, tiny_mlm_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from muscari.heads.vocabulary import build
+
+    def no_loading(*args: object, **kwargs: object) -> None:
+        raise AssertionError("the encoder was loaded before the settings were checked")
+
+    monkeypatch.setattr(build, "Transformer", no_loading)
+    with pytest.raises(ValueError, match="needs shift_texts"):
+        head_module.build_vocabulary_encoder(str(tiny_mlm_dir), shift="auto", device="cpu")
 
 
 def test_invalid_fan_out_is_rejected(head_module: ModuleType) -> None:

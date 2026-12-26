@@ -19,14 +19,6 @@ from muscari.heads import (
 )
 
 
-def _energy_center(args: argparse.Namespace) -> float | str:
-    """``--energy-center`` as the head takes it; the centre matters only when ``--energy`` is used."""
-    if not args.energy:
-        return 0.0
-
-    return "auto" if args.energy_center == "auto" else float(args.energy_center)
-
-
 def _sae_model(args: argparse.Namespace, queries: Sequence[str]) -> SparseEncoder:
     if not args.sae:
         raise SystemExit("--head sae needs --sae.")
@@ -77,14 +69,7 @@ def _vocabulary_model(args: argparse.Namespace, name: str, documents: Sequence[s
         shift_quantile=args.shift_quantile,
         head_divisor=args.head_divisor,
         fold=args.fold_vocabulary,
-        probability_threshold=args.probability_threshold,
-        temperature=args.logit_temperature,
-        energy=args.energy,
-        energy_center=_energy_center(args),
         saturation="none" if args.no_saturate else "log1p",
-        capacity=args.capacity,
-        capacity_rate=args.capacity_rate,
-        capacity_window=args.capacity_window,
         seed=args.seed,
         device=args.device,
     )

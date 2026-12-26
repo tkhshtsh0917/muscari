@@ -10,7 +10,6 @@ queries a smaller encoder than documents.
 Requires the ``retrieval`` extra: ``pip install "muscari[retrieval]"``.
 """
 
-from .capacity import TermCapacity
 from .decoder import DecoderTransformer, bidirectional_mask
 from .mlm import graft_head, head_norms, rescale_head, suppress_tokens
 from .routes import combine_encoders, head_of, is_asymmetric, route_modules
@@ -23,13 +22,12 @@ from .sae import (
     fit_state_map,
     stitched_query_head,
 )
-from .scores import token_energy, token_scores
+from .scores import token_scores
 from .vectors import keyed_weights
 from .vocabulary import (
     VocabularyPooling,
     build_vocabulary_encoder,
     case_space_fold,
-    estimate_energy_center,
     estimate_shift,
     noise_token_ids,
     output_size,
@@ -42,7 +40,6 @@ __all__ = [
     "DecoderTransformer",
     "bidirectional_mask",
     "SAEPooling",
-    "TermCapacity",
     "VocabularyPooling",
     "build_asymmetric_sae_encoder",
     "build_sparse_encoder",
@@ -55,7 +52,6 @@ __all__ = [
     "stitched_query_head",
     "build_vocabulary_encoder",
     "case_space_fold",
-    "estimate_energy_center",
     "estimate_shift",
     "graft_head",
     "head_norms",
@@ -64,6 +60,5 @@ __all__ = [
     "rescale_head",
     "sample_content_logits",
     "suppress_tokens",
-    "token_energy",
     "token_scores",
 ]

@@ -30,10 +30,6 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
     options:
       heading_level: 3
 
-::: muscari.heads.vocabulary.calibration.estimate_energy_center
-    options:
-      heading_level: 3
-
 ::: muscari.heads.vocabulary.calibration.sample_content_logits
     options:
       heading_level: 3
@@ -51,14 +47,6 @@ Heads that turn an encoder's token states into a sparse vector, as Sentence Tran
       heading_level: 3
 
 ::: muscari.heads.scores.token_scores
-    options:
-      heading_level: 3
-
-::: muscari.heads.scores.token_energy
-    options:
-      heading_level: 3
-
-::: muscari.heads.capacity.TermCapacity
     options:
       heading_level: 3
 

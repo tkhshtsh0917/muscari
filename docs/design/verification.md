@@ -33,8 +33,6 @@ Except for those runs, all of this uses a randomly initialised two-layer BERT or
 - The masked-language-model loss recovered beyond 16,384 latents and 10 million tokens.
 - Separate encoders for queries and documents beyond one pair: a 30M query encoder next to a 310M document encoder, 2,000 steps, three seeds ([A smaller encoder for queries](../measurements/query-encoder.md)). No other pair of sizes, and the stitched SAE head was not tuned after it fell far behind there.
 - The retrieval figures measured with prompts after the change to how a prompt is cut. The runs on ruri-v3-pt-310m were made when the heads dropped a first word that joins the prompt's last token. Counted with the ruri-v3 tokenizer, as the texts in which the token in the place of the prompt's last one is another token than in the prompt alone, that is 13 of the 1,667 test questions of JQaRA and 2.3% of its 166,700 candidates, where the word dropped is the first of the title; 828 of the questions have at least one such candidate, 2.3 of their 100 on average. In the first 5,000 rows of each of the seven training subsets it is about 1% to 5% of the queries (19% in `mkqa`), 1% to 5% of the positives and 3% to 6% of the negatives. The runs were not repeated.
-- The cap on the share of texts an entry appears in beyond the runs reported above, and against penalties on document frequency.
-- The probability threshold of the vocabulary head beyond the runs reported above: on another benchmark, with longer training or distillation, on the 310M encoder with a temperature other than 1 or at an equal FLOPS, or against published sparsification methods other than the shift.
 
 ## Where it has run
 

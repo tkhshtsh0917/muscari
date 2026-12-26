@@ -208,8 +208,6 @@ All of these need an SAE first: [published](../guides/sae-head.md#from-a-publish
 | [A smaller encoder for queries](../guides/query-encoder.md) | documents through a large encoder, queries through a small one | Lassance and Clinchant | [one small run](../measurements/query-encoder.md): with a vocabulary head 0.05 nDCG@10 lower and a fifth of the CPU time per query; the SAE variant did not converge |
 | Noise tokens, merged spellings | keeps punctuation and the like out of the vectors | YAST, Shizuku, SPARSEUP | part of the recipes that use them |
 | Masked latents | removes chosen SAE latents from the vectors | this project | [without training](../measurements/published-sae.md#latents-that-are-active-in-most-texts): FLOPS from 35 to 18 with 72 latents masked, nDCG@10 from 0.470 to 0.481; [with a trained retriever](../measurements/published-sae.md#the-same-latents-in-a-trained-retriever): FLOPS from 6.1 to 3.6 with 101 masked, nDCG@10 unchanged |
-| [Probability threshold](../measurements/probability-head.md) (experimental) | thresholds a token's probabilities instead of its logits | this project | ahead of the shift on the 30M encoder, behind it on the 310M one |
-| [Capacity](../measurements/capacity.md) (experimental) | limits the share of texts an entry may appear in | this project | about half the FLOPS at the same accuracy on the 30M encoder |
 
 ## Where to start
 

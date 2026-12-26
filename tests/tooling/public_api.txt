@@ -64,7 +64,6 @@ muscari.evaluation.retrieval_data.retrieval_data
 muscari.evaluation.retrieval_data.retrieval_metrics
 muscari.evaluation.runs.align_runs
 muscari.evaluation.runs.per_query
-muscari.heads.capacity.TermCapacity
 muscari.heads.content.ContentTokens
 muscari.heads.decoder.DecoderTransformer
 muscari.heads.decoder.bidirectional_mask
@@ -82,12 +81,10 @@ muscari.heads.sae.build.build_sparse_encoder
 muscari.heads.sae.pooling.SAEPooling
 muscari.heads.sae.stitching.fit_state_map
 muscari.heads.sae.stitching.stitched_query_head
-muscari.heads.scores.token_energy
 muscari.heads.scores.token_scores
 muscari.heads.vectors.keyed_weights
 muscari.heads.vocabulary.build.build_vocabulary_encoder
 muscari.heads.vocabulary.build.output_size
-muscari.heads.vocabulary.calibration.estimate_energy_center
 muscari.heads.vocabulary.calibration.estimate_shift
 muscari.heads.vocabulary.calibration.sample_content_logits
 muscari.heads.vocabulary.pooling.VocabularyPooling
