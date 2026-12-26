@@ -4,6 +4,8 @@
 
 1.2 removes two experimental parts of the vocabulary head, both this project's own: the probability threshold and the capacity (the [changelog](../about/changelog.md) lists the names). The shift does the same job, and on a 310M encoder the shifted head was the more accurate one. A head saved by an earlier release loads as before unless it was trained with one of the two; the published models were not. To load such a head, stay on `muscari==1.1.0`.
 
+It deprecates a third, `LossScaleSchedule` and `--loss-scale-end` of `examples/train_retriever`, which moved the scale of the contrastive loss during training. They still work, with a warning, and will be removed in 2.0. Train at the final scale throughout, which gave the same result.
+
 ## From 0.1 to 0.2
 
 0.2 renames arguments, settings and options so that muscari uses the names Sentence Transformers uses for the same thing. Nothing is renamed without a counterpart there or a clash inside muscari, and there are no aliases: code written for 0.1 raises an error at the old name instead of running with a meaning it did not ask for. The full list is in the [changelog](../about/changelog.md).

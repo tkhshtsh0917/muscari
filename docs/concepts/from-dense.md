@@ -19,7 +19,7 @@ If you have trained a `SentenceTransformer`, most of what you know carries over.
 | Output | an array of a few hundred numbers per text | a sparse tensor with one dimension per dictionary entry; `decode` and `sparsity` read it | [`shared_latents`](../guides/evaluate-sae.md#why-two-texts-match) reads a match between SAE vectors |
 | Similarity | cosine | dot product, not normalised | |
 | Smaller vectors | `truncate_dim`, trained with `MatryoshkaLoss` | `max_active_dims` keeps the largest weights | [`MatryoshkaCaps`](../guides/train-retriever.md) trains under several caps; `--caps` evaluates under them |
-| Contrastive loss | `MultipleNegativesRankingLoss`: cosine times 20 | `SparseMultipleNegativesRankingLoss`: dot product times 1 | a scale you choose, and `LossScaleSchedule` to move it during training |
+| Contrastive loss | `MultipleNegativesRankingLoss`: cosine times 20 | `SparseMultipleNegativesRankingLoss`: dot product times 1 | a scale you choose, `--loss-scale` in the training script |
 | Distillation | `MarginMSELoss`, `DistillKLDivLoss` | `SparseMarginMSELoss`, `SparseDistillKLDivLoss` | `ContrastiveWithDistillation`: the contrastive, KL, MarginMSE and soft-label terms in one loss |
 | Sparsity | does not exist | `SpladeLoss` wraps the ranking loss and adds FLOPS with a weight for queries and one for documents | `L1Regularizer`, `WeightWarmup`, `TokenPenalty`, and heads that are sparse before training |
 | Before training | nothing to check | nothing built in | [`--diagnose`](../guides/train-retriever.md#read-the-start-before-training), and [`probe-sae`](../guides/evaluate-sae.md) for an SAE |

@@ -137,7 +137,8 @@ def test_setting_the_scale_moves_the_kl_part_with_the_contrastive_part(example: 
         return float(plain.compute_loss_from_embeddings(embeddings, labels)) / temperature**2
 
     loss = ContrastiveWithDistillation(model, scale=0.1)
-    schedule = LossScaleSchedule(loss, 0.1, 1.0)
+    with pytest.warns(FutureWarning, match="deprecated"):
+        schedule = LossScaleSchedule(loss, 0.1, 1.0)
     before = loss.compute_loss_from_embeddings(embeddings, labels)
     loss.scale = schedule.scale_at(100, 100)
     after = loss.compute_loss_from_embeddings(embeddings, labels)
@@ -161,7 +162,8 @@ def test_the_recipe_schedules_the_scale_of_the_whole_loss(
     extra += ("--positive-score-column", "score.pos", "--negative-score-column", "score.neg")
     args = arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", *extra)
 
-    _, callbacks = example.build_loss(example.build_model(args), args)
+    with pytest.warns(FutureWarning, match="--loss-scale-end"):
+        _, callbacks = example.build_loss(example.build_model(args), args)
     (schedule,) = [callback for callback in callbacks if hasattr(callback, "scale_at")]
 
     assert isinstance(schedule.loss, ContrastiveWithDistillation)

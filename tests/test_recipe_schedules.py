@@ -34,7 +34,8 @@ def test_the_loss_scale_follows_its_schedule(
     class Loss:
         scale = 0.2
 
-    schedule = LossScaleSchedule(Loss, 0.2, 1.0, warmup_ratio=0.5)
+    with pytest.warns(FutureWarning, match="removed in muscari 2.0"):
+        schedule = LossScaleSchedule(Loss, 0.2, 1.0, warmup_ratio=0.5)
     assert schedule.scale_at(0, 100) == pytest.approx(0.2)
     assert schedule.scale_at(25, 100) == pytest.approx(0.2 * 5**0.5)  # halfway on a geometric path
     assert schedule.scale_at(50, 100) == schedule.scale_at(99, 100) == pytest.approx(1.0)
@@ -56,7 +57,8 @@ def test_the_loss_scale_follows_its_schedule(
 
     monkeypatch.setattr(LossScaleSchedule, "on_step_begin", record)
     extra = ("--loss-scale", "0.25", "--loss-scale-end", "1.0", "--mini-batch-size", "4")
-    result = example.run(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", *extra))
+    with pytest.warns(FutureWarning, match="--loss-scale-end"):
+        result = example.run(arguments(example, "mlm", tiny_mlm_dir, data, tmp_path / "out", *extra))
     assert seen == pytest.approx([0.25, 0.25 * 4 ** (1 / 3), 0.25 * 4 ** (2 / 3)])  # three steps
     assert (result["loss_scale"], result["loss_scale_end"]) == (0.25, 1.0)
 

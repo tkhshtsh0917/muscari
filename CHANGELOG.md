@@ -10,6 +10,10 @@ Removed (experimental parts, outside the interface promised to stay stable from 
 - The cap on the share of texts an entry appears in, also this project's own: `TermCapacity`, `capacity`, `capacity_rate` and `capacity_window` of `VocabularyPooling` and `build_vocabulary_encoder`, and the matching options. It was measured only together with the probability threshold.
 - A vocabulary head that was trained with either of the two is refused with a message; load it with muscari 1.1.0. Every other saved head, the published models included, loads and gives the same vectors. The pages with their measurements stay in the [documentation of 1.1.0](https://github.com/tkhshtsh0917/muscari/tree/v1.1.0/docs/measurements).
 
+Deprecated:
+
+- `LossScaleSchedule`, and `--loss-scale-end` and `--loss-scale-warmup-ratio` of `examples/train_retriever`, warn and will be removed in 2.0. The schedule is this project's own; its small runs gave the same result as training at the final scale throughout.
+
 ## 1.1.0 (2026-12-25)
 
 Searching in OpenSearch and Elasticsearch, and a comparison within groups of queries. Code written for 1.0.0 runs unchanged.

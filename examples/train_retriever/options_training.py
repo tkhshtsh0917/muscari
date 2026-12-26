@@ -69,10 +69,14 @@ def add_training_arguments(parser: argparse.ArgumentParser) -> None:
     group.add_argument(
         "--loss-scale-end",
         type=float,
-        help="move the factor from --loss-scale to this value during training, geometrically; default: constant",
+        help="deprecated, goes in muscari 2.0: move the factor from --loss-scale to this value during training, "
+        "geometrically; default: constant",
     )
     group.add_argument(
-        "--loss-scale-warmup-ratio", type=float, default=1.0, help="share of the steps over which the factor moves"
+        "--loss-scale-warmup-ratio",
+        type=float,
+        default=1.0,
+        help="deprecated with --loss-scale-end: share of the steps over which the factor moves",
     )
     group.add_argument(
         "--distill-weight",

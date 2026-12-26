@@ -5,6 +5,7 @@ Requires the ``retrieval`` extra: ``pip install "muscari[retrieval]"``.
 
 from __future__ import annotations
 
+import warnings
 from typing import Any
 
 from transformers import TrainerCallback
@@ -46,20 +47,27 @@ class WeightWarmup(TrainerCallback):
 
 
 class LossScaleSchedule(TrainerCallback):
-    """Moves the scale of a contrastive loss from ``start`` to ``end`` over the first ``warmup_ratio`` of the steps.
+    """Deprecated: moves the scale of a contrastive loss from ``start`` to ``end`` during training.
+
+    It warns with a ``FutureWarning`` and will be removed in muscari 2.0. The schedule is this
+    project's own, and in its small runs the result equalled that of training at the final scale
+    throughout: give the loss that ``scale`` instead (``--loss-scale`` in ``examples/train_retriever``).
 
     The scale multiplies the scores inside the loss, so it acts like an inverse temperature. The
-    path is geometric: after a fraction ``p`` of the scheduled steps the scale is
-    ``start * (end / start) ** p``, and it stays at ``end`` afterwards. ``loss`` is any object
+    path is geometric: after a fraction ``p`` of the first ``warmup_ratio`` of the steps the scale
+    is ``start * (end / start) ** p``, and it stays at ``end`` afterwards. ``loss`` is any object
     with a ``scale`` attribute that is read at every forward pass.
-
-    No published recipe schedules this scale. In this project's own small runs the result of a
-    schedule equalled the result of training at the final scale throughout.
     """
 
     def __init__(self, loss: Any, start: float, end: float, warmup_ratio: float = 1.0) -> None:
         if start <= 0 or end <= 0 or not 0 < warmup_ratio <= 1:
             raise ValueError("The scales must be positive and the warmup_ratio must be in (0, 1].")
+        warnings.warn(
+            "LossScaleSchedule (--loss-scale-end of examples/train_retriever) is deprecated and will be removed in "
+            "muscari 2.0. Train at the final scale throughout: the schedule gave the same result.",
+            FutureWarning,
+            stacklevel=2,
+        )
         self.loss, self.start, self.end, self.warmup_ratio = loss, start, end, warmup_ratio
 
     def scale_at(self, step: int, max_steps: int) -> float:
