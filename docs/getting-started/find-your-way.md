@@ -28,6 +28,7 @@ A way into the documentation from the task or the problem at hand. Every row nam
 | queries must be encoded faster | [A smaller encoder for queries](../guides/query-encoder.md) | `--query-model` |
 | punctuation and symbols show up in the vectors | [More options](../guides/train-retriever.md#more-options) | `--noise-tokens mask` |
 | the backbone is a decoder language model | [Decoder language models](../guides/decoder-models.md) | the recipe `splare` |
+| your encoder, language or data is not the one in the examples | [Use your own encoder](your-encoder.md) | |
 | you want the shortest script that trains | [Examples](examples.md) | `examples/train_vocabulary_head.py`, `examples/train_sae_head.py` |
 
 ## Work with an SAE

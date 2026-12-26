@@ -84,7 +84,7 @@ If you know dense embedding models and have not used a sparse one, start with [W
 
     ---
 
-    Small runs on Japanese encoders, with their conditions and limits. A recipe copies a source's settings; it does not promise the source's results.
+    A case study on Japanese encoders: what each part and setting did, with the conditions and limits of every run.
 
     [:octicons-arrow-right-24: Measurements](measurements/index.md)
 
@@ -94,4 +94,4 @@ If you know dense embedding models and have not used a sparse one, start with [W
 
 A recipe copies what a paper, a model card or released code states and marks every value that is this project's own; a reimplementation from a description is not a reproduction. And published values do not carry over between encoders: in the recipes here, FLOPS weights range from 2e-5 to 0.06, contrastive temperatures from 0.02 to 6, and distillation temperatures from 1 to 80. That is why the [diagnostics](guides/train-retriever.md#read-the-start-before-training) exist: they measure, before training, the quantities those settings act on.
 
-The interfaces still move while the major version is 0; the [changelog](about/changelog.md) says how versions are numbered, and [What is verified](design/verification.md) lists what has run where.
+From 1.0 the version number says what an upgrade can break: [What stays stable from 1.0](getting-started/upgrade.md#what-stays-stable-from-10). [What is verified](design/verification.md) lists what has run where.

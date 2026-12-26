@@ -1,6 +1,8 @@
-# Measurements
+# Measurements: a case study on Japanese encoders
 
-Everything here was run by this project and says what happened under the stated conditions. None of it is a result about the methods in general. Three SAEs were trained on one billion tokens each, two with the 65,536 latents of their reference and one with twice as many, and two retrievers, the muscari-ja models, for 11,000 steps of 32 queries; everything else is small, and no retrieval recipe has been run at the scale of its source.
+This project trained on two families of Japanese encoders, ruri-v3 and modernbert-ja, to find out which parts a toolkit for learned sparse retrieval needs and what its settings do. These pages report those runs. muscari itself is not tied to the two: [Use your own encoder](../getting-started/your-encoder.md).
+
+Everything here says what happened under the stated conditions. None of it is a result about the methods in general. Three SAEs were trained on one billion tokens each, two with the 65,536 latents of their reference and one with twice as many, and two retrievers, the muscari-ja models, for 11,000 steps of 32 queries; everything else is small, and no retrieval recipe has been run at the scale of its source.
 
 | Page | What was run |
 | --- | --- |

@@ -14,6 +14,11 @@ Deprecated:
 
 - `LossScaleSchedule`, and `--loss-scale-end` and `--loss-scale-warmup-ratio` of `examples/train_retriever`, warn and will be removed in 2.0. The schedule is this project's own; its small runs gave the same result as training at the final scale throughout.
 
+Documentation:
+
+- [Use your own encoder](https://tkhshtsh0917.github.io/muscari/getting-started/your-encoder/): what an encoder needs for each part, and what to change in the commands for another encoder, language or dataset. The guides are written for any encoder, and [Measurements](https://tkhshtsh0917.github.io/muscari/measurements/) are presented as what they are, a case study on Japanese encoders.
+- The table of JMTEB-lite gave 0.830 as the reranking mean of muscari-ja-310m-vocab at 8,192 tokens; it is 0.829.
+
 ## 1.1.0 (2026-12-25)
 
 Searching in OpenSearch and Elasticsearch, and a comparison within groups of queries. Code written for 1.0.0 runs unchanged.

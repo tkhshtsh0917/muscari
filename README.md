@@ -108,6 +108,8 @@ muscari inspect-sae --sae tkhshtsh0917/modernbert-ja-310m-sae-65k \
 
 ### Train an SAE on your encoder
 
+The commands use a small Japanese encoder and its dataset. muscari is not tied to either: [what to change for yours](https://tkhshtsh0917.github.io/muscari/getting-started/your-encoder/).
+
 ```bash
 muscari train-sae --trainer topk \
   --model cl-nagoya/ruri-v3-30m \

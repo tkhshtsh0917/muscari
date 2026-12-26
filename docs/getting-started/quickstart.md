@@ -85,7 +85,7 @@ More: [Build a retriever on an SAE](../guides/sae-head.md), [Evaluate and inspec
 
 ## 2. Train an SAE
 
-`muscari train-sae` streams texts through a frozen encoder and trains a Top-K SAE on the states of the content tokens. A small first run:
+`muscari train-sae` streams texts through a frozen encoder and trains a Top-K SAE on the states of the content tokens. A small first run, on a Japanese encoder and its dataset ([for yours](your-encoder.md), change the model, the prompts and the data):
 
 ```bash
 muscari train-sae \

@@ -3,10 +3,10 @@
 `muscari eval-retriever` evaluates any Sentence Transformers `SparseEncoder`: a model saved by `examples/train_retriever`, an untrained SAE head (`--sae`), or a published sparse retriever. `examples/train_retriever` runs the same evaluation with the options prefixed `--eval-`.
 
 ```bash
-muscari eval-retriever --model runs/ruri-v3-30m-retriever-trial/model \
+muscari eval-retriever --model runs/retriever-trial/model \
   --benchmark jqara --split test \
   --retrieval mteb/MIRACLJaRetrievalLite mteb/JaCWIRRetrievalLite \
-  --caps full 64/256 64/128 64/64 --out runs/ruri-v3-30m-retriever-trial/eval.json
+  --caps full 64/256 64/128 64/64 --out runs/retriever-trial/eval.json
 ```
 
 - Reranking ranks each query's own candidates. For JQaRA a document is `"{title} {text}"`, as in the benchmark's own evaluator (`--without-title` drops the title); all queries of the split are used unless `--max-queries` draws a sample. The `dev` split serves for choosing settings, `test` for the final numbers.

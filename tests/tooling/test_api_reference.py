@@ -36,6 +36,7 @@ MENTIONS = {
     "CHANGELOG.md",
     "README.md",
     "docs/getting-started/upgrade.md",
+    "docs/getting-started/your-encoder.md",
     "docs/guides/decoder-models.md",
     "docs/guides/recipes.md",
     "docs/guides/train-sae.md",

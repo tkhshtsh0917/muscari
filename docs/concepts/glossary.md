@@ -40,7 +40,7 @@ The terms this documentation uses, in the sense it uses them. Each entry links t
 
 **Content tokens.** The tokens of the text itself: no padding, no special tokens and, by default, no prompt. SAEs are trained on them and the heads pool them.
 
-**Prompt.** A fixed text an encoder expects in front of a query or a document, such as `検索クエリ: ` for ruri-v3.
+**Prompt.** A fixed text an encoder expects in front of a query or a document, such as `query: ` or `検索クエリ: `. The encoder's model card names it.
 
 ## Sparse autoencoders
 

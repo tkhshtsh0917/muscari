@@ -65,8 +65,8 @@ def pool_texts(
 
     The sparse vector is the one an SAE-based sparse retriever starts from: ``log1p`` of the
     SAE's activations, then the maximum over the content tokens. The sentence embeddings are
-    means over every attended position, which is the pooling of the ruri family and of most
-    encoders trained as embedding models; they mean little for an encoder that was not.
+    means over every attended position, the pooling of many encoders trained as embedding
+    models; they mean little for an encoder that was not trained with it.
 
     The SAE must have been trained on ``last_hidden_state`` for the embeddings to be valid.
     """

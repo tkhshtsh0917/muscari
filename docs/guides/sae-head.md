@@ -6,7 +6,7 @@
 from muscari.heads import build_sparse_encoder
 
 model = build_sparse_encoder(
-    "runs/ruri-v3-310m-sae",
+    "runs/sae",
     prompts={"query": "検索クエリ: ", "document": "検索文書: "},
 )
 queries = model.encode_query(["名古屋のエンジニア求人"])

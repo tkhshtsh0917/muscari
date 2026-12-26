@@ -21,6 +21,7 @@ nav = [
   { "Getting started" = [
     { "Install" = "getting-started/install.md" },
     { "Quickstart" = "getting-started/quickstart.md" },
+    { "Use your own encoder" = "getting-started/your-encoder.md" },
     { "What do you want to do?" = "getting-started/find-your-way.md" },
     { "Examples" = "getting-started/examples.md" },
     { "Upgrading" = "getting-started/upgrade.md" },

@@ -1,6 +1,6 @@
 # Train an SAE
 
-Train an SAE on the final layer of ruri-v3 with the data it was fine-tuned on:
+Train an SAE on the final layer of an encoder. The example takes a Japanese one that expects a prompt in front of queries and documents, with the data it was fine-tuned on; [Use your own encoder](../getting-started/your-encoder.md) lists what to change for another:
 
 ```bash
 muscari train-sae \
@@ -10,7 +10,7 @@ muscari train-sae \
   --subsets auto-wiki-qa-nemotron jaquad jsquad miracl mkqa mr-tydi quiz-works \
   --columns "anc=検索クエリ: " "pos=検索文書: " "neg=検索文書: " \
   --checkpoint-every 1000 \
-  --out-dir runs/ruri-v3-310m-sae
+  --out-dir runs/sae
 ```
 
 The subsets of a dataset can come under different licenses. The dataset card lists them, and what an SAE trained on them may be used for follows from that; the command above names the subsets to read. It leaves out `jqara`, because the probe further down ranks the candidates of JQaRA and an SAE should not have been trained on the texts it is judged on.
@@ -37,21 +37,21 @@ muscari train-sae \
 Evaluate an exported SAE on other texts. Encoder settings that you omit are read from the SAE's `sae_config.json`:
 
 ```bash
-muscari eval-sae --sae runs/ruri-v3-310m-sae --data-files other.jsonl \
+muscari eval-sae --sae runs/sae --data-files other.jsonl \
   --columns "text=検索文書: "
 ```
 
 List what each latent responds to, most frequent first. The table goes to the terminal and the full list to `latents.jsonl` next to the SAE:
 
 ```bash
-muscari inspect-sae --sae runs/ruri-v3-310m-sae --data-files other.jsonl \
+muscari inspect-sae --sae runs/sae --data-files other.jsonl \
   --columns "text=検索文書: "
 ```
 
 Rerank the candidates of a reranking dataset with the frozen encoder and the SAE, before any retrieval training. This shows whether the encoder still ranks well with the SAE in its path, and how the SAE's features rank on their own:
 
 ```bash
-muscari probe-sae --sae runs/ruri-v3-310m-sae --benchmark jqara \
+muscari probe-sae --sae runs/sae --benchmark jqara \
   --query-prompt "検索クエリ: " --document-prompt "検索文書: "
 ```
 
@@ -132,7 +132,7 @@ muscari train-sae \
   --num-latents 8192 \
   --total-tokens 5000000 \
   --dead-after-tokens 1000000 \
-  --out-dir runs/ruri-v3-30m-sae-trial
+  --out-dir runs/sae-trial
 ```
 
 Inside this repository's mise environment the Hugging Face Hub is switched to offline mode so that checks never download anything. There, prefix the command with `mise exec -- env HF_HUB_OFFLINE=0 uv run --frozen --no-sync`. Setting the variable in front of `mise exec` has no effect.
