@@ -2,7 +2,9 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. While the major version is 0, a change to the public interface raises the minor version and an addition or a fix raises the patch version. From 1.0.0 a change that breaks the public interface raises the major version, and an addition, a deprecation, a new default value, a new major version of a dependency allowed or an old one dropped raise the minor version. [What stays stable from 1.0](https://tkhshtsh0917.github.io/muscari/getting-started/upgrade/#what-stays-stable-from-10) defines the public interface and the experimental parts outside it.
 
-## Unreleased
+## 1.2.0 (2026-12-26)
+
+Two experimental parts of the vocabulary head are gone, and the documentation is written for any encoder. Code that did not use the two runs unchanged.
 
 Removed (experimental parts, outside the interface promised to stay stable from 1.0):
 
